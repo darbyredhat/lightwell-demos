@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Demo 2: Artifactory and Xray recap</title>
+<title>Demo 2: Artifactory recap</title>
 <style>
   :root {
     --red: #ee0000;
@@ -104,9 +104,9 @@
   <div class="accent"></div>
 
   <header>
-    <div class="eyebrow">Demo 2 &middot; Artifactory and Xray &middot; Recap</div>
+    <div class="eyebrow">Demo 2 &middot; Artifactory &middot; Recap</div>
     <h1>Lightwell in the repository you already use</h1>
-    <div class="subtitle">Artifactory serves Red Hat's fixed builds to every build, and Xray shows which builds fix which CVEs.</div>
+    <div class="subtitle">Artifactory serves Red Hat's fixed builds to every build, with no change to how developers work.</div>
   </header>
 
   <section class="flow">
@@ -130,20 +130,6 @@
       <div class="diff"><span class="del">- woodstox.version 6.0.3</span><br><span class="add">+ woodstox.version 6.0.3.rhlw-00001</span></div>
       <div class="check"><span class="badge pass">PASS</span>9 tests pass with the Lightwell build</div>
     </div>
-
-    <div class="arrow"></div>
-
-    <div class="step">
-      <span class="num">3</span>
-      <h2>Xray with Lightwell data</h2>
-      <div class="lead">Two fixes for CVE-2022-40152</div>
-      <ul class="bullets">
-        <li><span>JFrog data: upgrade to</span><span class="mono">6.4.0</span></li>
-        <li><span><b>Lightwell data: same version</b></span><span class="mono"><b>6.0.3.rhlw-00001</b></span></li>
-      </ul>
-      <div class="check" style="margin-top: 14px;"><span class="badge fail">FLAGGED</span>Woodstox 6.0.3: 2 violations</div>
-      <div class="check"><span class="badge pass">CLEAN</span>Lightwell build: no violations</div>
-    </div>
   </section>
 
   <div class="thread">
@@ -158,7 +144,7 @@
   <section class="takeaways">
     <div class="take"><h3>Nothing new for developers</h3><p>Same company repository; one line picks up the fix.</p></div>
     <div class="take"><h3>Credentials in one place</h3><p>Lightwell account on the remote, not in builds.</p></div>
-    <div class="take"><h3>Fixes your scanner shows</h3><p>Xray lists the Lightwell fix next to the upstream upgrade.</p></div>
+    <div class="take"><h3>Evidence with every build</h3><p>SBOM, signatures, and sources next to the JAR in Artifactory.</p></div>
   </section>
 
   <footer>
