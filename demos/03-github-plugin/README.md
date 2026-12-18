@@ -19,7 +19,7 @@
 |---|---|---|
 | 1. The setup | 3 min | Plugin repo, target app, one secret |
 | 2. Run the plugin | 4 min | Actions run: scan, CVE report, PR opened |
-| 3. The pull request | 5 min | CVE table, 4-line pom diff, CI builds the Lightwell versions and passes |
+| 3. The pull request | 5 min | CVE table, 2-line pom diff, CI builds the Lightwell versions and passes |
 | 4. Merge, badge optional | 1-2 min | Merge; optionally, badge sync updates the count |
 | 5. Wrap-up | 1 min | Business value |
 
@@ -37,13 +37,13 @@
   demos/03-github-plugin/reset.sh "$GITHUB_OWNER"
   demos/03-github-plugin/preflight.sh "$GITHUB_OWNER"
   ```
-- [ ] Optional, if you'll show the badge in Part 4: badge on the app's home page shows **4 available** (hard refresh, **Cmd+Shift+R**, about 1 minute after the reset).
+- [ ] Optional, if you'll show the badge in Part 4: badge on the app's home page shows **2 available** (hard refresh, **Cmd+Shift+R**, about 1 minute after the reset).
 - [ ] Reset at least 1 hour before presenting, so the app's home page doesn't show the yellow "lightwell/badge had recent pushes" banner (see Part 4).
 - [ ] Browser tabs open:
   - `https://github.com/GITHUB_OWNER/lightwell-demo-plugin/actions`
   - `https://github.com/GITHUB_OWNER/lightwell-demo-payments-service` (README with the badge)
   - `https://github.com/GITHUB_OWNER/lightwell-demo-payments-service/pulls`
-- [ ] Optional dry run the day before (Actions > Lightwell Remediate > Run workflow > dry_run checked): expect success, "Matches: 4", no PR.
+- [ ] Optional dry run the day before (Actions > Lightwell Remediate > Run workflow > dry_run checked): expect success, "Matches: 2", no PR.
 
 ---
 
@@ -81,7 +81,7 @@
 | Library matches, other version | Reported as "serviced at a different version", informational only, not in the pom diff or the badge count. For payments-service: json-path 2.7.0 (Lightwell has 2.8.0) |
 | Apply | `apply_bumps.py` writes the `toVersion` values into the pom; that becomes the PR |
 
-**Presenter note:** the catalog has 7 entries; 4 are exact matches for payments-service (org.json, woodstox-core, commons-io, jackson-databind). It lists only builds verified to build on the public feed; httpclient 4.5.12 and spring-core 5.3.18 were removed because their Lightwell builds are missing dependencies there, and json-path 2.7.0 because Red Hat removed its Lightwell build from the public feed (November 2026).
+**Presenter note:** the catalog has 3 entries; 2 are exact matches for payments-service (org.json, woodstox-core). It lists only builds verified to build on the public feed; httpclient 4.5.12 and spring-core 5.3.18 were removed because their Lightwell builds are missing dependencies there, and json-path 2.7.0 because Red Hat removed its Lightwell build from the public feed (November 2026). jackson-databind, commons-io, logback-classic and commons-fileupload were removed in December 2026 for the same reason.
 
 **Show:** Settings > Secrets and variables > Actions: `LIGHTWELL_REPO_TOKEN`.
 
@@ -103,7 +103,7 @@
 
 **Show:** the run (about 1 minute): Select target repos > Remediate. Open the job summary.
 
-Expected: "Available library updates: 4", the Lightwell report (bumps with CVEs and CVSS), and "Opened or updated on GITHUB_OWNER/lightwell-demo-payments-service: <PR URL>".
+Expected: "Available library updates: 2", the Lightwell report (bumps with CVEs and CVSS), and "Opened or updated on GITHUB_OWNER/lightwell-demo-payments-service: <PR URL>".
 
 ---
 
@@ -117,14 +117,12 @@ Expected: "Available library updates: 4", the Lightwell report (bumps with CVEs 
 |---|---|---|---|
 | org.json | 20220320 | 20220320.0.0.rhlw-00003 | CVE-2022-45688 (7.5 High), CVE-2023-5072 (7.5 High) |
 | woodstox-core | 6.0.3 | 6.0.3.rhlw-00001 | CVE-2022-40152 (6.5 Medium) |
-| commons-io | 2.11.0 | 2.11.0.rhlw-00001 | validated rebuild |
-| jackson-databind | 2.13.4 | 2.13.4.rhlw-00001 | validated rebuild |
 
 The table also lists json-path 2.7.0 as **Serviced at a different version** (`2.8.0.rhlw-00001`, CVE-2023-51074). It's informational: not in the diff or the badge count.
 
 > If asked: "Lightwell covers json-path at 2.8.0, not the 2.7.0 this app runs. That's a real upgrade, so the plugin reports it instead of changing it."
 
-**Show:** Files changed: four lines in `pom.xml`.
+**Show:** Files changed: two lines in `pom.xml`.
 
 > "Same versions, just the Lightwell suffix. No code changes."
 
@@ -146,7 +144,7 @@ The table also lists json-path 2.7.0 as **Serviced at a different version** (`2.
 
 Skip this to avoid a 1-minute wait while the badge refreshes. If you show it:
 
-**Show (before merging):** the app README badge: "Lightwell library updates: 4 available".
+**Show (before merging):** the app README badge: "Lightwell library updates: 2 available".
 
 > "After merge, the app's badge sync workflow rescans and updates the count automatically."
 
@@ -154,9 +152,9 @@ Skip this to avoid a 1-minute wait while the badge refreshes. If you show it:
 
 > While waiting: "The badge is an image served by shields.io, so it takes about a minute to catch up." Use the minute to recap the PR.
 
-Expected: the badge goes from **4 available** to **0 available**. Actions shows **Build** and **Lightwell badge sync** both succeeded on `main` after the merge.
+Expected: the badge goes from **2 available** to **0 available**. Actions shows **Build** and **Lightwell badge sync** both succeeded on `main` after the merge.
 
-> "Four down to zero. Every Lightwell update for this app is applied, CI proved it builds, and a person approved the merge."
+> "Two down to zero. Every Lightwell update for this app is applied, CI proved it builds, and a person approved the merge."
 
 **Presenter note:** after badge sync, the app's home page shows a yellow banner, "lightwell/badge had recent pushes", with a **Compare & pull request** button. Don't click it. GitHub offers this for any branch pushed in the last hour without a PR, and `lightwell/badge` only holds the badge data (`lightwell-badge.json`); it's never merged. Only people with write access see the banner, and it goes away about an hour after the push.
 
@@ -173,7 +171,7 @@ gh api "repos/$GITHUB_OWNER/lightwell-demo-payments-service/contents/lightwell-b
 
 ## Part 5: Wrap-up (1 min)
 
-**Show:** the recap slide: press the right arrow in the slideshow (or open [slides/index.html#2](slides/index.html#2)): the plugin's three pieces, the pull request, the badge going from 4 to 0, and the three takeaways along the bottom.
+**Show:** the recap slide: press the right arrow in the slideshow (or open [slides/index.html#2](slides/index.html#2)): the plugin's three pieces, the pull request, the badge going from 2 to 0, and the three takeaways along the bottom.
 
 > "Lightwell plugs into the workflow your developers already use: pull requests and CI. The scan finds what's covered, the PR shows the CVEs fixed, CI proves it builds, and a person decides to merge."
 
@@ -185,7 +183,7 @@ gh api "repos/$GITHUB_OWNER/lightwell-demo-payments-service/contents/lightwell-b
 demos/03-github-plugin/reset.sh "$GITHUB_OWNER"
 ```
 
-It closes open PRs and deletes their branch, moves the app's `main` back to the `demo-start` tag (undoing a merged PR without revert commits), and reruns badge sync. Wait about 1 minute after badge sync finishes, then hard refresh (**Cmd+Shift+R**) to see "4 available".
+It closes open PRs and deletes their branch, moves the app's `main` back to the `demo-start` tag (undoing a merged PR without revert commits), and reruns badge sync. Wait about 1 minute after badge sync finishes, then hard refresh (**Cmd+Shift+R**) to see "2 available".
 
 ## Troubleshooting
 

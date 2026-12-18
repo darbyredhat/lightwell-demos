@@ -153,7 +153,7 @@ Expected: **2 violations, both on woodstox `6.0.3`** (JFrog and Lightwell). Wood
 
 Close the dialog with **Close** (not **Delete Rule**).
 
-**Presenter note:** if other Lightwell builds were cached on your instance (for example commons-io `2.11.0.rhlw-00001`), the watch may list violations on them too, depending on filters. A validated, unpatched build makes the same point as Woodstox 6.0.3.
+**Presenter note:** if other Lightwell builds were cached on your instance, the watch may list violations on them too, depending on filters. A validated, unpatched build makes the same point as Woodstox 6.0.3.
 
 ---
 

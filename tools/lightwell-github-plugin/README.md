@@ -17,7 +17,7 @@ Originally written by Anurag Saran ([anurag-saran/lightwell-github-plugin-demo](
 | `.github/workflows/lightwell-remediate.yml` | The workflow: scan, badge, pull request on the target repo |
 | `tests/` | Unit tests |
 
-**Catalog note:** this copy lists only builds verified to resolve and build on the public demo feeds (8 entries; 5 match payments-service). Running `sync_catalog.py` regenerates it from the feeds and brings back entries that don't build there, such as httpclient `4.5.12` and spring-core `5.3.18`.
+**Catalog note:** this copy lists only builds verified to resolve and build on the public demo feeds (3 entries; 2 are drop-ins for payments-service). Running `sync_catalog.py` regenerates it from the feeds and brings back entries that don't build there, such as httpclient `4.5.12` and spring-core `5.3.18`.
 
 ## Run the scanner locally
 

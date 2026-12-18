@@ -23,38 +23,6 @@
       "toVersion": "20220320.0.0.rhlw-00003",
       "tier": "remediated+validated",
       "summary": "Lightwell rebuild of json 20220320.0.0 (validated and remediated demo feeds)"
-    },
-    {
-      "groupId": "ch.qos.logback",
-      "artifactId": "logback-classic",
-      "fromVersion": "1.2.11",
-      "toVersion": "1.2.11.rhlw-00001",
-      "tier": "validated",
-      "summary": "Lightwell validated rebuild of logback-classic 1.2.11"
-    },
-    {
-      "groupId": "com.fasterxml.jackson.core",
-      "artifactId": "jackson-databind",
-      "fromVersion": "2.13.4",
-      "toVersion": "2.13.4.rhlw-00001",
-      "tier": "validated",
-      "summary": "Lightwell validated rebuild of jackson-databind 2.13.4"
-    },
-    {
-      "groupId": "commons-fileupload",
-      "artifactId": "commons-fileupload",
-      "fromVersion": "1.4.0",
-      "toVersion": "1.4.0.rhlw-00001",
-      "tier": "validated",
-      "summary": "Lightwell validated rebuild of commons-fileupload 1.4.0"
-    },
-    {
-      "groupId": "commons-io",
-      "artifactId": "commons-io",
-      "fromVersion": "2.11.0",
-      "toVersion": "2.11.0.rhlw-00001",
-      "tier": "validated",
-      "summary": "Lightwell validated rebuild of commons-io 2.11.0"
     }
   ],
   "repositories": {

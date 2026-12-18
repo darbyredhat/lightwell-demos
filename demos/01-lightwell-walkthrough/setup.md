@@ -15,5 +15,5 @@ No Lightwell or JFrog credentials are needed; everything uses the public demo fe
    python3 tools/lightwell-github-plugin/lightwell-github/scan_poms.py --root apps/payments-service --catalog tools/lightwell-github-plugin/lightwell-github/catalog.json --out-dir /tmp/lw-scan
    demos/01-lightwell-walkthrough/verify-provenance.sh com/fasterxml/woodstox woodstox-core 6.0.3.rhlw-00001
    ```
-   Expect all `OK`, `5 match(es)`, and both `PASS` lines. Then run the Reset command in [README.md](README.md).
+   Expect all `OK`, `3 match(es)`, and both `PASS` lines. Then run the Reset command in [README.md](README.md).
 4. Optional: a second monitor for the script, and VS Code for the Markdown preview of the scan report.
