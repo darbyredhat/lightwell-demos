@@ -24,7 +24,7 @@
 ## Before the demo
 
 - [ ] Repo on the latest known-good tag: `git fetch --tags && git checkout $(git tag -l 'demo-*' | tail -1)`.
-- [ ] JFrog variables loaded in the demo terminal, if Demo 2 follows in the same terminal: `artenv` (set up once in [Demo 2 setup.md](../02-artifactory-xray/setup.md)). Demo 1 itself doesn't use them.
+- [ ] JFrog variables loaded in the demo terminal: `artenv` (set up once in [Demo 2 setup.md](../02-artifactory-xray/setup.md)). The optional tier check in Part 1 and Demo 2 use them.
 - [ ] Leftovers from a practice run cleared (the Reset command):
   ```sh
   rm -rf /tmp/lw-scan; find /tmp -maxdepth 1 -name 'lw-provenance.*' -exec rm -rf {} +
@@ -33,9 +33,10 @@
   ```sh
   demos/01-lightwell-walkthrough/preflight.sh
   ```
-- [ ] Browser logged in to `console.redhat.com`, with these tabs open:
-  - `https://console.redhat.com/lightwell/demo/java-remediated-demo`
-  - `https://console.redhat.com/lightwell/demo/java-validated-demo`
+- [ ] Browser logged in to `console.redhat.com`, with the production Lightwell repositories open:
+  - `https://console.redhat.com/lightwell` (Lightwell home)
+  - `https://console.redhat.com/lightwell/java-remediated`
+  - `https://console.redhat.com/lightwell/java-validated`
 - [ ] Decide 2–3 things to point at on the console pages (see Part 1).
 - [ ] **Backup terminal tab:** run the Part 2 scan and the Part 3 provenance command once in a second terminal tab and leave the output there. If the network is slow live, switch to that tab and keep going.
 - [ ] Screen polish: terminal font about 16, close notifications and unrelated tabs, and be ready to zoom VS Code's Markdown preview (**Cmd+=**).
@@ -56,7 +57,9 @@
 
 ## Part 1: The curated repository (3 min)
 
-**Show:** the console demo pages (`java-remediated-demo`, then `java-validated-demo`).
+**Show:** the production Lightwell repositories in the console (remediated, then validated).
+
+**Presenter note:** don't use the public demo console (`/lightwell/demo/...`). Its woodstox-core `6.0.3.rhlw-00001` page says "No new backported fixes" and lists no remediations, although Red Hat's advisory and the JAR itself show the CVE-2022-40152 fix (December 2026).
 
 What to point at (pick 2–3 and rehearse them; adapt to what the pages show):
 - How to find a library, for example `woodstox-core`.
@@ -75,11 +78,11 @@ Explain the tiers:
 
 > "`.rhlw-00001` means the first Lightwell build with security fixes for that exact upstream version. Higher numbers add more fixes."
 
-**Optional (if asked "where does this come from?"):** show the same library in both public tiers, straight from the feed.
+**Optional (if asked "where does this come from?"):** show the same library in both tiers through Artifactory (needs `artenv`). Or open the same two folders in Artifactory > Artifacts.
 
 ```sh
-curl -s https://packages.redhat.com/lightwell/public-lightwell-demo/java/validated/com/fasterxml/woodstox/woodstox-core/maven-metadata.xml | grep -o '<version>[^<]*</version>'
-curl -s https://packages.redhat.com/lightwell/public-lightwell-demo/java/remediated/com/fasterxml/woodstox/woodstox-core/maven-metadata.xml | grep -o '<version>[^<]*</version>'
+curl -s -u "$ART_USER:$ART_TOKEN" "$ART_URL/artifactory/lightwell-java-validated/com/fasterxml/woodstox/woodstox-core/maven-metadata.xml" | grep -o '<version>[^<]*</version>'
+curl -s -u "$ART_USER:$ART_TOKEN" "$ART_URL/artifactory/lightwell-java-remediated/com/fasterxml/woodstox/woodstox-core/maven-metadata.xml" | grep -o '<version>[^<]*</version>'
 ```
 
 Expected: validated `6.0.3`; remediated `6.0.3.rhlw-00001`.
@@ -151,14 +154,6 @@ Expected output, and what to say as each step appears:
 | Tamper test | `PASS: the tampered copy is rejected, as expected` (cosign: `... digests do not match digests in statement`). The cosign error line is the expected result | "Change one byte, and verification fails. That's how you know the binary you run is the one Red Hat built." |
 | SBOM | CycloneDX 1.6, supplier Red Hat, 904 components | "The SBOM lists all 904 components that went into building it, so your security team knows exactly what's inside." |
 | Provenance | SLSA v1, builder `project-ncl/pnc` (Red Hat's build system) | "Built in Red Hat's build system, with SLSA provenance." |
-
-**Optional:** show Red Hat's OSV advisory for this build.
-
-```sh
-curl -s https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/x_RHLW-CVE-2022-40152-6.0.3.json | grep -o '"fixed"[^}]*'
-```
-
-Expected: `"fixed": "6.0.3.rhlw-00001"`.
 
 **Presenter note:** the provenance lists internal source repository addresses. They're in the public file, but don't zoom in on them.
 

@@ -1,14 +1,15 @@
 # Demo 1 setup (once per presenter)
 
-No Lightwell or JFrog credentials are needed; everything uses the public demo feeds.
+No Lightwell credentials are needed; the scan and provenance check use the public demo feeds. The optional tier check in Part 1 goes through Artifactory, so it needs the JFrog variables from [Demo 2 setup.md](../02-artifactory-xray/setup.md).
 
 1. Tools (see [docs/setup.md](../../docs/setup.md) for versions):
    - `python3` (3.10 or later), for the plugin's scanner.
    - `cosign`, for provenance verification: `brew install cosign`.
    - `curl`.
-2. A Red Hat login for `console.redhat.com`. Open the two Lightwell demo pages once to check access:
-   - `https://console.redhat.com/lightwell/demo/java-remediated-demo`
-   - `https://console.redhat.com/lightwell/demo/java-validated-demo`
+2. A Red Hat login for `console.redhat.com` with access to the production Lightwell repositories. Open them once to check access:
+   - `https://console.redhat.com/lightwell` (Lightwell home)
+   - `https://console.redhat.com/lightwell/java-remediated`
+   - `https://console.redhat.com/lightwell/java-validated`
 3. Dry run, from the repo root:
    ```sh
    demos/01-lightwell-walkthrough/preflight.sh
