@@ -4,6 +4,8 @@ How the pieces in the four demos fit together. All four use the public Lightwell
 
 ## Artifactory and Xray (Demo 2)
 
+The Xray part (Custom Issues, watch, ignore rule) is paused until Q1 2027: JFrog Xray isn't fully compatible with Lightwell yet. The Artifactory part works.
+
 ```mermaid
 flowchart LR
     subgraph Dev["Developer (no app code changes)"]

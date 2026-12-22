@@ -62,7 +62,7 @@
 
 **Presenter notes:**
 - Change the filter to `package:org.json:json` to show the org.json alerts. The repo has other alerts (Spring, Jackson): libraries without a Lightwell build on the public demo feed. Keep the filter on, and if asked, say production Lightwell covers more.
-- CVE-2026-59171 is Medium in GitHub's data and High (7.5) in Red Hat's: each scores it in its own data, like JFrog and Red Hat in Demo 2.
+- CVE-2026-59171 is Medium in GitHub's data and High (7.5) in Red Hat's: each scores it in its own data.
 - The alerts work because of the **Dependency submission** workflow; GitHub's own pom parsing doesn't resolve this pom's `${...}` version properties.
 
 ---
@@ -110,7 +110,7 @@
 Lightwell build 6.0.3.rhlw-00001 backports the fix for CVE-2022-40152 (Red Hat advisory RHLW-2026-403d1e66c95ef9bb).
 ```
 
-> "The decision is on the record: this alert, this Lightwell build, and Red Hat's advisory as the evidence. It's the same step as the Xray ignore rule in Demo 2."
+> "The decision is on the record: this alert, this Lightwell build, and Red Hat's advisory as the evidence. Any scanner that judges by version number needs this one-time record for a backported fix."
 
 For the three org.json alerts, use this comment (or mention that you'd do the same):
 

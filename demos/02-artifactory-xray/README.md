@@ -1,8 +1,10 @@
 # Demo 2: Artifactory Integration plus Xray
 
+> **Xray part paused until Q1 2027.** JFrog Xray isn't fully compatible with Lightwell yet. Present Parts 1, 2 and 4 (about 9 minutes) and skip Part 3. Keep the Xray setup and scripts in place for when it's resolved.
+
 **First time?** Do [setup.md](setup.md) once. Run every command from the repo root.
 
-- **Length:** about 15 minutes.
+- **Length:** about 9 minutes while Part 3 is paused (about 15 with it).
 - **Audience:** technical.
 - **Story:** Lightwell plugs into Artifactory as a trusted upstream. Developers keep using the same company repository, and Maven resolves Lightwell builds through it. Xray, loaded with Red Hat's Lightwell vulnerability data, shows which builds fix which CVEs.
 - **Credentials:** your JFrog login only (`ART_URL`, `ART_USER`, `ART_TOKEN`). No Lightwell credentials (public demo feeds).
@@ -13,7 +15,7 @@
 |---|---|---|
 | 1. Lightwell as a trusted upstream | 3 min | Remotes, virtuals, and their order in Artifactory |
 | 2. The developer view | 5 min | payments-service builds through `acmebank_java_repo`; one property switches Woodstox to the Lightwell build |
-| 3. Xray with Lightwell data | 6 min | Woodstox 6.0.3 (validated) flagged, with the Lightwell fix suggested; the Lightwell build has no violations |
+| 3. Xray with Lightwell data (**paused until Q1 2027**) | 6 min | Woodstox 6.0.3 (validated) flagged, with the Lightwell fix suggested; the Lightwell build has no violations |
 | 4. Wrap-up | 1 min | Business value |
 
 ---
@@ -34,9 +36,9 @@
 - [ ] Browser logged in to your JFrog instance, with tabs open:
   - Administration > Repositories
   - Artifactory > Artifacts
-  - Xray > Watch Violations
-  - Xray > Watches & Policies > Ignore Rules
-- [ ] Watch Violations for `lightwell-demo-watch` shows woodstox `6.0.3` with two violations (JFrog and Lightwell), and none for `6.0.3.rhlw-00001`. Add the Issue ID or Severity column beforehand (table icon) so the rows are distinguishable.
+  - Xray > Watch Violations (skip while Part 3 is paused)
+  - Xray > Watches & Policies > Ignore Rules (skip while Part 3 is paused)
+- [ ] Skip while Part 3 is paused: Watch Violations for `lightwell-demo-watch` shows woodstox `6.0.3` with two violations (JFrog and Lightwell), and none for `6.0.3.rhlw-00001`. Add the Issue ID or Severity column beforehand (table icon) so the rows are distinguishable.
 
 ---
 
@@ -114,6 +116,8 @@ Expected: the tree shows `woodstox-core:jar:6.0.3.rhlw-00001`; the build ends wi
 
 ## Part 3: Xray with Lightwell data (6 min)
 
+**Paused until Q1 2027: skip this part.** JFrog Xray isn't fully compatible with Lightwell yet. Go from Part 2 straight to Part 4. If asked about scanning, say the Xray integration is expected in Q1, and that Demo 4 shows the same idea with GitHub's Dependabot alerts.
+
 **Show:** Artifacts > `lightwell-java-validated` > `com/fasterxml/woodstox/woodstox-core/6.0.3/woodstox-core-6.0.3.jar` > Xray tab > Security Issues. Click **Includes Fix Version**.
 
 Expected: two rows for CVE-2022-40152:
@@ -162,6 +166,10 @@ Close the dialog with **Close** (not **Delete Rule**).
 **Show:** the recap slide: press the right arrow in the slideshow (or open [slides/index.html#2](slides/index.html#2)): the repository order, the one-line change, and the three takeaways along the bottom.
 
 > "Lightwell slots into Artifactory as an upstream, with credentials in one place. Builds go through the company repository, and a one-line version change picks up the fix. With Red Hat's Lightwell data in Xray, the scanner shows the Lightwell fix next to the upstream one. Next, we'll see a pull request make that change automatically."
+
+While Part 3 is paused, leave out the Xray sentence:
+
+> "Lightwell slots into Artifactory as an upstream, with credentials in one place. Builds go through the company repository, and a one-line version change picks up the fix. Next, we'll see a pull request make that change automatically."
 
 ---
 

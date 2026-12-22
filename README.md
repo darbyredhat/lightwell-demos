@@ -9,7 +9,7 @@ All demos use the **public Lightwell demo feeds**, so no Lightwell credentials a
 | Demo | What it shows | Needs |
 |---|---|---|
 | [01 Lightwell walkthrough](demos/01-lightwell-walkthrough/) | The catalog and its tiers, coverage of a real app, and verifying a binary with `cosign` | Red Hat login (console pages) |
-| [02 Artifactory and Xray](demos/02-artifactory-xray/) | Lightwell as a trusted upstream in JFrog Artifactory; Xray showing the Lightwell fix next to the upstream one | JFrog instance with Xray |
+| [02 Artifactory and Xray](demos/02-artifactory-xray/) | Lightwell as a trusted upstream in JFrog Artifactory; Xray showing the Lightwell fix next to the upstream one. **Xray part paused until Q1 2027**; the Artifactory parts work | JFrog instance with Xray |
 | [03 GitHub plugin](demos/03-github-plugin/) | A GitHub Actions workflow opens a pull request that switches an app to Lightwell builds, with the CVEs fixed | GitHub account |
 | [04 Dependabot](demos/04-dependabot/) | Dependabot alerts flag the CVEs and recommend upgrades; the Demo 3 plugin fixes them with Lightwell builds, and the alerts are dismissed with Red Hat's advisory | GitHub account, Demo 3's plugin repo |
 
