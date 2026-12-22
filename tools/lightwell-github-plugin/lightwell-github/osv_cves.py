@@ -475,6 +475,10 @@ def elevate_to_highest_osv_fixed(
             continue
         if current != highest:
             row[version_key_name] = highest
+            # Keep the report's serviced versions in step with the version the pom diff applies.
+            serviced = row.get("servicedVersions")
+            if isinstance(serviced, list) and current in serviced:
+                row["servicedVersions"] = [highest if v == current else v for v in serviced]
             changed += 1
         row.pop("laterOsvFixed", None)
     return changed

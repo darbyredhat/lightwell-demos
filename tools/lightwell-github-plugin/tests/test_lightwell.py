@@ -519,6 +519,7 @@ class OsvCveTests(unittest.TestCase):
                 "artifactId": "spring-core",
                 "fromVersion": "5.3.18",
                 "toVersion": "5.3.18.rhlw-00003",
+                "servicedVersions": ["5.3.18.rhlw-00003"],
             }
         ]
         osv_cves.attach_cves_to_matches(
@@ -528,6 +529,8 @@ class OsvCveTests(unittest.TestCase):
             exists_fn=lambda *_a, **_k: True,
         )
         self.assertEqual(published[0]["toVersion"], "5.3.18.rhlw-00010")
+        # The report table must show the version the pom diff applies.
+        self.assertEqual(published[0]["servicedVersions"], ["5.3.18.rhlw-00010"])
         self.assertNotIn("laterOsvFixed", published[0])
         self.assertEqual(published[0]["cves"][0]["id"], "CVE-2025-41249")
         self.assertEqual(published[0]["cves"][0]["fixed_in"], "5.3.18.rhlw-00010")
