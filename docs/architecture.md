@@ -1,6 +1,6 @@
 # Architecture
 
-How the pieces in the four demos fit together. All four use the public Lightwell demo feeds.
+How the pieces in the five demos fit together. All five use the public Lightwell demo feeds.
 
 ## Artifactory and Xray (Demo 2)
 
@@ -116,3 +116,42 @@ Dependabot version updates can't open the Lightwell PR themselves: Dependabot on
 ## Provenance (Demo 1)
 
 Every Lightwell build is published with a CycloneDX SBOM, a Sigstore bundle with signed SLSA provenance, and a GPG signature. `demos/01-lightwell-walkthrough/verify-provenance.sh` downloads them and uses `cosign verify-blob-attestation` with Red Hat's provenance public key to check that the JAR's digest matches the signed statement.
+
+## Nexus Repository (Demo 5)
+
+The same layout as Demo 2's Artifactory part, with Nexus proxies and groups. Nexus Repository Community Edition runs locally in Podman.
+
+```mermaid
+flowchart LR
+    subgraph Dev["Developer (no app code changes)"]
+        APP["payments-service<br/>pom.xml: woodstox.version<br/>6.0.3 to 6.0.3.rhlw-00001"]
+        SETTINGS["settings.xml<br/>mirror: acmebank_java_repo"]
+    end
+
+    subgraph NX["Nexus Repository (Podman, localhost:8081)"]
+        ACME["acmebank_java_repo<br/>(company group)"]
+        subgraph LW["lightwell-java (group)"]
+            REM["1. lightwell-java-remediated<br/>(proxy)"]
+            VAL["2. lightwell-java-validated<br/>(proxy)"]
+        end
+        MC["maven-central<br/>(proxy, Nexus default)"]
+    end
+
+    subgraph RH["Red Hat Lightwell (packages.redhat.com)"]
+        RHREM["java/remediated/"]
+        RHVAL["java/validated/"]
+    end
+
+    CENTRAL["Maven Central"]
+
+    APP --> SETTINGS --> ACME
+    ACME -->|"first"| LW
+    ACME -->|"then"| MC
+    REM --> RHREM
+    VAL --> RHVAL
+    MC --> CENTRAL
+```
+
+1. **Proxies per Lightwell tier:** on production feeds, the Lightwell service account is set once on each proxy (HTTP Authentication).
+2. **Groups:** `lightwell-java` (remediated, then validated) inside the company group `acmebank_java_repo`, before `maven-central`.
+3. **SSRF protection** stays on, with `packages.redhat.com` allowed, because it resolves to private addresses on the Red Hat network.

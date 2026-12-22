@@ -12,6 +12,7 @@ All demos use the **public Lightwell demo feeds**, so no Lightwell credentials a
 | [02 Artifactory and Xray](demos/02-artifactory-xray/) | Lightwell as a trusted upstream in JFrog Artifactory; Xray showing the Lightwell fix next to the upstream one. **Xray part paused until Q1 2027**; the Artifactory parts work | JFrog instance with Xray |
 | [03 GitHub plugin](demos/03-github-plugin/) | A GitHub Actions workflow opens a pull request that switches an app to Lightwell builds, with the CVEs fixed | GitHub account |
 | [04 Dependabot](demos/04-dependabot/) | Dependabot alerts flag the CVEs and recommend upgrades; the Demo 3 plugin fixes them with Lightwell builds, and the alerts are dismissed with Red Hat's advisory | GitHub account, Demo 3's plugin repo |
+| [05 Nexus](demos/05-nexus/) | Lightwell as a trusted upstream in Sonatype Nexus Repository: the Artifactory parts of Demo 2, for teams on Nexus | Podman (Nexus Community Edition runs locally) |
 
 Each demo is about 15 minutes, for a technical audience. They share one thread: the `payments-service` app and its **Woodstox 6.0.3** (CVE-2022-40152), fixed by the Lightwell build `6.0.3.rhlw-00001`. Present them in order, or on their own.
 
