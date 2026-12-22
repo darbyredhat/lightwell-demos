@@ -20,6 +20,7 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | 1 | A Red Hat login for the Lightwell console pages |
 | 2 | A JFrog Platform instance with Artifactory and Xray (a cloud trial works), admin login |
 | 3 | A GitHub account |
+| 4 | The same GitHub account, after Demo 3 setup |
 
 ## Credentials
 
@@ -32,4 +33,4 @@ Credentials are only ever read from environment variables or prompted for withou
 | `ART_TOKEN` | Demo 2 | A JFrog access token, stored in the macOS Keychain and loaded with `artenv` (see [Demo 2 setup.md](../demos/02-artifactory-xray/setup.md)) |
 | `LW_USER`, `TOKEN` | Demo 2 with `MODE=prod` only | Lightwell registry service account, for the production feeds |
 
-Demo 3's GitHub token goes straight into a repository secret (see [demos/03-github-plugin/setup.md](../demos/03-github-plugin/setup.md)).
+Demo 3's GitHub token goes straight into a repository secret (see [demos/03-github-plugin/setup.md](../demos/03-github-plugin/setup.md)). Demo 4 reuses it.

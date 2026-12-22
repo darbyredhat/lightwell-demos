@@ -1,6 +1,6 @@
 # Architecture
 
-How the pieces in the three demos fit together. All three use the public Lightwell demo feeds.
+How the pieces in the four demos fit together. All four use the public Lightwell demo feeds.
 
 ## Artifactory and Xray (Demo 2)
 
@@ -79,6 +79,37 @@ flowchart LR
 2. It pushes the version bumps to `lightwell/remediations` and opens a pull request with the CVE and CVSS table.
 3. The app's CI builds and tests the Lightwell versions on the PR.
 4. After merge, the app's badge sync rescans and updates the README badge.
+
+## Dependabot alerts (Demo 4)
+
+```mermaid
+flowchart LR
+    subgraph PLUGIN["OWNER/lightwell-demo-plugin"]
+        WF["Lightwell Remediate<br/>(workflow)"]
+    end
+    subgraph APPREPO["OWNER/lightwell-demo-payments-dependabot"]
+        POM["pom.xml"]
+        PR["Pull request<br/>lightwell/remediations"]
+        BUILD["Build (mvn verify)"]
+        SUB["Dependency submission<br/>(on push to main)"]
+    end
+    GRAPH["Dependency graph"]
+    ALERTS["Dependabot alerts<br/>(GitHub Advisory Database)"]
+
+    WF -->|"opens"| PR
+    PR --> BUILD
+    PR -->|"merge"| POM
+    POM --> SUB
+    SUB --> GRAPH
+    GRAPH --> ALERTS
+```
+
+1. On every push to `main`, the app's **Dependency submission** workflow submits the resolved Maven dependencies (GitHub's own pom parsing doesn't resolve the `${...}` version properties).
+2. Dependabot raises alerts from GitHub's advisory data, which recommends upgrades (woodstox `6.4.0`).
+3. The Demo 3 plugin opens a pull request with the Lightwell builds of the same versions; CI builds and tests it, and a person merges.
+4. The graph then shows the Lightwell versions, but the alerts stay open: GitHub compares version numbers. A person dismisses each one as "Inaccurate", citing Red Hat's Lightwell advisory.
+
+Dependabot version updates can't open the Lightwell PR themselves: Dependabot only proposes versions with the same suffix as the current one.
 
 ## Provenance (Demo 1)
 

@@ -15,6 +15,7 @@ on:
         type: choice
         options:
           - OWNER/lightwell-demo-payments-service
+          - OWNER/lightwell-demo-payments-dependabot
       dry_run:
         description: Scan and summarize only (no push/PR)
         required: false
@@ -38,7 +39,7 @@ jobs:
           SELECTED: ${{ inputs.target_repo }}
         run: |
           set -euo pipefail
-          ALL='["OWNER/lightwell-demo-payments-service"]'
+          ALL='["OWNER/lightwell-demo-payments-service","OWNER/lightwell-demo-payments-dependabot"]'
           if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "${SELECTED:-}" ]; then
             # JSON-encode the single selected repo
             echo "targets=$(python3 -c 'import json,os; print(json.dumps([os.environ["SELECTED"]]))')" >> "$GITHUB_OUTPUT"
