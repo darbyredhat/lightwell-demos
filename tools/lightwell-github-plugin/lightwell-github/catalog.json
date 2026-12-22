@@ -20,7 +20,7 @@
       "groupId": "org.json",
       "artifactId": "json",
       "fromVersion": "20220320",
-      "toVersion": "20220320.0.0.rhlw-00003",
+      "toVersion": "20220320.0.0.rhlw-00007",
       "tier": "remediated+validated",
       "summary": "Lightwell rebuild of json 20220320.0.0 (validated and remediated demo feeds)"
     }

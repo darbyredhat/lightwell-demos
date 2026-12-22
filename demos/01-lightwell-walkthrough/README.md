@@ -110,12 +110,12 @@ Expected: `Wrote /private/tmp/lw-scan/matches.json (3 match(es))`: 2 drop-ins pl
 
 | Dependency | You run | Lightwell build | CVEs fixed |
 |---|---|---|---|
-| org.json | 20220320 | 20220320.0.0.rhlw-00003 | CVE-2022-45688 (7.5 High), CVE-2023-5072 (7.5 High) |
+| org.json | 20220320 | 20220320.0.0.rhlw-00007 | CVE-2022-45688 (7.5 High), CVE-2023-5072 (7.5 High), CVE-2026-59171 (7.5 High) |
 | **woodstox-core** | **6.0.3** | **6.0.3.rhlw-00001** | **CVE-2022-40152 (6.5 Medium)** |
 
 The table also lists json-path 2.7.0 as **Serviced at a different version** (`2.8.0.rhlw-00001`, CVE-2023-51074): Lightwell covers it at 2.8.0, which is a real upgrade, so it isn't proposed as a drop-in.
 
-> "Two of the app's 15 dependencies have drop-ins: same version, just a Lightwell suffix, no code change. Together they fix three known CVEs, two of them High. The CVE details come straight from Red Hat's Lightwell advisories."
+> "Two of the app's 15 dependencies have drop-ins: same version, just a Lightwell suffix, no code change. Together they fix four known CVEs, three of them High. The CVE details come straight from Red Hat's Lightwell advisories."
 
 **Show:** the "Proposed pom diff" section.
 

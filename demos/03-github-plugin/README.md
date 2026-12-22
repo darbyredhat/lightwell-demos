@@ -115,7 +115,7 @@ Expected: "Available library updates: 2", the Lightwell report (bumps with CVEs 
 
 | Dependency | From | To | CVEs fixed |
 |---|---|---|---|
-| org.json | 20220320 | 20220320.0.0.rhlw-00003 | CVE-2022-45688 (7.5 High), CVE-2023-5072 (7.5 High) |
+| org.json | 20220320 | 20220320.0.0.rhlw-00007 | CVE-2022-45688 (7.5 High), CVE-2023-5072 (7.5 High), CVE-2026-59171 (7.5 High) |
 | woodstox-core | 6.0.3 | 6.0.3.rhlw-00001 | CVE-2022-40152 (6.5 Medium) |
 
 The table also lists json-path 2.7.0 as **Serviced at a different version** (`2.8.0.rhlw-00001`, CVE-2023-51074). It's informational: not in the diff or the badge count.
