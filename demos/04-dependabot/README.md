@@ -130,6 +130,23 @@ Lightwell build 20220320.0.0.rhlw-00007 backports the fix for this CVE (Red Hat 
 
 ---
 
+## Questions to expect
+
+**"When should a team take Dependabot's upgrade, and when the Lightwell build?"**
+
+> "If the upgrade is small and its PR passes CI, take it. If it's big, risky or blocked, the Lightwell build fixes the CVE in the version you run, and you upgrade on your own schedule."
+
+| Take the upgrade when | Use the Lightwell build when |
+|---|---|
+| It's a patch or minor jump and the PR passes CI | The fix only exists in a new major version (for example Spring 5 to 6: Java 17 and `javax` to `jakarta`) |
+| The app is actively developed and moves to new versions anyway | The app is in maintenance, or in a frozen or regulated release where every change needs retesting |
+| There's no Lightwell build for the library | A framework pins the library as a transitive dependency |
+| | The CVE must be closed now and the upgrade planned for later |
+
+**Presenter note:** be straight about this demo's examples. Woodstox 6.0.3 to 6.4.0 is a minor jump that would likely work; org.json 20220320 to 20260719 spans four years of releases. The case for Lightwell is strongest when the upgrade is a migration.
+
+---
+
 ## Reset (before and after each run)
 
 ```sh
