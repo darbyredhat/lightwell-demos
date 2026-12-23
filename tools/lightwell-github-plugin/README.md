@@ -12,10 +12,13 @@ Originally written by Anurag Saran ([anurag-saran/lightwell-github-plugin-demo](
 | `lightwell-github/scan_poms.py` | Scans `pom.xml` files against the catalog; writes `matches.json` and `report.md` with CVEs and CVSS |
 | `lightwell-github/osv_cves.py` | Fetches Lightwell OSV advisories and attaches the CVEs to each match |
 | `lightwell-github/apply_bumps.py` | Writes the `toVersion` values into the poms (the pull request's change) |
+| `lightwell-github/pull_catalog.py` | Replaces `catalog.json` with the latest one from lightwell-demos `main` at the start of each run (see the note below) |
 | `lightwell-github/write_badge.py` | Writes the shields.io badge JSON |
 | `lightwell-github/sync_catalog.py` | Rebuilds `catalog.json` from the Lightwell feeds (see the note below) |
 | `.github/workflows/lightwell-remediate.yml` | The workflow: scan, badge, pull request on the target repo |
 | `tests/` | Unit tests |
+
+**One catalog for every plugin:** the workflow, the app's badge sync, and the [GitLab plugin](../lightwell-gitlab-plugin/) each run `pull_catalog.py` first, so they all use this repo's `catalog.json` on `main` (from `raw.githubusercontent.com`). To change the catalog, edit and push it here; the next run of any plugin picks it up. If the download fails, a run warns and uses the plugin's own copy. Set `LIGHTWELL_CATALOG_URL` to pull from elsewhere.
 
 **Catalog note:** this copy lists only builds verified to resolve and build on the public demo feeds (3 entries; 2 are drop-ins for payments-service). Running `sync_catalog.py` regenerates it from the feeds and brings back entries that don't build there, such as httpclient `4.5.12` and spring-core `5.3.18`.
 

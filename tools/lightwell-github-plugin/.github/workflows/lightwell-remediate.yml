@@ -101,6 +101,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Pull latest catalog
+        run: python3 _lightwell/lightwell-github/pull_catalog.py --catalog _lightwell/lightwell-github/catalog.json
+
       - name: Scan target pom.xml files
         id: scan
         working-directory: _app

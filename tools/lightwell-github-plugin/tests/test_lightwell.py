@@ -603,5 +603,21 @@ class SyncCatalogVersionOrderTests(unittest.TestCase):
         self.assertEqual(merged[0]["toVersion"], "5.3.18.rhlw-00010")
 
 
+class PullCatalogTests(unittest.TestCase):
+    def test_bundled_catalog_is_a_catalog(self) -> None:
+        import pull_catalog
+
+        catalog = json.loads((PLUGIN / "catalog.json").read_text(encoding="utf-8"))
+        self.assertTrue(pull_catalog.is_catalog(catalog))
+
+    def test_rejects_wrong_shapes(self) -> None:
+        import pull_catalog
+
+        self.assertFalse(pull_catalog.is_catalog([]))
+        self.assertFalse(pull_catalog.is_catalog({"repositories": {}, "remediations": []}))
+        self.assertFalse(pull_catalog.is_catalog({"repositories": {}, "remediations": [{"groupId": "g"}]}))
+        self.assertFalse(pull_catalog.is_catalog({"message": "404: Not Found"}))
+
+
 if __name__ == "__main__":
     unittest.main()

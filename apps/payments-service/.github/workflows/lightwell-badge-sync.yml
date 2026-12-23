@@ -51,6 +51,7 @@ jobs:
           PLUGIN="../_lightwell/lightwell-github"
           BRANCH="lightwell/badge"
 
+          python3 "$PLUGIN/pull_catalog.py" --catalog "$PLUGIN/catalog.json"
           python3 "$PLUGIN/scan_poms.py" \
             --root . \
             --catalog "$PLUGIN/catalog.json" \
