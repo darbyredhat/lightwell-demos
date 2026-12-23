@@ -11,7 +11,8 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | Java (JDK) | 17 | 2, 5 | `brew install openjdk@17` |
 | Maven | 3.9 | 2, 5 | `brew install maven` |
 | Podman | 5 or later | 5 | `brew install podman` |
-| GitHub CLI (`gh`) | 2.x | 3 | `brew install gh` |
+| GitHub CLI (`gh`) | 2.x | 3, 4 | `brew install gh` |
+| GitLab CLI (`glab`) | 1.x | 6 | `brew install glab` |
 | Node.js | 18 or later | only to re-render slides | `brew install node` |
 
 ## Accounts
@@ -23,6 +24,7 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | 3 | A GitHub account |
 | 4 | The same GitHub account, after Demo 3 setup |
 | 5 | None: Nexus Repository Community Edition runs locally in Podman |
+| 6 | A GitLab.com account (Free), verified for CI, and a group you own |
 
 ## Credentials
 
@@ -36,4 +38,4 @@ Credentials are only ever read from environment variables or prompted for withou
 | `NEXUS_URL`, `NEXUS_USER`, `NEXUS_PASSWORD` | Demo 5 | The local Nexus login; the password is stored in the macOS Keychain and loaded with `nexusenv` (see [Demo 5 setup.md](../demos/05-nexus/setup.md)) |
 | `LW_USER`, `TOKEN` | Demos 2 and 5 with `MODE=prod` only | Lightwell registry service account, for the production feeds |
 
-Demo 3's GitHub token goes straight into a repository secret (see [demos/03-github-plugin/setup.md](../demos/03-github-plugin/setup.md)). Demo 4 reuses it.
+Demo 3's GitHub token goes straight into a repository secret (see [demos/03-github-plugin/setup.md](../demos/03-github-plugin/setup.md)). Demo 4 reuses it. Demo 6's GitLab token goes straight into a masked CI/CD variable (see [demos/06-gitlab-plugin/setup.md](../demos/06-gitlab-plugin/setup.md)).

@@ -1,6 +1,6 @@
 # Architecture
 
-How the pieces in the five demos fit together. All five use the public Lightwell demo feeds.
+How the pieces in the six demos fit together. All six use the public Lightwell demo feeds.
 
 ## Artifactory and Xray (Demo 2)
 
@@ -155,3 +155,29 @@ flowchart LR
 1. **Proxies per Lightwell tier:** on production feeds, the Lightwell service account is set once on each proxy (HTTP Authentication).
 2. **Groups:** `lightwell-java` (remediated, then validated) inside the company group `acmebank_java_repo`, before `maven-central`.
 3. **SSRF protection** stays on, with `packages.redhat.com` allowed, because it resolves to private addresses on the Red Hat network.
+
+## GitLab plugin (Demo 6)
+
+```mermaid
+flowchart LR
+    subgraph PLUGIN["GROUP/lightwell-demo-plugin"]
+        PIPE["Lightwell Remediate<br/>(.gitlab-ci.yml, Run pipeline form)"]
+        CAT["lightwell/catalog.json<br/>(same as the GitHub plugin)"]
+    end
+    subgraph APPPROJ["GROUP/lightwell-demo-payments-service"]
+        POM["pom.xml"]
+        MR["Merge request<br/>lightwell/remediations"]
+        VERIFY["Pipeline (mvn verify)"]
+    end
+    OSV["Lightwell OSV<br/>(CVEs fixed)"]
+
+    PIPE -->|"scan"| POM
+    CAT --> PIPE
+    OSV --> PIPE
+    PIPE -->|"opens (LIGHTWELL_TOKEN)"| MR
+    MR --> VERIFY
+```
+
+1. The plugin's pipeline clones the app with `LIGHTWELL_TOKEN` and runs the GitHub plugin's scanner, CVE lookup, and pom edits, unchanged.
+2. It pushes the version bumps to `lightwell/remediations` and opens a merge request through the GitLab API (`open_mr.py`), with the CVE and CVSS table.
+3. The app's pipeline builds and tests the Lightwell versions on the merge request.

@@ -1,0 +1,19 @@
+# The app's pipeline (copied into the app project as .gitlab-ci.yml by
+# demos/06-gitlab-plugin/create-demo-projects.sh). Builds and tests the versions declared in
+# pom.xml, so a Lightwell merge request is built with the Lightwell versions it proposes.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+verify:
+  image: maven:3.9-eclipse-temurin-17
+  variables:
+    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  cache:
+    key: maven
+    paths:
+      - .m2/repository
+  script:
+    - mvn -B -q verify

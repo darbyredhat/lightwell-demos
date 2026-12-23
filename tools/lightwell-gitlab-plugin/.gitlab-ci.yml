@@ -1,0 +1,31 @@
+# Lightwell Remediate: runs in the plugin project and opens a merge request on the target app project.
+# Start it from Build > Pipelines > Run pipeline. GROUP is replaced with the presenter's GitLab group
+# by demos/06-gitlab-plugin/create-demo-projects.sh.
+spec:
+  inputs:
+    target_project:
+      description: App project to remediate (group/name).
+      default: GROUP/lightwell-demo-payments-service
+      options:
+        - GROUP/lightwell-demo-payments-service
+    dry_run:
+      description: Scan and summarize only (no push or merge request).
+      type: boolean
+      default: false
+---
+# Runs only when started by hand (Run pipeline) or through the API, never on push.
+workflow:
+  name: "Lightwell Remediate: $[[ inputs.target_project ]]"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"
+
+remediate:
+  image: python:3.12-slim
+  variables:
+    TARGET_PROJECT: $[[ inputs.target_project ]]
+    DRY_RUN: "$[[ inputs.dry_run ]]"
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git >/dev/null
+  # LIGHTWELL_TOKEN: masked CI/CD variable, a personal access token with api scope.
+  script:
+    - bash lightwell/remediate.sh
