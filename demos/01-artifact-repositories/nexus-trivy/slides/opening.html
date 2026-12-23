@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Nexus opening</title>
+<title>Nexus and Trivy opening</title>
 <style>
   :root {
     --red: #ee0000;
@@ -61,26 +61,35 @@
   <div class="accent"></div>
 
   <header>
-    <div class="eyebrow">Artifact repositories &middot; Nexus</div>
+    <div class="eyebrow">Artifact repositories &middot; Nexus and Trivy</div>
     <h1>Lightwell in the repository you already use</h1>
-    <div class="subtitle">Nexus serves Red Hat's fixed builds to every build, with no change to how developers work.</div>
+    <div class="subtitle">Trivy finds the CVEs, Nexus serves Red Hat's fixed builds, and Lightwell's VEX data keeps the scanner accurate.</div>
   </header>
 
   <section class="flow">
     <div class="step">
       <span class="num">1</span>
-      <h2>A trusted upstream</h2>
-      <div class="question">How do builds reach developers?</div>
-      <div class="see"><b>You'll see:</b> Lightwell proxies behind the company repository</div>
+      <h2>Scan</h2>
+      <div class="question">What does the scanner find?</div>
+      <div class="see"><b>You'll see:</b> Trivy's baseline findings for the app</div>
     </div>
 
     <div class="arrow"></div>
 
     <div class="step">
       <span class="num">2</span>
-      <h2>The developer view</h2>
-      <div class="question">What changes for a developer?</div>
-      <div class="see"><b>You'll see:</b> the app built through Nexus, before and after one change</div>
+      <h2>Remediate</h2>
+      <div class="question">How does the fix reach the build?</div>
+      <div class="see"><b>You'll see:</b> Lightwell proxies in Nexus, and the app built through them</div>
+    </div>
+
+    <div class="arrow"></div>
+
+    <div class="step">
+      <span class="num">3</span>
+      <h2>Verify</h2>
+      <div class="question">Does the scanner agree?</div>
+      <div class="see"><b>You'll see:</b> Trivy before and after Lightwell's OpenVEX data</div>
     </div>
   </section>
 
@@ -88,7 +97,7 @@
     <span class="tag">The thread</span>
     <b>Woodstox</b>
     <span class="ver">6.0.3</span>
-    <span>from the walkthrough (CVE-2022-40152). Now Nexus serves the fix.</span>
+    <span>from the walkthrough (CVE-2022-40152). Now Nexus serves the fix and Trivy confirms it.</span>
   </div>
 
   <footer>

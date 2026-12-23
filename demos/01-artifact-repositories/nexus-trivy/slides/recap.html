@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Nexus recap</title>
+<title>Nexus and Trivy recap</title>
 <style>
   :root {
     --red: #ee0000;
@@ -104,31 +104,40 @@
   <div class="accent"></div>
 
   <header>
-    <div class="eyebrow">Artifact repositories &middot; Nexus &middot; Recap</div>
+    <div class="eyebrow">Artifact repositories &middot; Nexus and Trivy &middot; Recap</div>
     <h1>Lightwell in the repository you already use</h1>
-    <div class="subtitle">Nexus serves Red Hat's fixed builds to every build, with no change to how developers work.</div>
+    <div class="subtitle">Trivy finds the CVEs, Nexus serves Red Hat's fixed builds, and Lightwell's VEX data keeps the scanner accurate.</div>
   </header>
 
   <section class="flow">
     <div class="step">
       <span class="num">1</span>
-      <h2>A trusted upstream</h2>
-      <div class="lead">Lightwell proxies behind the company repository</div>
-      <div class="repo"><code>acmebank_java_repo</code><span class="note">company repository</span></div>
-      <div class="repo child"><code>1. lightwell-java</code><span class="note">remediated, validated</span></div>
-      <div class="repo child"><code>2. maven-central</code><span class="note">everything else</span></div>
-      <div class="tier-foot">Production: Lightwell account set once, on the proxies.</div>
+      <h2>Scan</h2>
+      <div class="lead">Trivy on <span class="mono">payments-service</span></div>
+      <div class="stat"><span class="big">78</span><span class="label">findings, including<br>Woodstox and org.json</span></div>
+      <div class="tier-foot">Trivy's advice: upgrade to a new version.</div>
     </div>
 
     <div class="arrow"></div>
 
     <div class="step">
       <span class="num">2</span>
-      <h2>The developer view</h2>
-      <div class="lead"><span class="mono">payments-service</span>, built through Nexus</div>
-      <div class="stat"><span class="big">1</span><span class="label">line changed in pom.xml:<br>same version, Lightwell suffix</span></div>
-      <div class="diff"><span class="del">- woodstox.version 6.0.3</span><br><span class="add">+ woodstox.version 6.0.3.rhlw-00001</span></div>
-      <div class="check"><span class="badge pass">PASS</span>9 tests pass with the Lightwell build</div>
+      <h2>Remediate</h2>
+      <div class="lead">Built through Nexus</div>
+      <div class="repo"><code>acmebank_java_repo</code><span class="note">company repository</span></div>
+      <div class="repo child"><code>1. lightwell-java</code><span class="note">Lightwell builds</span></div>
+      <div class="repo child"><code>2. maven-central</code><span class="note">everything else</span></div>
+      <div class="check"><span class="badge pass">PASS</span>2 versions changed; tests pass</div>
+    </div>
+
+    <div class="arrow"></div>
+
+    <div class="step">
+      <span class="num">3</span>
+      <h2>Verify</h2>
+      <div class="lead">Trivy with Lightwell OpenVEX</div>
+      <div class="stat"><span class="big">74</span><span class="label">findings: the 4 CVEs<br>Lightwell fixed are gone</span></div>
+      <div class="tier-foot">Without VEX: still 78, because 6.0.3.rhlw-00001 sorts below 6.4.0.</div>
     </div>
   </section>
 
@@ -138,13 +147,13 @@
     <span class="ver before">6.0.3</span>
     <span class="to"></span>
     <span class="ver after">6.0.3.rhlw-00001</span>
-    <span class="muted">Served by Nexus</span>
+    <span class="muted">Served by Nexus, fixed per VEX</span>
   </div>
 
   <section class="takeaways">
-    <div class="take"><h3>Nothing new for developers</h3><p>Same company repository; one line picks up the fix.</p></div>
+    <div class="take"><h3>Nothing new for developers</h3><p>Same repository; a version change picks up the fix.</p></div>
     <div class="take"><h3>Credentials in one place</h3><p>Lightwell account on the proxy, not in builds.</p></div>
-    <div class="take"><h3>Evidence with every build</h3><p>SBOM, provenance, signatures, and sources next to the JAR in Nexus.</p></div>
+    <div class="take"><h3>An accurate scanner</h3><p>Lightwell's advisories as OpenVEX: fixed builds stop showing as vulnerable.</p></div>
   </section>
 
   <footer>

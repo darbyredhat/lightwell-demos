@@ -57,4 +57,22 @@ for version in 6.0.3 6.0.3.rhlw-00001; do
   if [[ "$code" == "200" ]]; then ok "woodstox-core $version through acmebank_java_repo"; else fail "woodstox-core $version through acmebank_java_repo ($code)"; fi
 done
 
+TRIVY_IMAGE="docker.io/aquasec/trivy:0.74.0"
+check "Trivy image $TRIVY_IMAGE pulled (podman pull $TRIVY_IMAGE)" podman image exists "$TRIVY_IMAGE"
+if podman run --rm -v lightwell-trivy-cache:/root/.cache/trivy --entrypoint sh "$TRIVY_IMAGE" -c 'test -s /root/.cache/trivy/db/trivy.db' >/dev/null 2>&1; then
+  ok "Trivy vulnerability database cached"
+else
+  fail "Trivy vulnerability database cached (run run-demo.sh baseline once, online)"
+fi
+DEMO="$REPO_ROOT/demos/01-artifact-repositories/nexus-trivy"
+if python3 -I - "$DEMO/vex/lightwell.openvex.json" <<'PY' >/dev/null 2>&1
+import json, sys
+doc = json.load(open(sys.argv[1]))
+have = {(s["vulnerability"]["name"], p["@id"]) for s in doc["statements"] if s["status"] == "fixed" for p in s["products"]}
+need = {("CVE-2022-40152", "pkg:maven/com.fasterxml.woodstox/woodstox-core@6.0.3.rhlw-00001"),
+        ("CVE-2022-45688", "pkg:maven/org.json/json@20220320.0.0.rhlw-00007")}
+sys.exit(0 if doc["@context"].startswith("https://openvex.dev/ns/") and need <= have else 1)
+PY
+then ok "vex/lightwell.openvex.json covers woodstox and org.json"; else fail "vex/lightwell.openvex.json covers woodstox and org.json (run vex/generate-vex.py)"; fi
+
 exit "$FAILED"

@@ -117,9 +117,9 @@ Dependabot version updates can't open the Lightwell PR themselves: Dependabot on
 
 Every Lightwell build is published with a CycloneDX SBOM, a Sigstore bundle with signed SLSA provenance, and a GPG signature. `demos/00-getting-started/lightwell-walkthrough/verify-provenance.sh` downloads them and uses `cosign verify-blob-attestation` with Red Hat's provenance public key to check that the JAR's digest matches the signed statement.
 
-## Nexus Repository
+## Nexus Repository and Trivy
 
-The same layout as the Artifactory and Xray demo's Artifactory part, with Nexus proxies and groups. Nexus Repository Community Edition runs locally in Podman.
+The same layout as the Artifactory and Xray demo's Artifactory part, with Nexus proxies and groups, and Trivy as the scanner. Nexus Repository Community Edition and Trivy run locally in Podman.
 
 ```mermaid
 flowchart LR
@@ -155,6 +155,25 @@ flowchart LR
 1. **Proxies per Lightwell tier:** on production feeds, the Lightwell service account is set once on each proxy (HTTP Authentication).
 2. **Groups:** `lightwell-java` (remediated, then validated) inside the company group `acmebank_java_repo`, before `maven-central`.
 3. **SSRF protection** stays on, with `packages.redhat.com` allowed, because it resolves to private addresses on the Red Hat network.
+
+```mermaid
+flowchart LR
+    OSV["Lightwell OSV advisories<br/>(RHLW-..., Red Hat Lightwell:Maven)"]
+    GEN["vex/generate-vex.py"]
+    VEX["lightwell.openvex.json<br/>(status fixed, per build PURL)"]
+    M2["Maven repository<br/>(filled through Nexus)"]
+    TRIVY["Trivy fs --offline-scan<br/>(Podman)"]
+    APP["payments-service copy<br/>(baseline, remediated)"]
+
+    OSV --> GEN --> VEX
+    APP --> TRIVY
+    M2 --> TRIVY
+    VEX -->|"--vex"| TRIVY
+```
+
+4. **Trivy** scans a copy of the app offline, reading poms from the Maven repository Nexus filled, so it never calls Maven Central.
+5. **Without VEX**, Trivy still flags the Lightwell builds: it compares version numbers, and `6.0.3.rhlw-00001` sorts below the upstream fix `6.4.0`.
+6. **With VEX**, each Lightwell advisory becomes OpenVEX statements with status `fixed` for that exact build, and Trivy drops those findings (78 to 74 for payments-service).
 
 ## GitLab plugin
 

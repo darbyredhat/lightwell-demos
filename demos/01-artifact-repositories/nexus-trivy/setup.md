@@ -1,11 +1,12 @@
-# Nexus demo setup (once per presenter)
+# Nexus and Trivy demo setup (once per presenter)
 
-Nexus Repository Community Edition runs locally in Podman. It's free and needs no Sonatype account. No Lightwell credentials are needed for the public demo feeds. Run every command from the repo root.
+Nexus Repository Community Edition and Trivy run locally in Podman. It's free and needs no Sonatype account. No Lightwell credentials are needed for the public demo feeds. Run every command from the repo root.
 
 ## 1. Tools
 
 - Java 17, Maven, Python 3.10 or later, `curl` (see [docs/setup.md](../../../docs/setup.md)).
 - Podman: `brew install podman`, then `podman machine init` once. The Podman machine needs at least 3 GB of memory (`podman machine list` shows it).
+- Trivy needs no install: it runs from the pinned image `docker.io/aquasec/trivy:0.74.0`.
 
 ## 2. Start Nexus
 
@@ -57,13 +58,23 @@ The script is safe to rerun: it updates what already exists.
 
 **Production feeds:** `MODE=prod demos/01-artifact-repositories/nexus-trivy/setup-repos.sh` points the proxies at the production Lightwell feeds, with the Lightwell service account in `LW_USER` and `TOKEN`.
 
-## 6. Dry run
+## 6. Trivy and the VEX file
 
 ```sh
+podman pull docker.io/aquasec/trivy:0.74.0
+python3 demos/01-artifact-repositories/nexus-trivy/vex/generate-vex.py
+```
+
+`generate-vex.py` rewrites [vex/lightwell.openvex.json](vex/lightwell.openvex.json) from the Lightwell OSV feed (the file in the repo is a ready-made copy; its timestamp only changes when the advisories do). `--source osv.dev` reads the same advisories from osv.dev instead; osv.dev lags the feed for a few older builds, so the feed is the default.
+
+## 7. Dry run
+
+```sh
+demos/01-artifact-repositories/nexus-trivy/run-demo.sh all
 demos/01-artifact-repositories/nexus-trivy/preflight.sh
 ```
 
-Expect all `OK`. Then rehearse once with [README.md](README.md), and run its Reset command.
+The first `run-demo.sh` downloads Trivy's vulnerability database into the Podman volume `lightwell-trivy-cache` (about 1 minute) and the app's libraries through Nexus. Expect `Findings: baseline 78, remediated without VEX 78, with VEX 74`, then all `OK` from preflight. Then rehearse once with [README.md](README.md).
 
 ## Troubleshooting setup
 
@@ -72,18 +83,19 @@ Expect all `OK`. Then rehearse once with [README.md](README.md), and run its Res
 | `Cannot connect to Podman` | `podman machine start` (the start script does this too) |
 | Nexus not ready after several minutes | `podman logs lightwell-nexus`. Out of memory: give the Podman machine more (`podman machine stop && podman machine set --memory 4096 && podman machine start`) |
 | `FAIL POST lightwell-java-remediated (400)` mentioning SSRF | Rerun `setup-repos.sh`; it allows `packages.redhat.com` before creating the proxies |
+| `run-demo.sh` fails with `429 Too Many Requests` from Maven Central | Trivy was run without `--offline-scan` or the Maven repository wasn't filled through Nexus; use `run-demo.sh`, which does both |
 | `FAIL setting the admin password` | The container was created outside the script. Remove it (see Teardown) and run `start-nexus.sh` again |
 | 401 from every script | `nexusenv` not run in this terminal, or the Keychain password doesn't match the container's (recreate the container; see Teardown) |
 
 ## Teardown (only when retiring the demo)
 
-Delete the Lightwell repositories (keeps the container and `maven-central`):
+Delete the Lightwell repositories and the demo workspace (keeps the container and `maven-central`):
 
 ```sh
 demos/01-artifact-repositories/nexus-trivy/teardown.sh
 ```
 
-Also delete the container and its data volume:
+Also delete the container, its data volume, and the Trivy cache volume:
 
 ```sh
 REMOVE_CONTAINER=1 demos/01-artifact-repositories/nexus-trivy/teardown.sh

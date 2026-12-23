@@ -10,7 +10,8 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | curl | any | walkthrough, Artifactory and Xray, Nexus | preinstalled |
 | Java (JDK) | 17 | Artifactory and Xray, Nexus | `brew install openjdk@17` |
 | Maven | 3.9 | Artifactory and Xray, Nexus | `brew install maven` |
-| Podman | 5 or later | Nexus | `brew install podman` |
+| Podman | 5 or later | Nexus and Trivy | `brew install podman` |
+| Trivy | 0.74.0 (pinned image) | Nexus and Trivy | none: runs in Podman from `docker.io/aquasec/trivy:0.74.0` |
 | GitHub CLI (`gh`) | 2.x | GitHub plugin, Dependabot, Renovate, Tekton | `brew install gh` |
 | GitLab CLI (`glab`) | 1.x | GitLab plugin | `brew install glab` |
 | OpenShift CLI (`oc`) | 4.16 or later | Tekton | `brew install openshift-cli` |
@@ -25,7 +26,7 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | Artifactory and Xray | A JFrog Platform instance with Artifactory and Xray (a cloud trial works), admin login |
 | GitHub plugin | A GitHub account |
 | Dependabot | The same GitHub account, after the GitHub plugin demo setup |
-| Nexus | None: Nexus Repository Community Edition runs locally in Podman |
+| Nexus and Trivy | None: Nexus Repository Community Edition and Trivy run locally in Podman |
 | GitLab plugin | A GitLab.com account (Free), verified for CI, and a group you own |
 | Renovate | A GitHub account |
 | Tekton | A GitHub account, and an OpenShift cluster with cluster-admin (demo.redhat.com; it expires, so rerun the cluster setup on each new one) |
