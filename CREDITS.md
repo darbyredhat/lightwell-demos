@@ -8,7 +8,7 @@ These folders are copies of Anurag Saran's original code, with changes for these
 | [tools/lightwell-github-plugin](tools/lightwell-github-plugin/) | [anurag-saran/lightwell-github-plugin-demo](https://github.com/anurag-saran/lightwell-github-plugin-demo) | `dfb2ee2` (2026-09-29) |
 | [tools/lightwell-xray-sync](tools/lightwell-xray-sync/) | `xray/` in [anurag-saran/lightwell-integrations](https://github.com/anurag-saran/lightwell-integrations) | `1ebe09b` (2026-10-19) |
 
-The repository names and remote settings in [demos/02-artifactory-xray](demos/02-artifactory-xray/) follow `artifactory/README.md` in `lightwell-integrations`.
+The repository names and remote settings in [demos/01-artifact-repositories/artifactory-xray](demos/01-artifact-repositories/artifactory-xray/) follow `artifactory/README.md` in `lightwell-integrations`.
 
 The original repos have no license file, except that `lightwell-xray-sync`'s `pyproject.toml` declares Apache-2.0. The copies here keep whatever terms apply to the originals.
 

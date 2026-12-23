@@ -115,7 +115,7 @@ Dependabot version updates can't open the Lightwell PR themselves: Dependabot on
 
 ## Provenance (Demo 1)
 
-Every Lightwell build is published with a CycloneDX SBOM, a Sigstore bundle with signed SLSA provenance, and a GPG signature. `demos/01-lightwell-walkthrough/verify-provenance.sh` downloads them and uses `cosign verify-blob-attestation` with Red Hat's provenance public key to check that the JAR's digest matches the signed statement.
+Every Lightwell build is published with a CycloneDX SBOM, a Sigstore bundle with signed SLSA provenance, and a GPG signature. `demos/00-getting-started/lightwell-walkthrough/verify-provenance.sh` downloads them and uses `cosign verify-blob-attestation` with Red Hat's provenance public key to check that the JAR's digest matches the signed statement.
 
 ## Nexus Repository (Demo 5)
 

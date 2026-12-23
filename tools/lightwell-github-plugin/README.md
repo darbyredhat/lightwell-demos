@@ -1,6 +1,6 @@
 # Lightwell GitHub plugin
 
-A GitHub Actions workflow that scans an app repo for libraries with Lightwell builds and opens a pull request that switches them, listing the CVEs each build fixes (from Red Hat's Lightwell OSV advisories). Used by [Demo 3](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/03-github-plugin/) and, for its scanner, [Demo 1](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/01-lightwell-walkthrough/).
+A GitHub Actions workflow that scans an app repo for libraries with Lightwell builds and opens a pull request that switches them, listing the CVEs each build fixes (from Red Hat's Lightwell OSV advisories). Used by [Demo 3](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/github-plugin/) and, for its scanner, [Demo 1](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/00-getting-started/lightwell-walkthrough/).
 
 Originally written by Anurag Saran ([anurag-saran/lightwell-github-plugin-demo](https://github.com/anurag-saran/lightwell-github-plugin-demo)); see [CREDITS.md](https://github.com/darbyredhat/lightwell-demos/blob/main/CREDITS.md) for what changed.
 

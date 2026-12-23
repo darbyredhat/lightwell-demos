@@ -20,9 +20,9 @@ mvn -B verify
 
 | Demo | How |
 |---|---|
-| [01 Lightwell walkthrough](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/01-lightwell-walkthrough/) | The plugin's scanner reads this `pom.xml` |
-| [02 Artifactory and Xray](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-artifactory-xray/) | Built through Artifactory (a Maven mirror in that demo's `settings.xml`) |
-| [03 GitHub plugin](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/03-github-plugin/) | Copied into its own GitHub repo; the plugin opens a pull request on it |
-| [04 Dependabot](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/04-dependabot/) | Copied into a second GitHub repo with Dependabot alerts on; the plugin opens a pull request on it |
+| [01 Lightwell walkthrough](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/00-getting-started/lightwell-walkthrough/) | The plugin's scanner reads this `pom.xml` |
+| [02 Artifactory and Xray](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/01-artifact-repositories/artifactory-xray/) | Built through Artifactory (a Maven mirror in that demo's `settings.xml`) |
+| [03 GitHub plugin](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/github-plugin/) | Copied into its own GitHub repo; the plugin opens a pull request on it |
+| [04 Dependabot](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/dependabot/) | Copied into a second GitHub repo with Dependabot alerts on; the plugin opens a pull request on it |
 
 In the Demo 3 repo, `.github/workflows/build.yml` runs `mvn verify` on every push and pull request, and `lightwell-badge-sync.yml` refreshes the badge above after `pom.xml` changes on `main`. `OWNER` in this file and the workflows is replaced by `create-demo-repos.sh`.

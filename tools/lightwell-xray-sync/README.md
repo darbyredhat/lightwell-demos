@@ -1,6 +1,6 @@
 # lightwell-xray-sync
 
-Loads Red Hat's Lightwell OSV advisories into JFrog Xray as Custom Issues, so Xray shows the Lightwell fix version (for example `6.0.3.rhlw-00001`) next to the upstream fix. Used by [Demo 2](../../demos/02-artifactory-xray/).
+Loads Red Hat's Lightwell OSV advisories into JFrog Xray as Custom Issues, so Xray shows the Lightwell fix version (for example `6.0.3.rhlw-00001`) next to the upstream fix. Used by [Demo 2](../../demos/01-artifact-repositories/artifactory-xray/).
 
 Originally written by Anurag Saran as `xray/` in [anurag-saran/lightwell-integrations](https://github.com/anurag-saran/lightwell-integrations) (its `pyproject.toml` declares Apache-2.0); see [CREDITS.md](../../CREDITS.md).
 
@@ -13,7 +13,7 @@ python3 -m venv tools/lightwell-xray-sync/.venv
 tools/lightwell-xray-sync/.venv/bin/pip install -q ./tools/lightwell-xray-sync
 ```
 
-`demos/02-artifactory-xray/setup-xray.sh` uses this path by default (override with `SYNC_TOOL`).
+`demos/01-artifact-repositories/artifactory-xray/setup-xray.sh` uses this path by default (override with `SYNC_TOOL`).
 
 ## Use
 

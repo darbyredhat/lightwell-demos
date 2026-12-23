@@ -1,5 +1,5 @@
 # The app's pipeline (copied into the app project as .gitlab-ci.yml by
-# demos/06-gitlab-plugin/create-demo-projects.sh). Builds and tests the versions declared in
+# demos/02-remediation-techniques/gitlab-plugin/create-demo-projects.sh). Builds and tests the versions declared in
 # pom.xml, so a Lightwell merge request is built with the Lightwell versions it proposes.
 workflow:
   rules:

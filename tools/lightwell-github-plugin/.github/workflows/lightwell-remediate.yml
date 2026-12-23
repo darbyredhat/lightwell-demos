@@ -2,7 +2,7 @@ name: Lightwell Remediate
 
 # Runs in the plugin repo and opens PRs on the target app repo.
 # Based on Anurag Saran's lightwell-github-plugin-demo (see CREDITS.md in lightwell-demos).
-# OWNER is replaced with the presenter's GitHub account by demos/03-github-plugin/create-demo-repos.sh.
+# OWNER is replaced with the presenter's GitHub account by demos/02-remediation-techniques/github-plugin/create-demo-repos.sh.
 # Badge updates go to the bot-owned lightwell/badge branch (never main).
 # Remediation commits use --force-with-lease on lightwell/remediations.
 on:

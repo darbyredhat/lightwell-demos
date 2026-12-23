@@ -1,6 +1,6 @@
 # Lightwell GitLab plugin
 
-The GitLab version of the [Lightwell GitHub plugin](../lightwell-github-plugin/): a pipeline in its own project that scans an app project's poms for libraries Lightwell covers and opens a merge request that switches them to Lightwell builds, with the CVEs each one fixes. Used by [Demo 6](../../demos/06-gitlab-plugin/).
+The GitLab version of the [Lightwell GitHub plugin](../lightwell-github-plugin/): a pipeline in its own project that scans an app project's poms for libraries Lightwell covers and opens a merge request that switches them to Lightwell builds, with the CVEs each one fixes. Used by [Demo 6](../../demos/02-remediation-techniques/gitlab-plugin/).
 
 | File | Role |
 |---|---|

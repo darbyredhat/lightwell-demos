@@ -1,6 +1,6 @@
 # Lightwell Remediate: runs in the plugin project and opens a merge request on the target app project.
 # Start it from Build > Pipelines > Run pipeline. GROUP is replaced with the presenter's GitLab group
-# by demos/06-gitlab-plugin/create-demo-projects.sh.
+# by demos/02-remediation-techniques/gitlab-plugin/create-demo-projects.sh.
 spec:
   inputs:
     target_project:

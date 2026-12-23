@@ -6,18 +6,32 @@ All demos use the **public Lightwell demo feeds**, so no Lightwell credentials a
 
 ## Demos
 
+The demos tell one story in three parts. Each part's folder is under `demos/`.
+
+### 1. Getting started
+
 | Demo | What it shows | Needs |
 |---|---|---|
-| [01 Lightwell walkthrough](demos/01-lightwell-walkthrough/) | The catalog and its tiers, coverage of a real app, and verifying a binary with `cosign` | Red Hat login (console pages) |
-| [02 Artifactory and Xray](demos/02-artifactory-xray/) | Lightwell as a trusted upstream in JFrog Artifactory; Xray showing the Lightwell fix next to the upstream one. **Xray part paused until Q1 2027**; the Artifactory parts work | JFrog instance with Xray |
-| [03 GitHub plugin](demos/03-github-plugin/) | A GitHub Actions workflow opens a pull request that switches an app to Lightwell builds, with the CVEs fixed | GitHub account |
-| [04 Dependabot](demos/04-dependabot/) | Dependabot alerts flag the CVEs and recommend upgrades; the Demo 3 plugin fixes them with Lightwell builds, and the alerts are dismissed with Red Hat's advisory | GitHub account, Demo 3's plugin repo |
-| [05 Nexus](demos/05-nexus/) | Lightwell as a trusted upstream in Sonatype Nexus Repository: the Artifactory parts of Demo 2, for teams on Nexus | Podman (Nexus Community Edition runs locally) |
-| [06 GitLab plugin](demos/06-gitlab-plugin/) | The GitLab version of Demo 3: a pipeline opens a merge request that switches an app to Lightwell builds, with the CVEs fixed | GitLab.com account (Free) |
-| [07 Renovate](demos/07-renovate/) | Renovate, with Red Hat's Lightwell preset, opens a pull request that moves an app to Lightwell builds; no custom plugin | GitHub account |
-| [08 OpenShift Pipelines](demos/08-tekton/) | The Demo 3 remediation run by OpenShift Pipelines (Tekton): a pipeline opens the pull request on GitHub, and a webhook-triggered pipeline reports `mvn verify` as a check; no workflows in the app | GitHub account, OpenShift cluster (demo.redhat.com) |
+| [Lightwell walkthrough](demos/00-getting-started/lightwell-walkthrough/) | The catalog and its tiers, coverage of a real app, and verifying a binary with `cosign` | Red Hat login (console pages) |
 
-Each demo is about 15 minutes, for a technical audience. They share one thread: the `payments-service` app and its **Woodstox 6.0.3** (CVE-2022-40152), fixed by the Lightwell build `6.0.3.rhlw-00001`. Present them in order, or on their own.
+### 2. Artifact repositories
+
+| Demo | What it shows | Needs |
+|---|---|---|
+| [Artifactory and Xray](demos/01-artifact-repositories/artifactory-xray/) | Lightwell as a trusted upstream in JFrog Artifactory; Xray showing the Lightwell fix next to the upstream one. **Xray part paused until Q1 2027**; the Artifactory parts work | JFrog instance with Xray |
+| [Nexus](demos/01-artifact-repositories/nexus/) | Lightwell as a trusted upstream in Sonatype Nexus Repository: the Artifactory parts of the Artifactory and Xray demo, for teams on Nexus | Podman (Nexus Community Edition runs locally) |
+
+### 3. Remediation techniques
+
+| Demo | What it shows | Needs |
+|---|---|---|
+| [Dependabot](demos/02-remediation-techniques/dependabot/) | Dependabot alerts flag the CVEs and recommend upgrades; the GitHub plugin fixes them with Lightwell builds, and the alerts are dismissed with Red Hat's advisory | GitHub account, the GitHub plugin demo's plugin repo |
+| [GitHub plugin](demos/02-remediation-techniques/github-plugin/) | A GitHub Actions workflow opens a pull request that switches an app to Lightwell builds, with the CVEs fixed | GitHub account |
+| [GitLab plugin](demos/02-remediation-techniques/gitlab-plugin/) | The GitLab version of the GitHub plugin demo: a pipeline opens a merge request that switches an app to Lightwell builds, with the CVEs fixed | GitLab.com account (Free) |
+| [Renovate](demos/02-remediation-techniques/renovate/) | Renovate, with Red Hat's Lightwell preset, opens a pull request that moves an app to Lightwell builds; no custom plugin | GitHub account |
+| [Tekton (OpenShift Pipelines)](demos/02-remediation-techniques/tekton/) | The GitHub plugin remediation run by OpenShift Pipelines: a pipeline opens the pull request on GitHub, and a webhook-triggered pipeline reports `mvn verify` as a check; no workflows in the app | GitHub account, OpenShift cluster (demo.redhat.com) |
+
+Each demo is about 15 minutes, for a technical audience. They share one thread: the `payments-service` app and its **Woodstox 6.0.3** (CVE-2022-40152), fixed by the Lightwell build `6.0.3.rhlw-00001`. Present them in story order, or on their own. Set up the GitHub plugin demo before the Dependabot demo: Dependabot uses its plugin repo.
 
 Each demo folder has the same files:
 
@@ -40,13 +54,14 @@ Then install the tools in [docs/setup.md](docs/setup.md) and follow the demo's `
 ## Layout
 
 ```
-demos/   one folder per demo (script, setup, preflight, scripts)
+demos/   one folder per story part (00-getting-started, 01-artifact-repositories,
+         02-remediation-techniques), with one folder per demo inside
 apps/    demo applications (payments-service)
 tools/   shared tooling (the Lightwell GitHub and GitLab plugins, the Xray sync tool)
 docs/    setup and architecture
 ```
 
-A new demo is a new `demos/NN-name/` folder plus a row in the table above.
+A new demo is a new folder in its part (for example `demos/02-remediation-techniques/<name>/`) plus a row in the table above.
 
 ## Credits
 
