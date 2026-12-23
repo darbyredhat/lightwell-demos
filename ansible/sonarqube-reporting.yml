@@ -1,0 +1,46 @@
+# Provisions the SonarQube reporting demo on the OpenShift cluster you're logged in to with oc (cluster-admin):
+# OpenShift Pipelines, project lightwell-sonarqube, SonarQube with the Lightwell gate and the project, and
+# the Pipeline lightwell-sonarqube. Safe to rerun. See demos/02-remediation-techniques/sonarqube-reporting/openshift/openshift.md.
+#
+#   ansible-playbook ansible/sonarqube-reporting.yml                    provision (asks for a SonarQube admin password once)
+#   ansible-playbook ansible/sonarqube-reporting.yml --tags reset       empty SonarQube project, no PipelineRuns
+#   ansible-playbook ansible/sonarqube-reporting.yml -e state=absent    delete the project (teardown)
+- name: SonarQube reporting demo on OpenShift
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    demo_namespace: lightwell-sonarqube
+    demo_tekton_dir: "{{ playbook_dir }}/../demos/02-remediation-techniques/sonarqube-reporting/openshift/tekton"
+    sonarqube_namespace: "{{ demo_namespace }}"
+  roles:
+    - demo_namespace
+    - sonarqube
+  tasks:
+    - name: List the PipelineRuns
+      kubernetes.core.k8s_info:
+        api_version: tekton.dev/v1
+        kind: PipelineRun
+        namespace: "{{ demo_namespace }}"
+      register: pipeline_runs
+      tags: [never, reset]
+
+    - name: Delete the PipelineRuns
+      kubernetes.core.k8s:
+        api_version: tekton.dev/v1
+        kind: PipelineRun
+        namespace: "{{ demo_namespace }}"
+        name: "{{ item.metadata.name }}"
+        state: absent
+      loop: "{{ pipeline_runs.resources }}"
+      loop_control:
+        label: "{{ item.metadata.name }}"
+      tags: [never, reset]
+
+    - name: Where to go next
+      ansible.builtin.debug:
+        msg:
+          - "SonarQube: {{ sonarqube_url }}/dashboard?id={{ sonarqube_project_key }} (admin, with the password you set)"
+          - "Pipeline: {{ console_url }}/k8s/ns/{{ demo_namespace }}/tekton.dev~v1~Pipeline/lightwell-sonarqube"
+          - "Start it with workspace shared = PVC lightwell-cache, lightwell=false, then lightwell=true (see openshift.md)."
+      tags: [always]

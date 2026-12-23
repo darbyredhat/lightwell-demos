@@ -1,0 +1,5 @@
+nexus_namespace: lightwell-nexus-trivy
+nexus_image: docker.io/sonatype/nexus3:3.99.2
+# Fallback if the Nexus image won't start as the random UID OpenShift assigns (restricted-v2 SCC):
+# true runs it with the anyuid SCC, through its own ServiceAccount only.
+nexus_anyuid: false

@@ -1,0 +1,137 @@
+# The Nexus + Trivy demo as an OpenShift Pipeline. Start it twice from the console (see openshift.md):
+#   lightwell=false  Part 2: resolve the app through Nexus and scan it (baseline)
+#   lightwell=true   Parts 3 and 4: switch to Lightwell builds, mvn verify through Nexus, then scan
+#                    without and with the Lightwell OpenVEX file
+# Applied by ansible/nexus-trivy.yml, with the shared Tasks in ansible/roles/demo_namespace/files/tekton.
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: lightwell-nexus-trivy
+spec:
+  description: Scan payments-service with Trivy before and after moving it to Lightwell builds, with Maven going through Nexus.
+  params:
+    - name: lightwell
+      type: string
+      description: '"false" for the baseline scan, "true" for the Lightwell builds and the VEX scan.'
+      default: "false"
+    - name: repo-url
+      type: string
+      description: Repo with the app, the Lightwell scripts, and the VEX file (public).
+      default: https://github.com/darbyredhat/lightwell-demos.git
+    - name: revision
+      type: string
+      default: main
+    - name: nexus-url
+      type: string
+      default: http://nexus.lightwell-nexus-trivy.svc:8081
+  workspaces:
+    - name: shared
+      description: The PVC lightwell-cache.
+  tasks:
+    - name: clone
+      taskRef:
+        name: lightwell-git-clone
+      params:
+        - name: url
+          value: $(params.repo-url)
+        - name: revision
+          value: $(params.revision)
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: prepare-app
+      runAfter: [clone]
+      taskRef:
+        name: lightwell-prepare-app
+      params:
+        - name: lightwell
+          value: $(params.lightwell)
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: resolve-through-nexus
+      runAfter: [prepare-app]
+      when:
+        - input: $(params.lightwell)
+          operator: notin
+          values: ["true"]
+      taskRef:
+        name: lightwell-maven
+      params:
+        - name: goals
+          value: dependency:resolve
+        - name: settings
+          value: demos/01-artifact-repositories/nexus-trivy/settings.xml
+        - name: nexus-url
+          value: $(params.nexus-url)
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: scan-baseline
+      runAfter: [resolve-through-nexus]
+      when:
+        - input: $(params.lightwell)
+          operator: notin
+          values: ["true"]
+      taskRef:
+        name: lightwell-trivy-scan
+      params:
+        - name: name
+          value: baseline
+        - name: label
+          value: baseline (Maven Central versions)
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: verify-through-nexus
+      runAfter: [prepare-app]
+      when:
+        - input: $(params.lightwell)
+          operator: in
+          values: ["true"]
+      taskRef:
+        name: lightwell-maven
+      params:
+        - name: goals
+          value: verify dependency:resolve
+        - name: settings
+          value: demos/01-artifact-repositories/nexus-trivy/settings.xml
+        - name: nexus-url
+          value: $(params.nexus-url)
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: scan-without-vex
+      runAfter: [verify-through-nexus]
+      when:
+        - input: $(params.lightwell)
+          operator: in
+          values: ["true"]
+      taskRef:
+        name: lightwell-trivy-scan
+      params:
+        - name: name
+          value: no-vex
+        - name: label
+          value: remediated, without VEX
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: scan-with-vex
+      runAfter: [scan-without-vex]
+      when:
+        - input: $(params.lightwell)
+          operator: in
+          values: ["true"]
+      taskRef:
+        name: lightwell-trivy-scan
+      params:
+        - name: name
+          value: vex
+        - name: label
+          value: remediated, with Lightwell OpenVEX
+        - name: vex-file
+          value: demos/01-artifact-repositories/nexus-trivy/vex/lightwell.openvex.json
+      workspaces:
+        - name: shared
+          workspace: shared

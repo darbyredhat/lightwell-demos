@@ -251,6 +251,32 @@ flowchart LR
 2. OpenRewrite looks up each library on the repositories the pom declares (the public demo feeds) and updates the version properties.
 3. `peter-evans/create-pull-request` commits `pom.xml` to `openrewrite/lightwell` and opens one pull request, with the token so the app's CI builds and tests the Lightwell versions on it.
 
+## On OpenShift (Nexus + Trivy, SonarQube reporting)
+
+The two Podman demos can also run on an OpenShift cluster. An Ansible playbook ([ansible/README.md](../ansible/README.md)) deploys Nexus or SonarQube, and the demo steps run as an OpenShift Pipeline the presenter starts twice (`lightwell=false`, then `true`).
+
+```mermaid
+flowchart LR
+    LAPTOP["Laptop<br/>oc login + ansible-playbook"]
+    subgraph OCP["OpenShift project (lightwell-nexus-trivy or lightwell-sonarqube)"]
+        SVC["Nexus or SonarQube<br/>(Deployment, PVC, Route)"]
+        SECRET["Secret<br/>nexus-admin or sonarqube-token"]
+        subgraph PIPE["Pipeline (Tekton)"]
+            CLONE["clone lightwell-demos"] --> PREP["prepare-app<br/>(Lightwell builds if lightwell=true)"]
+            PREP --> MVN["Maven"] --> TRIVY["Trivy scans<br/>(with VEX if lightwell=true)"]
+            TRIVY --> IMPORT["SonarQube import<br/>(SonarQube demo)"]
+        end
+        CACHE["PVC lightwell-cache<br/>(Maven repo, Trivy DB)"]
+    end
+
+    LAPTOP -->|"provisions"| SVC
+    LAPTOP -->|"stores"| SECRET
+    MVN -->|"through Nexus (Nexus demo)"| SVC
+    IMPORT --> SVC
+    SECRET --> PIPE
+    PIPE --- CACHE
+```
+
 ## SonarQube reporting
 
 ```mermaid

@@ -2,6 +2,8 @@
 
 **First time?** Do [setup.md](setup.md) once. Run every command from the repo root.
 
+**Presenting on OpenShift?** Use [openshift/openshift.md](openshift/openshift.md) instead of Podman: an Ansible playbook sets it up, and the steps run as an OpenShift Pipeline.
+
 - **Length:** about 15 minutes.
 - **Audience:** technical.
 - **Story:** Trivy finds the CVEs in an app's libraries. Lightwell plugs into Nexus Repository as a trusted upstream, so the fix is a version change and the build resolves the Lightwell builds through the company repository. Trivy still flags them, because it compares version numbers; Lightwell's advisories, turned into an OpenVEX file, tell Trivy they're fixed. The same story as the Artifactory and Xray demo, for teams on Nexus and Trivy.

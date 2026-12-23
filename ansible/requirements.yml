@@ -1,0 +1,6 @@
+# Install next to the playbooks (gitignored), so nothing changes in your global Ansible setup:
+#   ansible-galaxy collection install -r ansible/requirements.yml -p ansible/collections
+# kubernetes.core also needs the Python kubernetes library in Ansible's Python (see ansible/README.md).
+collections:
+  - name: kubernetes.core
+    version: 7.0.0

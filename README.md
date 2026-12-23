@@ -27,14 +27,14 @@ What each demo shows and needs:
 |---|---|---|
 | Lightwell walkthrough | The catalog and its tiers, coverage of a real app, and verifying a binary with `cosign` | Red Hat login (console pages) |
 | Artifactory + Xray | Lightwell as a trusted upstream in JFrog Artifactory; Xray showing the Lightwell fix next to the upstream one. **Xray part paused until Q1 2027**; the Artifactory parts work | JFrog instance with Xray |
-| Nexus + Trivy | Lightwell as a trusted upstream in Sonatype Nexus Repository; Trivy scans before and after, and Lightwell's OSV advisories as OpenVEX clear the CVEs the Lightwell builds fix | Podman (Nexus Community Edition and Trivy run locally) |
+| Nexus + Trivy | Lightwell as a trusted upstream in Sonatype Nexus Repository; Trivy scans before and after, and Lightwell's OSV advisories as OpenVEX clear the CVEs the Lightwell builds fix | Podman (Nexus Community Edition and Trivy run locally), or an OpenShift cluster ([Ansible](ansible/README.md)) |
 | GitHub plugin | A GitHub Actions workflow opens a pull request that switches an app to Lightwell builds, with the CVEs fixed | GitHub account |
 | GitLab plugin | The GitLab version of the GitHub plugin demo: a pipeline opens a merge request | GitLab.com account (Free) |
 | Tekton | The GitHub plugin remediation run by OpenShift Pipelines; a webhook-triggered pipeline reports `mvn verify` as a check | GitHub account, OpenShift cluster (demo.redhat.com) |
 | Dependabot | Dependabot alerts flag the CVEs; the GitHub plugin fixes them with Lightwell builds, and the alerts are dismissed with Red Hat's advisory | GitHub account, the GitHub plugin demo's plugin repo |
 | Renovate | Renovate, with Red Hat's Lightwell preset, opens a pull request that moves an app to Lightwell builds; no custom plugin | GitHub account |
 | OpenRewrite | An OpenRewrite recipe, run by a GitHub Actions workflow, rewrites the pom to Lightwell builds and opens a pull request; no custom code | GitHub account |
-| SonarQube Reporting | Trivy findings imported into SonarQube fail the quality gate; Lightwell builds and Red Hat's OpenVEX make it pass, with no code changes | Podman (SonarQube Community Build and Trivy run locally) |
+| SonarQube Reporting | Trivy findings imported into SonarQube fail the quality gate; Lightwell builds and Red Hat's OpenVEX make it pass, with no code changes | Podman (SonarQube Community Build and Trivy run locally), or an OpenShift cluster ([Ansible](ansible/README.md)) |
 
 Each demo is about 15 minutes, for a technical audience. They share one thread: the `payments-service` app and its **Woodstox 6.0.3** (CVE-2022-40152), fixed by the Lightwell build `6.0.3.rhlw-00001`. Present them in story order, or on their own. Set up the GitHub plugin demo before the Dependabot demo: Dependabot uses its plugin repo.
 

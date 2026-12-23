@@ -1,0 +1,4 @@
+sonarqube_namespace: lightwell-sonarqube
+sonarqube_image: docker.io/library/sonarqube:26.12.0.136340-community
+sonarqube_project_key: lightwell-payments-service
+sonarqube_gate: Lightwell

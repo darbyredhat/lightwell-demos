@@ -1,0 +1,62 @@
+# Runs Maven on work/app with the shared Maven repository (home/.m2/repository on the workspace), so
+# Trivy can read the poms offline afterwards. With settings set (the Nexus demo), every download goes
+# through Nexus; the credentials come from the Secret nexus-admin, which other demos don't have.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: lightwell-maven
+spec:
+  description: Run Maven goals on the app copy.
+  params:
+    - name: goals
+      type: string
+      default: dependency:resolve
+    - name: settings
+      type: string
+      description: Maven settings file, relative to the clone ("" for none).
+      default: ""
+    - name: nexus-url
+      type: string
+      description: Nexus base URL for the settings file ("" for none).
+      default: ""
+  workspaces:
+    - name: shared
+  steps:
+    - name: maven
+      image: registry.access.redhat.com/ubi9/openjdk-17
+      workingDir: $(workspaces.shared.path)/work/app
+      env:
+        - name: HOME
+          value: /tmp
+        - name: SHARED
+          value: $(workspaces.shared.path)
+        - name: GOALS
+          value: $(params.goals)
+        - name: SETTINGS
+          value: $(params.settings)
+        - name: NEXUS_URL
+          value: $(params.nexus-url)
+        - name: NEXUS_USER
+          valueFrom:
+            secretKeyRef:
+              name: nexus-admin
+              key: username
+              optional: true
+        - name: NEXUS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: nexus-admin
+              key: password
+              optional: true
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        args=(-B -ntp -Dmaven.repo.local="$SHARED/home/.m2/repository")
+        if [[ -n "$SETTINGS" ]]; then
+          args+=(-s "$SHARED/src/$SETTINGS")
+          echo "== Maven through Nexus ($NEXUS_URL/repository/acmebank_java_repo): $GOALS"
+        else
+          echo "== Maven: $GOALS"
+        fi
+        # shellcheck disable=SC2086  # GOALS is a list of goals
+        mvn "${args[@]}" $GOALS

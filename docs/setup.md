@@ -15,8 +15,9 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | SonarQube Community Build | 26.12 (pinned image) | SonarQube reporting | none: runs in Podman from `docker.io/library/sonarqube:26.12.0.136340-community` |
 | GitHub CLI (`gh`) | 2.x | GitHub plugin, Dependabot, Renovate, OpenRewrite, Tekton | `brew install gh` |
 | GitLab CLI (`glab`) | 1.x | GitLab plugin | `brew install glab` |
-| OpenShift CLI (`oc`) | 4.16 or later | Tekton | `brew install openshift-cli` |
-| Tekton CLI (`tkn`) | 0.40 or later | Tekton | `brew install tektoncd-cli` |
+| OpenShift CLI (`oc`) | 4.16 or later | Tekton; Nexus and Trivy, SonarQube reporting on OpenShift | `brew install openshift-cli` |
+| Ansible (ansible-core) and the `kubernetes.core` collection | 2.16 or later; collection 7.0.0 | Nexus and Trivy, SonarQube reporting on OpenShift (see [ansible/README.md](../ansible/README.md)) | `brew install ansible` |
+| Tekton CLI (`tkn`) | 0.40 or later | Tekton; optional for Nexus and Trivy, SonarQube reporting on OpenShift | `brew install tektoncd-cli` |
 | Node.js | 18 or later | only to re-render slides | `brew install node` |
 
 ## Accounts

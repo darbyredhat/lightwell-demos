@@ -1,0 +1,343 @@
+# SonarQube Community Build on the cluster, set up like run-demo.sh start: admin password (asked for
+# once, hidden, not stored), the gate Lightwell, and the project. The token the Pipeline uses is kept
+# only in the Secret sonarqube-token.
+- name: Deploy SonarQube (storage, Deployment, Service, Route)
+  kubernetes.core.k8s:
+    definition:
+      - apiVersion: v1
+        kind: PersistentVolumeClaim
+        metadata:
+          name: sonarqube-data
+          namespace: "{{ sonarqube_namespace }}"
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 5Gi
+      - apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: sonarqube
+          namespace: "{{ sonarqube_namespace }}"
+          labels:
+            app: sonarqube
+        spec:
+          replicas: 1
+          strategy:
+            type: Recreate
+          selector:
+            matchLabels:
+              app: sonarqube
+          template:
+            metadata:
+              labels:
+                app: sonarqube
+            spec:
+              containers:
+                - name: sonarqube
+                  image: "{{ sonarqube_image }}"
+                  ports:
+                    - containerPort: 9000
+                  env:
+                    # The search engine's bootstrap checks need vm.max_map_count raised on the node;
+                    # they matter only in production.
+                    - name: SONAR_ES_BOOTSTRAP_CHECKS_DISABLE
+                      value: "true"
+                  resources:
+                    requests:
+                      memory: 2Gi
+                      cpu: 500m
+                    limits:
+                      memory: 4Gi
+                  readinessProbe:
+                    httpGet:
+                      path: /api/system/status
+                      port: 9000
+                    initialDelaySeconds: 30
+                    periodSeconds: 10
+                  volumeMounts:
+                    - name: data
+                      mountPath: /opt/sonarqube/data
+              volumes:
+                - name: data
+                  persistentVolumeClaim:
+                    claimName: sonarqube-data
+      - apiVersion: v1
+        kind: Service
+        metadata:
+          name: sonarqube
+          namespace: "{{ sonarqube_namespace }}"
+        spec:
+          selector:
+            app: sonarqube
+          ports:
+            - name: http
+              port: 9000
+              targetPort: 9000
+      - apiVersion: route.openshift.io/v1
+        kind: Route
+        metadata:
+          name: sonarqube
+          namespace: "{{ sonarqube_namespace }}"
+        spec:
+          to:
+            kind: Service
+            name: sonarqube
+          port:
+            targetPort: http
+          tls:
+            termination: edge
+            insecureEdgeTerminationPolicy: Redirect
+
+- name: Find the SonarQube Route
+  kubernetes.core.k8s_info:
+    api_version: route.openshift.io/v1
+    kind: Route
+    namespace: "{{ sonarqube_namespace }}"
+    name: sonarqube
+  register: sonarqube_route
+  tags: [always]
+
+- name: Remember the SonarQube URL
+  ansible.builtin.set_fact:
+    sonarqube_url: "https://{{ sonarqube_route.resources[0].spec.host }}"
+  tags: [always]
+
+- name: Wait for SonarQube to be up (about 2 minutes on first start)
+  ansible.builtin.uri:
+    url: "{{ sonarqube_url }}/api/system/status"
+    return_content: true
+  register: sonarqube_status
+  until: sonarqube_status.status == 200 and sonarqube_status.json.status == "UP"
+  retries: 60
+  delay: 10
+  tags: [always]
+
+- name: Look for the Secret sonarqube-token
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Secret
+    namespace: "{{ sonarqube_namespace }}"
+    name: sonarqube-token
+  register: sonarqube_secret
+  no_log: true
+  tags: [always]
+
+- name: Check the stored token
+  ansible.builtin.uri:
+    url: "{{ sonarqube_url }}/api/authentication/validate"
+    url_username: "{{ sonarqube_secret.resources[0].data.token | b64decode }}"
+    url_password: ""
+    force_basic_auth: true
+    return_content: true
+  register: token_check
+  when: sonarqube_secret.resources | length > 0
+  no_log: true
+  tags: [always]
+
+- name: Create a token (first run, or when the stored one stopped working)
+  when: sonarqube_secret.resources | length == 0 or not (token_check.json.valid | default(false))
+  tags: [always]
+  block:
+    - name: Check whether the admin password is still the default
+      ansible.builtin.uri:
+        url: "{{ sonarqube_url }}/api/authentication/validate"
+        url_username: admin
+        url_password: admin
+        force_basic_auth: true
+        return_content: true
+      register: default_admin
+
+    - name: Ask for a new SonarQube admin password
+      ansible.builtin.pause:
+        prompt: "New SonarQube admin password (hidden; 12+ characters with upper and lower case, a digit, and a symbol). You sign in to {{ sonarqube_url }} with it"
+        echo: false
+      register: sonarqube_new_password
+      when: default_admin.json.valid
+      no_log: true
+
+    - name: Change the SonarQube admin password
+      when: default_admin.json.valid
+      block:
+        - name: Change the password
+          ansible.builtin.uri:
+            url: "{{ sonarqube_url }}/api/users/change_password"
+            method: POST
+            url_username: admin
+            url_password: admin
+            force_basic_auth: true
+            body_format: form-urlencoded
+            body:
+              login: admin
+              previousPassword: admin
+              password: "{{ sonarqube_new_password.user_input }}"
+            status_code: 204
+          no_log: true
+      rescue:
+        - name: Explain the rejected password
+          ansible.builtin.fail:
+            msg: "SonarQube rejected the password. Use 12+ characters with upper and lower case, a digit, and a symbol, and run the playbook again."
+
+    - name: Ask for the SonarQube admin password
+      ansible.builtin.pause:
+        prompt: "SonarQube admin password (hidden), to create a new token"
+        echo: false
+      register: sonarqube_existing_password
+      when: not default_admin.json.valid
+      no_log: true
+
+    - name: Remember the admin password for this run
+      ansible.builtin.set_fact:
+        sonarqube_admin_password: "{{ sonarqube_new_password.user_input if default_admin.json.valid else sonarqube_existing_password.user_input }}"
+      no_log: true
+
+    - name: Revoke the old token, if any
+      ansible.builtin.uri:
+        url: "{{ sonarqube_url }}/api/user_tokens/revoke"
+        method: POST
+        url_username: admin
+        url_password: "{{ sonarqube_admin_password }}"
+        force_basic_auth: true
+        body_format: form-urlencoded
+        body:
+          name: lightwell-demo
+        status_code: [204, 404]
+      no_log: true
+
+    - name: Generate the token
+      ansible.builtin.uri:
+        url: "{{ sonarqube_url }}/api/user_tokens/generate"
+        method: POST
+        url_username: admin
+        url_password: "{{ sonarqube_admin_password }}"
+        force_basic_auth: true
+        body_format: form-urlencoded
+        body:
+          name: lightwell-demo
+        return_content: true
+      register: sonarqube_new_token
+      no_log: true
+
+    - name: Store the token in the Secret sonarqube-token
+      kubernetes.core.k8s:
+        definition:
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: sonarqube-token
+            namespace: "{{ sonarqube_namespace }}"
+          type: Opaque
+          stringData:
+            token: "{{ sonarqube_new_token.json.token }}"
+      no_log: true
+
+- name: Read the Secret sonarqube-token
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Secret
+    namespace: "{{ sonarqube_namespace }}"
+    name: sonarqube-token
+  register: sonarqube_secret
+  no_log: true
+  tags: [always]
+
+- name: Remember the token
+  ansible.builtin.set_fact:
+    sonarqube_token: "{{ sonarqube_secret.resources[0].data.token | b64decode }}"
+  no_log: true
+  tags: [always]
+
+- name: Look for the gate {{ sonarqube_gate }}
+  ansible.builtin.uri:
+    url: "{{ sonarqube_url }}/api/qualitygates/show?name={{ sonarqube_gate }}"
+    url_username: "{{ sonarqube_token }}"
+    url_password: ""
+    force_basic_auth: true
+    status_code: [200, 404]
+  register: gate_lookup
+
+- name: Create the gate {{ sonarqube_gate }} (fails on any security issue in the overall code)
+  when: gate_lookup.status == 404
+  block:
+    - name: Create the gate
+      ansible.builtin.uri:
+        url: "{{ sonarqube_url }}/api/qualitygates/create"
+        method: POST
+        url_username: "{{ sonarqube_token }}"
+        url_password: ""
+        force_basic_auth: true
+        body_format: form-urlencoded
+        body:
+          name: "{{ sonarqube_gate }}"
+
+    # Overall code, not new code: the first analysis has no new-code period to compare against.
+    - name: Add the security issues condition
+      ansible.builtin.uri:
+        url: "{{ sonarqube_url }}/api/qualitygates/create_condition"
+        method: POST
+        url_username: "{{ sonarqube_token }}"
+        url_password: ""
+        force_basic_auth: true
+        body_format: form-urlencoded
+        body:
+          gateName: "{{ sonarqube_gate }}"
+          metric: software_quality_security_issues
+          op: GT
+          error: "0"
+
+- name: Look for the project {{ sonarqube_project_key }}
+  ansible.builtin.uri:
+    url: "{{ sonarqube_url }}/api/projects/search?projects={{ sonarqube_project_key }}"
+    url_username: "{{ sonarqube_token }}"
+    url_password: ""
+    force_basic_auth: true
+    return_content: true
+  register: project_lookup
+  tags: [always]
+
+- name: Delete the project (reset)
+  ansible.builtin.uri:
+    url: "{{ sonarqube_url }}/api/projects/delete"
+    method: POST
+    url_username: "{{ sonarqube_token }}"
+    url_password: ""
+    force_basic_auth: true
+    body_format: form-urlencoded
+    body:
+      project: "{{ sonarqube_project_key }}"
+    status_code: 204
+  when: project_lookup.json.components | length > 0
+  register: project_deleted
+  changed_when: true
+  tags: [never, reset]
+
+- name: Create the project with the gate {{ sonarqube_gate }}
+  when: project_lookup.json.components | length == 0 or (project_deleted.changed | default(false))
+  tags: [always]
+  block:
+    - name: Create the project
+      ansible.builtin.uri:
+        url: "{{ sonarqube_url }}/api/projects/create"
+        method: POST
+        url_username: "{{ sonarqube_token }}"
+        url_password: ""
+        force_basic_auth: true
+        body_format: form-urlencoded
+        body:
+          project: "{{ sonarqube_project_key }}"
+          name: payments-service
+      changed_when: true
+
+    - name: Assign the gate
+      ansible.builtin.uri:
+        url: "{{ sonarqube_url }}/api/qualitygates/select"
+        method: POST
+        url_username: "{{ sonarqube_token }}"
+        url_password: ""
+        force_basic_auth: true
+        body_format: form-urlencoded
+        body:
+          gateName: "{{ sonarqube_gate }}"
+          projectKey: "{{ sonarqube_project_key }}"
+        status_code: 204
+      changed_when: true

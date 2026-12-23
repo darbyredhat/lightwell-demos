@@ -2,6 +2,8 @@
 
 **First time?** Do [setup.md](setup.md) once. Run every command from the repo root.
 
+**Presenting on OpenShift?** Use [openshift/openshift.md](openshift/openshift.md) instead of Podman: an Ansible playbook sets it up, and the steps run as an OpenShift Pipeline.
+
 - **Length:** about 12 minutes.
 - **Audience:** technical.
 - **Story:** Most Java teams already gate releases on SonarQube. SonarQube Community Build has no dependency scanning, so Trivy scans the app and its findings are imported into SonarQube: the quality gate fails. The app moves to Lightwell builds, Trivy scans again with Red Hat's Lightwell advisories as OpenVEX, and the gate passes, with no Java code changes.

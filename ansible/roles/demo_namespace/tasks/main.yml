@@ -1,0 +1,86 @@
+# Common setup for an OpenShift demo: checks the login, installs OpenShift Pipelines, and creates the
+# project, the cache PVC, and the Tekton Tasks and Pipeline. With -e state=absent, deletes the project.
+- name: Check that oc is logged in with cluster-admin rights
+  ansible.builtin.command:
+    cmd: oc auth can-i '*' '*' --all-namespaces
+  register: access_review
+  changed_when: false
+  failed_when: false
+  tags: [always]
+
+- name: Stop if the login lacks cluster-admin
+  ansible.builtin.assert:
+    that: access_review.stdout == "yes"
+    fail_msg: "Log in to the cluster with cluster-admin first: oc login ... (oc whoami should work)."
+    quiet: true
+  tags: [always]
+
+- name: Delete project {{ demo_namespace }} (teardown)
+  kubernetes.core.k8s:
+    api_version: v1
+    kind: Namespace
+    name: "{{ demo_namespace }}"
+    state: absent
+    wait: true
+    wait_timeout: 600
+  when: state == "absent"
+  tags: [always]
+
+- name: Stop after teardown
+  ansible.builtin.meta: end_play
+  when: state == "absent"
+  tags: [always]
+
+- name: Install OpenShift Pipelines
+  ansible.builtin.include_role:
+    name: openshift_pipelines
+
+- name: Create project {{ demo_namespace }}
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ demo_namespace }}"
+        labels:
+          app.kubernetes.io/part-of: lightwell-demos
+
+- name: Create the cache PVC (Maven repository and Trivy database, kept between runs)
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: lightwell-cache
+        namespace: "{{ demo_namespace }}"
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 5Gi
+
+- name: Apply the shared Tekton Tasks
+  kubernetes.core.k8s:
+    namespace: "{{ demo_namespace }}"
+    src: "{{ item }}"
+  loop: "{{ query('ansible.builtin.fileglob', role_path + '/files/tekton/*.yaml') | sort }}"
+
+- name: Apply the demo's Tekton Tasks and Pipeline
+  kubernetes.core.k8s:
+    namespace: "{{ demo_namespace }}"
+    src: "{{ item }}"
+  loop: "{{ query('ansible.builtin.fileglob', demo_tekton_dir + '/*.yaml') | sort }}"
+
+- name: Find the OpenShift console
+  kubernetes.core.k8s_info:
+    api_version: route.openshift.io/v1
+    kind: Route
+    namespace: openshift-console
+    name: console
+  register: console_route
+  tags: [always]
+
+- name: Remember the console URL
+  ansible.builtin.set_fact:
+    console_url: "https://{{ console_route.resources[0].spec.host }}"
+  tags: [always]

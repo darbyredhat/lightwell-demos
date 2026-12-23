@@ -1,0 +1,50 @@
+# Copies payments-service from the clone to work/app (the app in the repo is never edited) and matches
+# its libraries against the Lightwell catalog. With lightwell=true, also switches the copy to its
+# Lightwell builds (same versions, .rhlw- suffix), like run-demo.sh remediate.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: lightwell-prepare-app
+spec:
+  description: Copy the app and, with lightwell=true, move it to Lightwell builds.
+  params:
+    - name: lightwell
+      type: string
+      description: '"false" for the app as it is, "true" for its Lightwell builds.'
+      default: "false"
+  workspaces:
+    - name: shared
+  steps:
+    - name: prepare
+      image: registry.access.redhat.com/ubi9/python-312
+      env:
+        - name: HOME
+          value: /tmp
+        - name: LIGHTWELL
+          value: $(params.lightwell)
+        - name: SHARED
+          value: $(workspaces.shared.path)
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        PLUGIN="$SHARED/src/tools/lightwell-github-plugin/lightwell-github"
+        WORK="$SHARED/work"
+        if [[ "$LIGHTWELL" != "true" ]]; then
+          rm -rf "$WORK"   # a baseline run starts the demo over, reports included
+        fi
+        rm -rf "$WORK/app"
+        mkdir -p "$WORK/app" "$WORK/out" "$WORK/reports"
+        (cd "$SHARED/src/apps/payments-service" && tar -cf - --exclude target --exclude .idea --exclude .github .) | (cd "$WORK/app" && tar -xf -)
+        cp "$PLUGIN/catalog.json" "$WORK/catalog.json"
+        python3 "$PLUGIN/pull_catalog.py" --catalog "$WORK/catalog.json" >/dev/null
+        python3 "$PLUGIN/scan_poms.py" --root "$WORK/app" --catalog "$WORK/catalog.json" --out-dir "$WORK/out" >/dev/null
+        if [[ "$LIGHTWELL" == "true" ]]; then
+          echo "== Switching the copy to its Lightwell builds (same versions, .rhlw- suffix)"
+          cp "$WORK/app/pom.xml" /tmp/pom.before.xml
+          python3 "$PLUGIN/apply_bumps.py" --root "$WORK/app" --matches "$WORK/out/matches.json" | grep -v '^Skip informational'
+          git diff --no-index -U0 /tmp/pom.before.xml "$WORK/app/pom.xml" | grep -E '^[-+] ' || true
+          echo "   No Java code changed: only the versions in pom.xml."
+        else
+          echo "== payments-service as it is (Maven Central versions)"
+          grep -E '<(woodstox|json)\.version>' "$WORK/app/pom.xml" | head -2
+        fi

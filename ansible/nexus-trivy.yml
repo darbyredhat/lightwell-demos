@@ -1,0 +1,46 @@
+# Provisions the Nexus + Trivy demo on the OpenShift cluster you're logged in to with oc (cluster-admin):
+# OpenShift Pipelines, project lightwell-nexus-trivy, Nexus with the Lightwell repositories, and the
+# Pipeline lightwell-nexus-trivy. Safe to rerun. See demos/01-artifact-repositories/nexus-trivy/openshift/openshift.md.
+#
+#   ansible-playbook ansible/nexus-trivy.yml                    provision (asks for a Nexus admin password once)
+#   ansible-playbook ansible/nexus-trivy.yml --tags reset       delete the PipelineRuns before a new presentation
+#   ansible-playbook ansible/nexus-trivy.yml -e state=absent    delete the project (teardown)
+- name: Nexus + Trivy demo on OpenShift
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    demo_namespace: lightwell-nexus-trivy
+    demo_tekton_dir: "{{ playbook_dir }}/../demos/01-artifact-repositories/nexus-trivy/openshift/tekton"
+    nexus_namespace: "{{ demo_namespace }}"
+  roles:
+    - demo_namespace
+    - nexus
+  tasks:
+    - name: List the PipelineRuns
+      kubernetes.core.k8s_info:
+        api_version: tekton.dev/v1
+        kind: PipelineRun
+        namespace: "{{ demo_namespace }}"
+      register: pipeline_runs
+      tags: [never, reset]
+
+    - name: Delete the PipelineRuns
+      kubernetes.core.k8s:
+        api_version: tekton.dev/v1
+        kind: PipelineRun
+        namespace: "{{ demo_namespace }}"
+        name: "{{ item.metadata.name }}"
+        state: absent
+      loop: "{{ pipeline_runs.resources }}"
+      loop_control:
+        label: "{{ item.metadata.name }}"
+      tags: [never, reset]
+
+    - name: Where to go next
+      ansible.builtin.debug:
+        msg:
+          - "Nexus: {{ nexus_url }} (admin; the password is in the Secret nexus-admin)"
+          - "Pipeline: {{ console_url }}/k8s/ns/{{ demo_namespace }}/tekton.dev~v1~Pipeline/lightwell-nexus-trivy"
+          - "Start it with workspace shared = PVC lightwell-cache, lightwell=false, then lightwell=true (see openshift.md)."
+      tags: [always]

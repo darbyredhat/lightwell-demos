@@ -1,0 +1,82 @@
+# Trivy scan of work/app, like run-demo.sh scan: JSON and table reports in work/reports, then a summary
+# with the findings in the libraries Lightwell covers. --offline-scan makes Trivy read the poms from the
+# shared Maven repository instead of calling Maven Central (which rate-limits repeated scans).
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: lightwell-trivy-scan
+spec:
+  description: Trivy scan of the app copy, optionally with a VEX file.
+  params:
+    - name: name
+      type: string
+      description: Report name (work/reports/NAME.json).
+    - name: label
+      type: string
+    - name: vex-file
+      type: string
+      description: OpenVEX file, relative to the clone ("" for none).
+      default: ""
+  workspaces:
+    - name: shared
+  steps:
+    - name: scan
+      image: docker.io/aquasec/trivy:0.74.0
+      env:
+        # Trivy finds the Maven repository at $HOME/.m2/repository.
+        - name: HOME
+          value: $(workspaces.shared.path)/home
+        - name: SHARED
+          value: $(workspaces.shared.path)
+        - name: NAME
+          value: $(params.name)
+        - name: LABEL
+          value: $(params.label)
+        - name: VEX_FILE
+          value: $(params.vex-file)
+      script: |
+        #!/bin/sh
+        set -eu
+        REPORTS="$SHARED/work/reports"
+        set -- --quiet --skip-version-check --cache-dir "$SHARED/trivy-cache" --offline-scan --scanners vuln
+        if [ -n "$VEX_FILE" ]; then
+          set -- "$@" --vex "$SHARED/src/$VEX_FILE"
+          echo "== Trivy 0.74.0: $LABEL"
+          echo "   trivy fs --offline-scan --scanners vuln --vex $(basename "$VEX_FILE") work/app"
+        else
+          echo "== Trivy 0.74.0: $LABEL"
+          echo "   trivy fs --offline-scan --scanners vuln work/app"
+        fi
+        trivy fs "$@" --format json --output "$REPORTS/$NAME.json" "$SHARED/work/app"
+        trivy convert --quiet --format table --output "$REPORTS/$NAME.txt" "$REPORTS/$NAME.json"
+    - name: summary
+      image: registry.access.redhat.com/ubi9/python-312
+      env:
+        - name: SHARED
+          value: $(workspaces.shared.path)
+        - name: NAME
+          value: $(params.name)
+        - name: LABEL
+          value: $(params.label)
+      script: |
+        #!/usr/bin/env python3
+        import json, os
+        work = os.path.join(os.environ["SHARED"], "work")
+        name, label = os.environ["NAME"], os.environ["LABEL"]
+        report = os.path.join(work, "reports", name + ".json")
+        vulns = [v for r in json.load(open(report)).get("Results", []) for v in (r.get("Vulnerabilities") or [])]
+        matches = json.load(open(os.path.join(work, "out", "matches.json")))["matches"]
+        covered = {f"{m['groupId']}:{m['artifactId']}" for m in matches if m.get("apply", True)}
+        rows = [v for v in vulns if v["PkgName"] in covered]
+        print(f"   {label}: {len(vulns)} findings in total; {len(rows)} in the libraries Lightwell covers" + (":" if rows else "."))
+        for v in sorted(rows, key=lambda v: (v["PkgName"], v["VulnerabilityID"])):
+            print(f"     {v['PkgName']:38} {v['InstalledVersion']:26} {v['VulnerabilityID']:16} {v.get('Severity', ''):8} fixed upstream in {v.get('FixedVersion', '-')}")
+        with open(report[:-len(".json")] + ".count", "w") as handle:
+            handle.write(str(len(vulns)))
+        counts = {}
+        for key in ("baseline", "no-vex", "vex"):
+            path = os.path.join(work, "reports", key + ".count")
+            if os.path.exists(path):
+                counts[key] = open(path).read().strip()
+        if name == "vex" and len(counts) == 3:
+            print(f"== Findings: baseline {counts['baseline']}, remediated without VEX {counts['no-vex']}, with VEX {counts['vex']}")

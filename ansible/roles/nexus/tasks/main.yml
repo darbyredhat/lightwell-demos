@@ -1,0 +1,258 @@
+# Nexus Repository Community Edition on the cluster, with the same Lightwell repositories as the
+# Podman demo (setup-repos.sh). The admin password is asked for once (hidden) and kept only in the
+# Secret nexus-admin, which the Pipeline uses. The EULA is never accepted for you.
+- name: Create the Nexus ServiceAccount
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: nexus
+        namespace: "{{ nexus_namespace }}"
+
+- name: Allow the anyuid SCC for Nexus (only with nexus_anyuid=true)
+  kubernetes.core.k8s:
+    state: "{{ 'present' if nexus_anyuid | bool else 'absent' }}"
+    definition:
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata:
+        name: nexus-anyuid
+        namespace: "{{ nexus_namespace }}"
+      roleRef:
+        apiGroup: rbac.authorization.k8s.io
+        kind: ClusterRole
+        name: system:openshift:scc:anyuid
+      subjects:
+        - kind: ServiceAccount
+          name: nexus
+          namespace: "{{ nexus_namespace }}"
+
+- name: Deploy Nexus (storage, Deployment, Service, Route)
+  kubernetes.core.k8s:
+    definition:
+      - apiVersion: v1
+        kind: PersistentVolumeClaim
+        metadata:
+          name: nexus-data
+          namespace: "{{ nexus_namespace }}"
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 10Gi
+      - apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: nexus
+          namespace: "{{ nexus_namespace }}"
+          labels:
+            app: nexus
+        spec:
+          replicas: 1
+          strategy:
+            type: Recreate
+          selector:
+            matchLabels:
+              app: nexus
+          template:
+            metadata:
+              labels:
+                app: nexus
+            spec:
+              serviceAccountName: nexus
+              containers:
+                - name: nexus
+                  image: "{{ nexus_image }}"
+                  ports:
+                    - containerPort: 8081
+                  env:
+                    - name: INSTALL4J_ADD_VM_PARAMS
+                      value: -Xms1g -Xmx1g -XX:MaxDirectMemorySize=1g -Djava.util.prefs.userRoot=/nexus-data/javaprefs
+                  resources:
+                    requests:
+                      memory: 2Gi
+                      cpu: 500m
+                    limits:
+                      memory: 3Gi
+                  readinessProbe:
+                    httpGet:
+                      path: /service/rest/v1/status
+                      port: 8081
+                    initialDelaySeconds: 60
+                    periodSeconds: 10
+                  volumeMounts:
+                    - name: data
+                      mountPath: /nexus-data
+              volumes:
+                - name: data
+                  persistentVolumeClaim:
+                    claimName: nexus-data
+      - apiVersion: v1
+        kind: Service
+        metadata:
+          name: nexus
+          namespace: "{{ nexus_namespace }}"
+        spec:
+          selector:
+            app: nexus
+          ports:
+            - name: http
+              port: 8081
+              targetPort: 8081
+      - apiVersion: route.openshift.io/v1
+        kind: Route
+        metadata:
+          name: nexus
+          namespace: "{{ nexus_namespace }}"
+        spec:
+          to:
+            kind: Service
+            name: nexus
+          port:
+            targetPort: http
+          tls:
+            termination: edge
+            insecureEdgeTerminationPolicy: Redirect
+
+- name: Wait for Nexus to start (2 to 4 minutes on first start)
+  kubernetes.core.k8s_info:
+    api_version: apps/v1
+    kind: Deployment
+    namespace: "{{ nexus_namespace }}"
+    name: nexus
+    wait: true
+    wait_condition:
+      type: Available
+      status: "True"
+    wait_timeout: 900
+  tags: [always]
+
+- name: Find the Nexus Route
+  kubernetes.core.k8s_info:
+    api_version: route.openshift.io/v1
+    kind: Route
+    namespace: "{{ nexus_namespace }}"
+    name: nexus
+  register: nexus_route
+  tags: [always]
+
+- name: Remember the Nexus URL
+  ansible.builtin.set_fact:
+    nexus_url: "https://{{ nexus_route.resources[0].spec.host }}"
+  tags: [always]
+
+- name: Wait for Nexus to accept writes
+  ansible.builtin.uri:
+    url: "{{ nexus_url }}/service/rest/v1/status/writable"
+  register: writable
+  until: writable.status == 200
+  retries: 60
+  delay: 10
+
+- name: Look for the Secret nexus-admin
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Secret
+    namespace: "{{ nexus_namespace }}"
+    name: nexus-admin
+  register: nexus_secret
+  no_log: true
+
+- name: Set the Nexus admin password (first run only)
+  when: nexus_secret.resources | length == 0
+  block:
+    - name: Find the Nexus pod
+      kubernetes.core.k8s_info:
+        kind: Pod
+        namespace: "{{ nexus_namespace }}"
+        label_selectors: [app=nexus]
+        field_selectors: [status.phase=Running]
+      register: nexus_pods
+
+    - name: Read the generated admin password
+      kubernetes.core.k8s_exec:
+        namespace: "{{ nexus_namespace }}"
+        pod: "{{ nexus_pods.resources[0].metadata.name }}"
+        command: cat /nexus-data/admin.password
+      register: nexus_initial
+      changed_when: false
+      no_log: true
+
+    - name: Ask for a new Nexus admin password
+      ansible.builtin.pause:
+        prompt: "New Nexus admin password (hidden; you sign in to {{ nexus_url }} with it)"
+        echo: false
+      register: nexus_new_password
+      no_log: true
+
+    - name: Change the Nexus admin password
+      ansible.builtin.uri:
+        url: "{{ nexus_url }}/service/rest/v1/security/users/admin/change-password"
+        method: PUT
+        url_username: admin
+        url_password: "{{ nexus_initial.stdout | trim }}"
+        force_basic_auth: true
+        headers:
+          Content-Type: text/plain
+        body: "{{ nexus_new_password.user_input }}"
+        status_code: 204
+      no_log: true
+
+    - name: Store the password in the Secret nexus-admin
+      kubernetes.core.k8s:
+        definition:
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: nexus-admin
+            namespace: "{{ nexus_namespace }}"
+          type: Opaque
+          stringData:
+            username: admin
+            password: "{{ nexus_new_password.user_input }}"
+      no_log: true
+
+- name: Read the Secret nexus-admin
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Secret
+    namespace: "{{ nexus_namespace }}"
+    name: nexus-admin
+  register: nexus_secret
+  no_log: true
+
+- name: Remember the Nexus admin password
+  ansible.builtin.set_fact:
+    nexus_password: "{{ nexus_secret.resources[0].data.password | b64decode }}"
+  no_log: true
+
+- name: Check the Nexus EULA
+  ansible.builtin.uri:
+    url: "{{ nexus_url }}/service/rest/v1/system/eula"
+    url_username: admin
+    url_password: "{{ nexus_password }}"
+    force_basic_auth: true
+    return_content: true
+  register: nexus_eula
+
+- name: Stop until the EULA is accepted in the Nexus UI
+  ansible.builtin.fail:
+    msg: >-
+      Nexus Community Edition needs its EULA accepted by you, not by this playbook. Open {{ nexus_url }},
+      sign in as admin with the password you just set, accept the EULA, then run the playbook again.
+  when: not nexus_eula.json.accepted
+
+- name: Create the Lightwell repositories (setup-repos.sh)
+  ansible.builtin.command:
+    cmd: "{{ playbook_dir }}/../demos/01-artifact-repositories/nexus-trivy/setup-repos.sh"
+  environment:
+    NEXUS_URL: "{{ nexus_url }}"
+    NEXUS_USER: admin
+    NEXUS_PASSWORD: "{{ nexus_password }}"
+  register: setup_repos
+  changed_when: "'OK    POST' in setup_repos.stdout"
+
+- name: Show the repository setup
+  ansible.builtin.debug:
+    msg: "{{ setup_repos.stdout_lines }}"

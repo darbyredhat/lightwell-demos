@@ -1,0 +1,136 @@
+# The SonarQube reporting demo as an OpenShift Pipeline. Start it twice from the console (see openshift.md):
+#   lightwell=false  Part 2: scan the app with Trivy and import the findings: the gate fails
+#   lightwell=true   Parts 3 and 4: switch to Lightwell builds, scan without and with the Lightwell
+#                    OpenVEX file, and import: the gate passes
+# Applied by ansible/sonarqube-reporting.yml, with the shared Tasks in ansible/roles/demo_namespace/files/tekton.
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: lightwell-sonarqube
+spec:
+  description: Import Trivy findings into SonarQube before and after moving payments-service to Lightwell builds.
+  params:
+    - name: lightwell
+      type: string
+      description: '"false" for the baseline (gate fails), "true" for the Lightwell builds and the VEX scan (gate passes).'
+      default: "false"
+    - name: repo-url
+      type: string
+      description: Repo with the app, the converter, and the VEX file (public).
+      default: https://github.com/darbyredhat/lightwell-demos.git
+    - name: revision
+      type: string
+      default: main
+  workspaces:
+    - name: shared
+      description: The PVC lightwell-cache.
+  tasks:
+    - name: clone
+      taskRef:
+        name: lightwell-git-clone
+      params:
+        - name: url
+          value: $(params.repo-url)
+        - name: revision
+          value: $(params.revision)
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: prepare-app
+      runAfter: [clone]
+      taskRef:
+        name: lightwell-prepare-app
+      params:
+        - name: lightwell
+          value: $(params.lightwell)
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: resolve
+      runAfter: [prepare-app]
+      taskRef:
+        name: lightwell-maven
+      params:
+        - name: goals
+          value: dependency:resolve
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: scan-baseline
+      runAfter: [resolve]
+      when:
+        - input: $(params.lightwell)
+          operator: notin
+          values: ["true"]
+      taskRef:
+        name: lightwell-trivy-scan
+      params:
+        - name: name
+          value: baseline
+        - name: label
+          value: baseline (Maven Central versions)
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: import-baseline
+      runAfter: [scan-baseline]
+      when:
+        - input: $(params.lightwell)
+          operator: notin
+          values: ["true"]
+      taskRef:
+        name: sonar-import
+      params:
+        - name: report
+          value: baseline
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: scan-without-vex
+      runAfter: [resolve]
+      when:
+        - input: $(params.lightwell)
+          operator: in
+          values: ["true"]
+      taskRef:
+        name: lightwell-trivy-scan
+      params:
+        - name: name
+          value: no-vex
+        - name: label
+          value: remediated, without VEX
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: scan-with-vex
+      runAfter: [scan-without-vex]
+      when:
+        - input: $(params.lightwell)
+          operator: in
+          values: ["true"]
+      taskRef:
+        name: lightwell-trivy-scan
+      params:
+        - name: name
+          value: vex
+        - name: label
+          value: remediated, with Lightwell OpenVEX
+        - name: vex-file
+          value: demos/02-remediation-techniques/sonarqube-reporting/vex/lightwell.openvex.json
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: import-lightwell
+      runAfter: [scan-with-vex]
+      when:
+        - input: $(params.lightwell)
+          operator: in
+          values: ["true"]
+      taskRef:
+        name: sonar-import
+      params:
+        - name: report
+          value: vex
+      workspaces:
+        - name: shared
+          workspace: shared

@@ -1,0 +1,40 @@
+# Shallow clone of the public lightwell-demos repo into src/ on the shared workspace. Every run uses the
+# app, the Lightwell scripts, and the VEX file from this clone, so changes take effect once pushed.
+# Runs as the random UID OpenShift assigns (restricted SCC): HOME is /tmp, nothing needs root.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: lightwell-git-clone
+spec:
+  description: Shallow clone of a public Git repository at a branch, tag, or commit SHA into src/.
+  params:
+    - name: url
+      type: string
+    - name: revision
+      type: string
+      default: main
+  workspaces:
+    - name: shared
+  steps:
+    - name: clone
+      image: registry.access.redhat.com/ubi9/python-312
+      env:
+        - name: HOME
+          value: /tmp
+        - name: URL
+          value: $(params.url)
+        - name: REVISION
+          value: $(params.revision)
+        - name: DEST
+          value: $(workspaces.shared.path)/src
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        rm -rf "$DEST"
+        mkdir -p "$DEST"
+        cd "$DEST"
+        git init -q
+        git remote add origin "$URL"
+        git fetch -q --depth 1 origin "$REVISION"
+        git checkout -q --detach FETCH_HEAD
+        echo "Cloned $URL at $REVISION ($(git rev-parse --short HEAD))"

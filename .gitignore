@@ -63,3 +63,6 @@ GEMINI.md
 ## Zed and other assistants
 .zed/
 .ai/
+
+# Ansible collections, installed next to the playbooks (ansible/requirements.yml)
+ansible/collections/

@@ -1,0 +1,5 @@
+# Set by each playbook.
+demo_namespace: ""
+demo_tekton_dir: ""
+# present: provision (default). absent: delete the demo's project and everything in it.
+state: present

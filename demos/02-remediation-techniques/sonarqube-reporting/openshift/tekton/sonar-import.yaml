@@ -1,0 +1,101 @@
+# Imports a Trivy report into SonarQube and prints the quality gate, like run-demo.sh analyze:
+# converts the findings in the libraries Lightwell remediates (scripts/trivy-to-sonar.py), runs the
+# Maven scanner with them as external issues, then reads the gate. A failed gate doesn't fail the task:
+# at baseline, it's what the demo shows.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: sonar-import
+spec:
+  description: Import a Trivy report into SonarQube and print the quality gate.
+  params:
+    - name: report
+      type: string
+      description: Trivy report name in work/reports (baseline or vex).
+    - name: sonar-url
+      type: string
+      default: http://sonarqube.lightwell-sonarqube.svc:9000
+    - name: project-key
+      type: string
+      default: lightwell-payments-service
+  workspaces:
+    - name: shared
+  steps:
+    - name: convert
+      image: registry.access.redhat.com/ubi9/python-312
+      env:
+        - name: SHARED
+          value: $(workspaces.shared.path)
+        - name: REPORT
+          value: $(params.report)
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        WORK="$SHARED/work"
+        packages=$(python3 -I -c 'import json, sys; print(",".join(m["groupId"] + ":" + m["artifactId"] for m in json.load(open(sys.argv[1]))["matches"] if m.get("apply", True)))' "$WORK/out/matches.json")
+        [[ -n "$packages" ]] || { echo "No Lightwell matches in work/out/matches.json" >&2; exit 1; }
+        echo "== Converting the findings for SonarQube (libraries Lightwell remediates: $packages)"
+        python3 -I "$SHARED/src/demos/02-remediation-techniques/sonarqube-reporting/scripts/trivy-to-sonar.py" \
+          "$WORK/reports/$REPORT.json" "$WORK/app/pom.xml" "$WORK/app/sonar-issues.json" --packages "$packages"
+    - name: analyze
+      image: registry.access.redhat.com/ubi9/openjdk-17
+      workingDir: $(workspaces.shared.path)/work/app
+      env:
+        - name: HOME
+          value: /tmp
+        - name: SHARED
+          value: $(workspaces.shared.path)
+        - name: SONAR_HOST_URL
+          value: $(params.sonar-url)
+        - name: PROJECT_KEY
+          value: $(params.project-key)
+        # Read by the scanner from the environment, so it never appears on the command line.
+        - name: SONAR_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: sonarqube-token
+              key: token
+      script: |
+        #!/usr/bin/env bash
+        set -uo pipefail
+        echo "== mvn sonar:sonar (project $PROJECT_KEY, gate Lightwell)"
+        # java:S5443 on DemoHttpServer is excluded: Files.createTempFile makes owner-only files, and the
+        # gate in this demo is about dependencies (see the demo's setup.md).
+        mvn -B -ntp -q -Dmaven.repo.local="$SHARED/home/.m2/repository" compile \
+          org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
+          -Dsonar.host.url="$SONAR_HOST_URL" \
+          -Dsonar.projectKey="$PROJECT_KEY" \
+          -Dsonar.externalIssuesReportPaths=sonar-issues.json \
+          -Dsonar.qualitygate.wait=true \
+          -Dsonar.issue.ignore.multicriteria=e1 \
+          -Dsonar.issue.ignore.multicriteria.e1.ruleKey=java:S5443 \
+          -Dsonar.issue.ignore.multicriteria.e1.resourceKey='**/DemoHttpServer.java' \
+          > /tmp/sonar.log 2>&1
+        if grep -q 'BUILD FAILURE' /tmp/sonar.log && ! grep -q 'QUALITY GATE STATUS: FAILED' /tmp/sonar.log; then
+          grep -E 'ERROR' /tmp/sonar.log | head -20
+          echo "The analysis failed." >&2
+          exit 1
+        fi
+        echo "   Analysis sent."
+    - name: gate
+      image: registry.access.redhat.com/ubi9/python-312
+      env:
+        - name: SONAR_HOST_URL
+          value: $(params.sonar-url)
+        - name: PROJECT_KEY
+          value: $(params.project-key)
+        - name: SONAR_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: sonarqube-token
+              key: token
+      script: |
+        #!/usr/bin/env python3
+        import base64, json, os, urllib.request
+        url = f"{os.environ['SONAR_HOST_URL']}/api/qualitygates/project_status?projectKey={os.environ['PROJECT_KEY']}"
+        auth = base64.b64encode(f"{os.environ['SONAR_TOKEN']}:".encode()).decode()
+        request = urllib.request.Request(url, headers={"Authorization": f"Basic {auth}"})
+        status = json.load(urllib.request.urlopen(request))["projectStatus"]
+        word = {"OK": "PASSED", "ERROR": "FAILED"}.get(status["status"], status["status"])
+        issues = next((c["actualValue"] for c in status["conditions"] if c["metricKey"] == "software_quality_security_issues"), "?")
+        print(f"   Quality gate {word}: {issues} security issues")
