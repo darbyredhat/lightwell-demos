@@ -1,0 +1,24 @@
+# OpenRewrite recipe: move payments-service to Red Hat Lightwell builds of the versions it already runs.
+# Run by .github/workflows/openrewrite.yml. Each step looks up the library on the repositories the pom
+# declares (the public Lightwell demo feeds) and picks the newest build of the same upstream version,
+# for example 6.0.3 to 6.0.3.rhlw-00001. The pom sets versions through properties
+# (woodstox.version, json.version), and OpenRewrite updates the properties.
+#
+# spring-core is left out: its Lightwell build needs spring-jcl 5.3.18.rhlw-00010, which isn't on the
+# public demo feed.
+type: specs.openrewrite.org/v1beta/recipe
+name: com.redhat.lightwell.demo.LightwellBuilds
+displayName: Move to Red Hat Lightwell builds
+description: Moves libraries to their Lightwell builds (same upstream version, .rhlw- suffix).
+recipeList:
+  - org.openrewrite.maven.UpgradeDependencyVersion:
+      groupId: com.fasterxml.woodstox
+      artifactId: woodstox-core
+      newVersion: 6.0.3
+      versionPattern: '\.rhlw-\d+'
+  - org.openrewrite.maven.UpgradeDependencyVersion:
+      groupId: org.json
+      artifactId: json
+      # Lightwell publishes org.json 20220320 as 20220320.0.0.rhlw-NNNNN.
+      newVersion: 20220320.0.0
+      versionPattern: '\.rhlw-\d+'

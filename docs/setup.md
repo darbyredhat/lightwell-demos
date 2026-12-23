@@ -12,7 +12,7 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | Maven | 3.9 | Artifactory and Xray, Nexus | `brew install maven` |
 | Podman | 5 or later | Nexus and Trivy | `brew install podman` |
 | Trivy | 0.74.0 (pinned image) | Nexus and Trivy | none: runs in Podman from `docker.io/aquasec/trivy:0.74.0` |
-| GitHub CLI (`gh`) | 2.x | GitHub plugin, Dependabot, Renovate, Tekton | `brew install gh` |
+| GitHub CLI (`gh`) | 2.x | GitHub plugin, Dependabot, Renovate, OpenRewrite, Tekton | `brew install gh` |
 | GitLab CLI (`glab`) | 1.x | GitLab plugin | `brew install glab` |
 | OpenShift CLI (`oc`) | 4.16 or later | Tekton | `brew install openshift-cli` |
 | Tekton CLI (`tkn`) | 0.40 or later | Tekton | `brew install tektoncd-cli` |
@@ -29,6 +29,7 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | Nexus and Trivy | None: Nexus Repository Community Edition and Trivy run locally in Podman |
 | GitLab plugin | A GitLab.com account (Free), verified for CI, and a group you own |
 | Renovate | A GitHub account |
+| OpenRewrite | A GitHub account |
 | Tekton | A GitHub account, and an OpenShift cluster with cluster-admin (demo.redhat.com; it expires, so rerun the cluster setup on each new one) |
 
 ## Credentials
@@ -43,4 +44,4 @@ Credentials are only ever read from environment variables or prompted for withou
 | `NEXUS_URL`, `NEXUS_USER`, `NEXUS_PASSWORD` | Nexus | The local Nexus login; the password is stored in the macOS Keychain and loaded with `nexusenv` (see [Nexus setup.md](../demos/01-artifact-repositories/nexus-trivy/setup.md)) |
 | `LW_USER`, `TOKEN` | Artifactory and Nexus demos with `MODE=prod` only | Lightwell registry service account, for the production feeds |
 
-The GitHub plugin demo's GitHub token goes straight into a repository secret (see [demos/02-remediation-techniques/github-plugin/setup.md](../demos/02-remediation-techniques/github-plugin/setup.md)). The Dependabot demo reuses it. The Renovate demo's Renovate token goes into the repository secret `RENOVATE_TOKEN` (see [demos/02-remediation-techniques/renovate/setup.md](../demos/02-remediation-techniques/renovate/setup.md)). The GitLab plugin demo's GitLab token goes straight into a masked CI/CD variable (see [demos/02-remediation-techniques/gitlab-plugin/setup.md](../demos/02-remediation-techniques/gitlab-plugin/setup.md)). The Tekton demo's GitHub token goes into the Secret `lightwell-github-token` on the cluster (see [demos/02-remediation-techniques/tekton/setup.md](../demos/02-remediation-techniques/tekton/setup.md)).
+The GitHub plugin demo's GitHub token goes straight into a repository secret (see [demos/02-remediation-techniques/github-plugin/setup.md](../demos/02-remediation-techniques/github-plugin/setup.md)). The Dependabot demo reuses it. The Renovate demo's Renovate token goes into the repository secret `RENOVATE_TOKEN` (see [demos/02-remediation-techniques/renovate/setup.md](../demos/02-remediation-techniques/renovate/setup.md)). The OpenRewrite demo's token goes into the repository secret `OPENREWRITE_TOKEN` (see [demos/02-remediation-techniques/openrewrite/setup.md](../demos/02-remediation-techniques/openrewrite/setup.md)). The GitLab plugin demo's GitLab token goes straight into a masked CI/CD variable (see [demos/02-remediation-techniques/gitlab-plugin/setup.md](../demos/02-remediation-techniques/gitlab-plugin/setup.md)). The Tekton demo's GitHub token goes into the Secret `lightwell-github-token` on the cluster (see [demos/02-remediation-techniques/tekton/setup.md](../demos/02-remediation-techniques/tekton/setup.md)).

@@ -1,6 +1,6 @@
 # Architecture
 
-How the pieces in the eight demos fit together. All eight use the public Lightwell demo feeds.
+How the pieces in the nine demos fit together. All nine use the public Lightwell demo feeds.
 
 ## Artifactory and Xray
 
@@ -226,6 +226,30 @@ flowchart LR
 1. The workflow runs Renovate on the repo. `renovate.json` extends Red Hat's preset, which keeps the upstream version and allows only Lightwell builds of it.
 2. Renovate reads the annotated version properties, looks up each library on the public demo feed, and groups the Lightwell builds it finds into one pull request.
 3. The app's CI builds and tests the Lightwell versions on the pull request.
+
+## OpenRewrite
+
+```mermaid
+flowchart LR
+    subgraph APPREPO["OWNER/lightwell-demo-payments-openrewrite"]
+        RECIPE["rewrite.yml<br/>(UpgradeDependencyVersion)"]
+        POM["pom.xml<br/>(version properties)"]
+        WF["OpenRewrite workflow<br/>(OPENREWRITE_TOKEN)"]
+        PR["Pull request<br/>openrewrite/lightwell"]
+        BUILD["Build (mvn verify)"]
+    end
+    FEED["Lightwell public demo feed<br/>(maven-metadata.xml)"]
+
+    RECIPE --> WF
+    WF -->|"rewrites"| POM
+    WF -->|"looks up"| FEED
+    WF -->|"opens"| PR
+    PR --> BUILD
+```
+
+1. The workflow runs the OpenRewrite Maven plugin with the recipe in `rewrite.yml`. Each step keeps the upstream version and picks its newest Lightwell build (`.rhlw-` pattern).
+2. OpenRewrite looks up each library on the repositories the pom declares (the public demo feeds) and updates the version properties.
+3. `peter-evans/create-pull-request` commits `pom.xml` to `openrewrite/lightwell` and opens one pull request, with the token so the app's CI builds and tests the Lightwell versions on it.
 
 ## OpenShift Pipelines
 

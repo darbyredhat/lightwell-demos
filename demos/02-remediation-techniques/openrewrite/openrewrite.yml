@@ -1,0 +1,65 @@
+name: OpenRewrite
+
+# Runs the OpenRewrite recipe in rewrite.yml when started from Actions > OpenRewrite > Run workflow.
+# The recipe moves pom.xml to Lightwell builds; the workflow opens or updates one pull request.
+# OPENREWRITE_TOKEN: classic personal access token with repo scope. A PR opened with the default
+# GITHUB_TOKEN wouldn't start the Build workflow, so CI wouldn't run on it.
+on:
+  workflow_dispatch:
+  # No schedule: in production, add one (for example weekly) instead of starting it by hand.
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: openrewrite
+  cancel-in-progress: false
+
+jobs:
+  openrewrite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Run the Lightwell recipe
+        # Plugin version pinned, so the demo behaves the same on every run.
+        run: >
+          mvn -B org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run
+          -Drewrite.configLocation=rewrite.yml
+          -Drewrite.activeRecipes=com.redhat.lightwell.demo.LightwellBuilds
+      - name: List the changes
+        id: changes
+        run: |
+          {
+            echo 'table<<EOF'
+            git diff -U0 -- pom.xml \
+              | sed -nE 's#^([-+])[[:space:]]*<([A-Za-z0-9.-]+)>([^<]*)</[A-Za-z0-9.-]+>$#\1 \2 \3#p' \
+              | sort -u \
+              | awk '$1=="-"{old[$2]=$3} $1=="+"{new[$2]=$3} END{for (p in new) printf "| `%s` | `%s` to `%s` |\n", p, old[p], new[p]}' \
+              | sort
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+          git diff --stat -- pom.xml
+      - uses: peter-evans/create-pull-request@v8.1.4
+        with:
+          token: ${{ secrets.OPENREWRITE_TOKEN }}
+          branch: openrewrite/lightwell
+          add-paths: pom.xml
+          commit-message: Update Lightwell builds
+          author: lightwell-bot <lightwell-bot@users.noreply.github.com>
+          committer: lightwell-bot <lightwell-bot@users.noreply.github.com>
+          title: Update Lightwell builds
+          labels: lightwell
+          body: |
+            The OpenRewrite recipe `com.redhat.lightwell.demo.LightwellBuilds` (in `rewrite.yml`) moved these libraries to their Red Hat Lightwell builds.
+
+            | Property | Change |
+            |---|---|
+            ${{ steps.changes.outputs.table }}
+
+            Lightwell builds are Red Hat rebuilds of the same upstream version, with security fixes backported, so the version number changes only by its `rhlw` suffix. Red Hat's advisories list the CVEs each build fixes: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/
