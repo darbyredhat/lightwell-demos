@@ -1,6 +1,6 @@
 # Architecture
 
-How the pieces in the nine demos fit together. All nine use the public Lightwell demo feeds.
+How the pieces in the ten demos fit together. All ten use the public Lightwell demo feeds.
 
 ## Artifactory and Xray
 
@@ -250,6 +250,30 @@ flowchart LR
 1. The workflow runs the OpenRewrite Maven plugin with the recipe in `rewrite.yml`. Each step keeps the upstream version and picks its newest Lightwell build (`.rhlw-` pattern).
 2. OpenRewrite looks up each library on the repositories the pom declares (the public demo feeds) and updates the version properties.
 3. `peter-evans/create-pull-request` commits `pom.xml` to `openrewrite/lightwell` and opens one pull request, with the token so the app's CI builds and tests the Lightwell versions on it.
+
+## SonarQube reporting
+
+```mermaid
+flowchart LR
+    APP["payments-service copy<br/>(~/.cache/lightwell-sonarqube)"]
+    TRIVY["Trivy 0.74.0<br/>(Podman, --offline-scan)"]
+    VEX["lightwell.openvex.json<br/>(from Lightwell's OSV feed)"]
+    CONV["trivy-to-sonar.py<br/>(Generic Issue Import)"]
+    subgraph SQ["SonarQube Community Build (Podman, localhost:9000)"]
+        PROJ["lightwell-payments-service"]
+        GATE["Gate: Lightwell<br/>security issues > 0 fails"]
+    end
+
+    APP --> TRIVY
+    VEX -->|"--vex (verify step)"| TRIVY
+    TRIVY -->|"JSON report"| CONV
+    CONV -->|"mvn sonar:sonar<br/>externalIssuesReportPaths"| PROJ
+    PROJ --> GATE
+```
+
+1. Trivy scans a copy of the app. The converter keeps the findings in the libraries Lightwell remediates and writes them as external security issues on `pom.xml`.
+2. The Maven scanner sends them to SonarQube with the analysis. At baseline, the Lightwell gate fails.
+3. After the copy moves to Lightwell builds, Trivy still flags them (it compares version numbers) until it reads the Lightwell OpenVEX file. With it, no issues are imported and the gate passes.
 
 ## OpenShift Pipelines
 

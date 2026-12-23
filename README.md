@@ -19,6 +19,7 @@ The demos tell one story in three parts: getting started, artifact repositories,
 | **Remediation Techniques** | Dependabot | Dependency Bot | [dependabot](demos/02-remediation-techniques/dependabot) |
 | **Remediation Techniques** | Renovate | Dependency Bot | [renovate](demos/02-remediation-techniques/renovate) |
 | **Remediation Techniques** | OpenRewrite | Refactoring Recipe | [openrewrite](demos/02-remediation-techniques/openrewrite) |
+| **Remediation Techniques** | SonarQube Reporting | Quality Gate + Scanner | [sonarqube-reporting](demos/02-remediation-techniques/sonarqube-reporting) |
 
 What each demo shows and needs:
 
@@ -33,6 +34,7 @@ What each demo shows and needs:
 | Dependabot | Dependabot alerts flag the CVEs; the GitHub plugin fixes them with Lightwell builds, and the alerts are dismissed with Red Hat's advisory | GitHub account, the GitHub plugin demo's plugin repo |
 | Renovate | Renovate, with Red Hat's Lightwell preset, opens a pull request that moves an app to Lightwell builds; no custom plugin | GitHub account |
 | OpenRewrite | An OpenRewrite recipe, run by a GitHub Actions workflow, rewrites the pom to Lightwell builds and opens a pull request; no custom code | GitHub account |
+| SonarQube Reporting | Trivy findings imported into SonarQube fail the quality gate; Lightwell builds and Red Hat's OpenVEX make it pass, with no code changes | Podman (SonarQube Community Build and Trivy run locally) |
 
 Each demo is about 15 minutes, for a technical audience. They share one thread: the `payments-service` app and its **Woodstox 6.0.3** (CVE-2022-40152), fixed by the Lightwell build `6.0.3.rhlw-00001`. Present them in story order, or on their own. Set up the GitHub plugin demo before the Dependabot demo: Dependabot uses its plugin repo.
 

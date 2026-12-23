@@ -1,0 +1,1215 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "urn:lightwell-demos:vex:757dade3a0fedf67",
+  "author": "lightwell-demos generate-vex.py, from Red Hat Lightwell OSV advisories",
+  "role": "Document Creator",
+  "timestamp": "2026-12-23T03:36:38Z",
+  "version": 1,
+  "tooling": "generate-vex.py (source: feed)",
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2022-45688",
+        "aliases": [
+          "CVE-2023-5072",
+          "GHSA-3vqj-43w4-2q58",
+          "GHSA-4jq9-2xhw-jpx7",
+          "RHLW-2026-1da18ff8e343fdf8"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.json/json@20220320.0.0.rhlw-00003",
+          "identifiers": {
+            "purl": "pkg:maven/org.json/json@20220320.0.0.rhlw-00003"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 20220320.0.0.rhlw-00003 (advisory RHLW-2026-1da18ff8e343fdf8: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-1da18ff8e343fdf8.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-5072",
+        "aliases": [
+          "CVE-2022-45688",
+          "GHSA-3vqj-43w4-2q58",
+          "GHSA-4jq9-2xhw-jpx7",
+          "RHLW-2026-1da18ff8e343fdf8"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.json/json@20220320.0.0.rhlw-00003",
+          "identifiers": {
+            "purl": "pkg:maven/org.json/json@20220320.0.0.rhlw-00003"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 20220320.0.0.rhlw-00003 (advisory RHLW-2026-1da18ff8e343fdf8: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-1da18ff8e343fdf8.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-3vqj-43w4-2q58",
+        "aliases": [
+          "CVE-2022-45688",
+          "CVE-2023-5072",
+          "GHSA-4jq9-2xhw-jpx7",
+          "RHLW-2026-1da18ff8e343fdf8"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.json/json@20220320.0.0.rhlw-00003",
+          "identifiers": {
+            "purl": "pkg:maven/org.json/json@20220320.0.0.rhlw-00003"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 20220320.0.0.rhlw-00003 (advisory RHLW-2026-1da18ff8e343fdf8: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-1da18ff8e343fdf8.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-4jq9-2xhw-jpx7",
+        "aliases": [
+          "CVE-2022-45688",
+          "CVE-2023-5072",
+          "GHSA-3vqj-43w4-2q58",
+          "RHLW-2026-1da18ff8e343fdf8"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.json/json@20220320.0.0.rhlw-00003",
+          "identifiers": {
+            "purl": "pkg:maven/org.json/json@20220320.0.0.rhlw-00003"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 20220320.0.0.rhlw-00003 (advisory RHLW-2026-1da18ff8e343fdf8: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-1da18ff8e343fdf8.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-20860",
+        "aliases": [
+          "CVE-2023-20861",
+          "CVE-2023-20863",
+          "CVE-2024-22243",
+          "CVE-2024-38808",
+          "CVE-2024-38816",
+          "CVE-2025-41249",
+          "GHSA-564r-hj7v-mcr5",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-9cmq-m9j5-mvww",
+          "GHSA-ccgv-vj62-xf9h",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-jmp9-x22r-554x",
+          "GHSA-wxqc-pxw9-g2p8",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-20861",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2023-20863",
+          "CVE-2024-22243",
+          "CVE-2024-38808",
+          "CVE-2024-38816",
+          "CVE-2025-41249",
+          "GHSA-564r-hj7v-mcr5",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-9cmq-m9j5-mvww",
+          "GHSA-ccgv-vj62-xf9h",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-jmp9-x22r-554x",
+          "GHSA-wxqc-pxw9-g2p8",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-20863",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2023-20861",
+          "CVE-2024-22243",
+          "CVE-2024-38808",
+          "CVE-2024-38816",
+          "CVE-2025-41249",
+          "GHSA-564r-hj7v-mcr5",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-9cmq-m9j5-mvww",
+          "GHSA-ccgv-vj62-xf9h",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-jmp9-x22r-554x",
+          "GHSA-wxqc-pxw9-g2p8",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-22243",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2023-20861",
+          "CVE-2023-20863",
+          "CVE-2024-38808",
+          "CVE-2024-38816",
+          "CVE-2025-41249",
+          "GHSA-564r-hj7v-mcr5",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-9cmq-m9j5-mvww",
+          "GHSA-ccgv-vj62-xf9h",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-jmp9-x22r-554x",
+          "GHSA-wxqc-pxw9-g2p8",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-38808",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2023-20861",
+          "CVE-2023-20863",
+          "CVE-2024-22243",
+          "CVE-2024-38816",
+          "CVE-2025-41249",
+          "GHSA-564r-hj7v-mcr5",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-9cmq-m9j5-mvww",
+          "GHSA-ccgv-vj62-xf9h",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-jmp9-x22r-554x",
+          "GHSA-wxqc-pxw9-g2p8",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-38816",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2023-20861",
+          "CVE-2023-20863",
+          "CVE-2024-22243",
+          "CVE-2024-38808",
+          "CVE-2025-41249",
+          "GHSA-564r-hj7v-mcr5",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-9cmq-m9j5-mvww",
+          "GHSA-ccgv-vj62-xf9h",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-jmp9-x22r-554x",
+          "GHSA-wxqc-pxw9-g2p8",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-41249",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2023-20861",
+          "CVE-2023-20863",
+          "CVE-2024-22243",
+          "CVE-2024-38808",
+          "CVE-2024-38816",
+          "GHSA-564r-hj7v-mcr5",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-9cmq-m9j5-mvww",
+          "GHSA-ccgv-vj62-xf9h",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-jmp9-x22r-554x",
+          "GHSA-wxqc-pxw9-g2p8",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-564r-hj7v-mcr5",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2023-20861",
+          "CVE-2023-20863",
+          "CVE-2024-22243",
+          "CVE-2024-38808",
+          "CVE-2024-38816",
+          "CVE-2025-41249",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-9cmq-m9j5-mvww",
+          "GHSA-ccgv-vj62-xf9h",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-jmp9-x22r-554x",
+          "GHSA-wxqc-pxw9-g2p8",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-7phw-cxx7-q9vq",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2023-20861",
+          "CVE-2023-20863",
+          "CVE-2024-22243",
+          "CVE-2024-38808",
+          "CVE-2024-38816",
+          "CVE-2025-41249",
+          "GHSA-564r-hj7v-mcr5",
+          "GHSA-9cmq-m9j5-mvww",
+          "GHSA-ccgv-vj62-xf9h",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-jmp9-x22r-554x",
+          "GHSA-wxqc-pxw9-g2p8",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-9cmq-m9j5-mvww",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2023-20861",
+          "CVE-2023-20863",
+          "CVE-2024-22243",
+          "CVE-2024-38808",
+          "CVE-2024-38816",
+          "CVE-2025-41249",
+          "GHSA-564r-hj7v-mcr5",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-ccgv-vj62-xf9h",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-jmp9-x22r-554x",
+          "GHSA-wxqc-pxw9-g2p8",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-ccgv-vj62-xf9h",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2023-20861",
+          "CVE-2023-20863",
+          "CVE-2024-22243",
+          "CVE-2024-38808",
+          "CVE-2024-38816",
+          "CVE-2025-41249",
+          "GHSA-564r-hj7v-mcr5",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-9cmq-m9j5-mvww",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-jmp9-x22r-554x",
+          "GHSA-wxqc-pxw9-g2p8",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-cx7f-g6mp-7hqm",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2023-20861",
+          "CVE-2023-20863",
+          "CVE-2024-22243",
+          "CVE-2024-38808",
+          "CVE-2024-38816",
+          "CVE-2025-41249",
+          "GHSA-564r-hj7v-mcr5",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-9cmq-m9j5-mvww",
+          "GHSA-ccgv-vj62-xf9h",
+          "GHSA-jmp9-x22r-554x",
+          "GHSA-wxqc-pxw9-g2p8",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-jmp9-x22r-554x",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2023-20861",
+          "CVE-2023-20863",
+          "CVE-2024-22243",
+          "CVE-2024-38808",
+          "CVE-2024-38816",
+          "CVE-2025-41249",
+          "GHSA-564r-hj7v-mcr5",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-9cmq-m9j5-mvww",
+          "GHSA-ccgv-vj62-xf9h",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-wxqc-pxw9-g2p8",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-wxqc-pxw9-g2p8",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2023-20861",
+          "CVE-2023-20863",
+          "CVE-2024-22243",
+          "CVE-2024-38808",
+          "CVE-2024-38816",
+          "CVE-2025-41249",
+          "GHSA-564r-hj7v-mcr5",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-9cmq-m9j5-mvww",
+          "GHSA-ccgv-vj62-xf9h",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-jmp9-x22r-554x",
+          "RHLW-2026-25544e781d50b856"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-expression@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-25544e781d50b856: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-25544e781d50b856.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-40152",
+        "aliases": [
+          "GHSA-3f7h-mf4q-vrm4",
+          "RHLW-2026-403d1e66c95ef9bb"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/com.fasterxml.woodstox/woodstox-core@6.0.3.rhlw-00001",
+          "identifiers": {
+            "purl": "pkg:maven/com.fasterxml.woodstox/woodstox-core@6.0.3.rhlw-00001"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 6.0.3.rhlw-00001 (advisory RHLW-2026-403d1e66c95ef9bb: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-403d1e66c95ef9bb.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-3f7h-mf4q-vrm4",
+        "aliases": [
+          "CVE-2022-40152",
+          "RHLW-2026-403d1e66c95ef9bb"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/com.fasterxml.woodstox/woodstox-core@6.0.3.rhlw-00001",
+          "identifiers": {
+            "purl": "pkg:maven/com.fasterxml.woodstox/woodstox-core@6.0.3.rhlw-00001"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 6.0.3.rhlw-00001 (advisory RHLW-2026-403d1e66c95ef9bb: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-403d1e66c95ef9bb.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-20860",
+        "aliases": [
+          "CVE-2024-38816",
+          "CVE-2024-38819",
+          "CVE-2024-38828",
+          "CVE-2025-41242",
+          "CVE-2026-22735",
+          "CVE-2026-22737",
+          "CVE-2026-22741",
+          "CVE-2026-22745",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-g5vr-rgqm-vf78",
+          "GHSA-r936-gwx5-v52f",
+          "GHSA-w3c8-7r8f-9jp8",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-38816",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2024-38819",
+          "CVE-2024-38828",
+          "CVE-2025-41242",
+          "CVE-2026-22735",
+          "CVE-2026-22737",
+          "CVE-2026-22741",
+          "CVE-2026-22745",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-g5vr-rgqm-vf78",
+          "GHSA-r936-gwx5-v52f",
+          "GHSA-w3c8-7r8f-9jp8",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-38819",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2024-38816",
+          "CVE-2024-38828",
+          "CVE-2025-41242",
+          "CVE-2026-22735",
+          "CVE-2026-22737",
+          "CVE-2026-22741",
+          "CVE-2026-22745",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-g5vr-rgqm-vf78",
+          "GHSA-r936-gwx5-v52f",
+          "GHSA-w3c8-7r8f-9jp8",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-38828",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2024-38816",
+          "CVE-2024-38819",
+          "CVE-2025-41242",
+          "CVE-2026-22735",
+          "CVE-2026-22737",
+          "CVE-2026-22741",
+          "CVE-2026-22745",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-g5vr-rgqm-vf78",
+          "GHSA-r936-gwx5-v52f",
+          "GHSA-w3c8-7r8f-9jp8",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-41242",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2024-38816",
+          "CVE-2024-38819",
+          "CVE-2024-38828",
+          "CVE-2026-22735",
+          "CVE-2026-22737",
+          "CVE-2026-22741",
+          "CVE-2026-22745",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-g5vr-rgqm-vf78",
+          "GHSA-r936-gwx5-v52f",
+          "GHSA-w3c8-7r8f-9jp8",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-22735",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2024-38816",
+          "CVE-2024-38819",
+          "CVE-2024-38828",
+          "CVE-2025-41242",
+          "CVE-2026-22737",
+          "CVE-2026-22741",
+          "CVE-2026-22745",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-g5vr-rgqm-vf78",
+          "GHSA-r936-gwx5-v52f",
+          "GHSA-w3c8-7r8f-9jp8",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-22737",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2024-38816",
+          "CVE-2024-38819",
+          "CVE-2024-38828",
+          "CVE-2025-41242",
+          "CVE-2026-22735",
+          "CVE-2026-22741",
+          "CVE-2026-22745",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-g5vr-rgqm-vf78",
+          "GHSA-r936-gwx5-v52f",
+          "GHSA-w3c8-7r8f-9jp8",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-22741",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2024-38816",
+          "CVE-2024-38819",
+          "CVE-2024-38828",
+          "CVE-2025-41242",
+          "CVE-2026-22735",
+          "CVE-2026-22737",
+          "CVE-2026-22745",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-g5vr-rgqm-vf78",
+          "GHSA-r936-gwx5-v52f",
+          "GHSA-w3c8-7r8f-9jp8",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-22745",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2024-38816",
+          "CVE-2024-38819",
+          "CVE-2024-38828",
+          "CVE-2025-41242",
+          "CVE-2026-22735",
+          "CVE-2026-22737",
+          "CVE-2026-22741",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-g5vr-rgqm-vf78",
+          "GHSA-r936-gwx5-v52f",
+          "GHSA-w3c8-7r8f-9jp8",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-7phw-cxx7-q9vq",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2024-38816",
+          "CVE-2024-38819",
+          "CVE-2024-38828",
+          "CVE-2025-41242",
+          "CVE-2026-22735",
+          "CVE-2026-22737",
+          "CVE-2026-22741",
+          "CVE-2026-22745",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-g5vr-rgqm-vf78",
+          "GHSA-r936-gwx5-v52f",
+          "GHSA-w3c8-7r8f-9jp8",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-cx7f-g6mp-7hqm",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2024-38816",
+          "CVE-2024-38819",
+          "CVE-2024-38828",
+          "CVE-2025-41242",
+          "CVE-2026-22735",
+          "CVE-2026-22737",
+          "CVE-2026-22741",
+          "CVE-2026-22745",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-g5vr-rgqm-vf78",
+          "GHSA-r936-gwx5-v52f",
+          "GHSA-w3c8-7r8f-9jp8",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-g5vr-rgqm-vf78",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2024-38816",
+          "CVE-2024-38819",
+          "CVE-2024-38828",
+          "CVE-2025-41242",
+          "CVE-2026-22735",
+          "CVE-2026-22737",
+          "CVE-2026-22741",
+          "CVE-2026-22745",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-r936-gwx5-v52f",
+          "GHSA-w3c8-7r8f-9jp8",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-r936-gwx5-v52f",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2024-38816",
+          "CVE-2024-38819",
+          "CVE-2024-38828",
+          "CVE-2025-41242",
+          "CVE-2026-22735",
+          "CVE-2026-22737",
+          "CVE-2026-22741",
+          "CVE-2026-22745",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-g5vr-rgqm-vf78",
+          "GHSA-w3c8-7r8f-9jp8",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-w3c8-7r8f-9jp8",
+        "aliases": [
+          "CVE-2023-20860",
+          "CVE-2024-38816",
+          "CVE-2024-38819",
+          "CVE-2024-38828",
+          "CVE-2025-41242",
+          "CVE-2026-22735",
+          "CVE-2026-22737",
+          "CVE-2026-22741",
+          "CVE-2026-22745",
+          "GHSA-7phw-cxx7-q9vq",
+          "GHSA-cx7f-g6mp-7hqm",
+          "GHSA-g5vr-rgqm-vf78",
+          "GHSA-r936-gwx5-v52f",
+          "RHLW-2026-67afc831a93ff9cc"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-webmvc@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-67afc831a93ff9cc: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-67afc831a93ff9cc.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-45688",
+        "aliases": [
+          "CVE-2023-5072",
+          "CVE-2026-59171",
+          "GHSA-3vqj-43w4-2q58",
+          "GHSA-4jq9-2xhw-jpx7",
+          "GHSA-ghc9-756g-vrcv",
+          "RHLW-2026-d89997f37c9b5a5d"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.json/json@20220320.0.0.rhlw-00007",
+          "identifiers": {
+            "purl": "pkg:maven/org.json/json@20220320.0.0.rhlw-00007"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 20220320.0.0.rhlw-00007 (advisory RHLW-2026-d89997f37c9b5a5d: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-d89997f37c9b5a5d.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-5072",
+        "aliases": [
+          "CVE-2022-45688",
+          "CVE-2026-59171",
+          "GHSA-3vqj-43w4-2q58",
+          "GHSA-4jq9-2xhw-jpx7",
+          "GHSA-ghc9-756g-vrcv",
+          "RHLW-2026-d89997f37c9b5a5d"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.json/json@20220320.0.0.rhlw-00007",
+          "identifiers": {
+            "purl": "pkg:maven/org.json/json@20220320.0.0.rhlw-00007"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 20220320.0.0.rhlw-00007 (advisory RHLW-2026-d89997f37c9b5a5d: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-d89997f37c9b5a5d.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-59171",
+        "aliases": [
+          "CVE-2022-45688",
+          "CVE-2023-5072",
+          "GHSA-3vqj-43w4-2q58",
+          "GHSA-4jq9-2xhw-jpx7",
+          "GHSA-ghc9-756g-vrcv",
+          "RHLW-2026-d89997f37c9b5a5d"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.json/json@20220320.0.0.rhlw-00007",
+          "identifiers": {
+            "purl": "pkg:maven/org.json/json@20220320.0.0.rhlw-00007"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 20220320.0.0.rhlw-00007 (advisory RHLW-2026-d89997f37c9b5a5d: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-d89997f37c9b5a5d.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-3vqj-43w4-2q58",
+        "aliases": [
+          "CVE-2022-45688",
+          "CVE-2023-5072",
+          "CVE-2026-59171",
+          "GHSA-4jq9-2xhw-jpx7",
+          "GHSA-ghc9-756g-vrcv",
+          "RHLW-2026-d89997f37c9b5a5d"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.json/json@20220320.0.0.rhlw-00007",
+          "identifiers": {
+            "purl": "pkg:maven/org.json/json@20220320.0.0.rhlw-00007"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 20220320.0.0.rhlw-00007 (advisory RHLW-2026-d89997f37c9b5a5d: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-d89997f37c9b5a5d.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-4jq9-2xhw-jpx7",
+        "aliases": [
+          "CVE-2022-45688",
+          "CVE-2023-5072",
+          "CVE-2026-59171",
+          "GHSA-3vqj-43w4-2q58",
+          "GHSA-ghc9-756g-vrcv",
+          "RHLW-2026-d89997f37c9b5a5d"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.json/json@20220320.0.0.rhlw-00007",
+          "identifiers": {
+            "purl": "pkg:maven/org.json/json@20220320.0.0.rhlw-00007"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 20220320.0.0.rhlw-00007 (advisory RHLW-2026-d89997f37c9b5a5d: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-d89997f37c9b5a5d.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-ghc9-756g-vrcv",
+        "aliases": [
+          "CVE-2022-45688",
+          "CVE-2023-5072",
+          "CVE-2026-59171",
+          "GHSA-3vqj-43w4-2q58",
+          "GHSA-4jq9-2xhw-jpx7",
+          "RHLW-2026-d89997f37c9b5a5d"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.json/json@20220320.0.0.rhlw-00007",
+          "identifiers": {
+            "purl": "pkg:maven/org.json/json@20220320.0.0.rhlw-00007"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 20220320.0.0.rhlw-00007 (advisory RHLW-2026-d89997f37c9b5a5d: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-d89997f37c9b5a5d.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-41249",
+        "aliases": [
+          "GHSA-jmp9-x22r-554x",
+          "RHLW-2026-f342bdbd2d18aaa6"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-core@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-core@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-f342bdbd2d18aaa6: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-f342bdbd2d18aaa6.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-jmp9-x22r-554x",
+        "aliases": [
+          "CVE-2025-41249",
+          "RHLW-2026-f342bdbd2d18aaa6"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-core@5.3.18.rhlw-00010",
+          "identifiers": {
+            "purl": "pkg:maven/org.springframework/spring-core@5.3.18.rhlw-00010"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 5.3.18.rhlw-00010 (advisory RHLW-2026-f342bdbd2d18aaa6: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-f342bdbd2d18aaa6.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-51074",
+        "aliases": [
+          "GHSA-pfh2-hfmq-phg5",
+          "RHLW-2026-f8f17f4598510b8d"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/com.jayway.jsonpath/json-path@2.8.0.rhlw-00001",
+          "identifiers": {
+            "purl": "pkg:maven/com.jayway.jsonpath/json-path@2.8.0.rhlw-00001"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 2.8.0.rhlw-00001 (advisory RHLW-2026-f8f17f4598510b8d: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-f8f17f4598510b8d.json)."
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-pfh2-hfmq-phg5",
+        "aliases": [
+          "CVE-2023-51074",
+          "RHLW-2026-f8f17f4598510b8d"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/com.jayway.jsonpath/json-path@2.8.0.rhlw-00001",
+          "identifiers": {
+            "purl": "pkg:maven/com.jayway.jsonpath/json-path@2.8.0.rhlw-00001"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in the Red Hat Lightwell build 2.8.0.rhlw-00001 (advisory RHLW-2026-f8f17f4598510b8d: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/RHLW-2026-f8f17f4598510b8d.json)."
+    }
+  ]
+}

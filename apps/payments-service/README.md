@@ -28,6 +28,7 @@ mvn -B verify
 | [GitLab plugin](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/gitlab-plugin/) | Copied into a GitLab project; the GitLab plugin opens a merge request on it |
 | [Renovate](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/renovate/) | Copied into a GitHub repo; Renovate opens a pull request on it |
 | [OpenRewrite](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/openrewrite/) | Copied into a GitHub repo; an OpenRewrite recipe rewrites the pom and a workflow opens a pull request on it |
+| [SonarQube reporting](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/sonarqube-reporting/) | Copied locally; Trivy scans it and SonarQube gates on the findings |
 | [Tekton](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/tekton/) | Copied into a GitHub repo; OpenShift Pipelines opens a pull request on it |
 
 In the GitHub plugin demo repo, `.github/workflows/build.yml` runs `mvn verify` on every push and pull request, and `lightwell-badge-sync.yml` refreshes the badge above after `pom.xml` changes on `main`. `OWNER` in this file and the workflows is replaced by `create-demo-repos.sh`.

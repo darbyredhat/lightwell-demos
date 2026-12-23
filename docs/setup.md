@@ -5,13 +5,14 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | Tool | Version | Demos | Install (macOS) |
 |---|---|---|---|
 | Git | any recent | all | `xcode-select --install` |
-| Python | 3.10 or later | walkthrough, Artifactory and Xray, Nexus | `brew install python` |
+| Python | 3.10 or later | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting | `brew install python` |
 | cosign | 2.x | walkthrough | `brew install cosign` |
-| curl | any | walkthrough, Artifactory and Xray, Nexus | preinstalled |
-| Java (JDK) | 17 | Artifactory and Xray, Nexus | `brew install openjdk@17` |
-| Maven | 3.9 | Artifactory and Xray, Nexus | `brew install maven` |
-| Podman | 5 or later | Nexus and Trivy | `brew install podman` |
-| Trivy | 0.74.0 (pinned image) | Nexus and Trivy | none: runs in Podman from `docker.io/aquasec/trivy:0.74.0` |
+| curl | any | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting | preinstalled |
+| Java (JDK) | 17 | Artifactory and Xray, Nexus, SonarQube reporting | `brew install openjdk@17` |
+| Maven | 3.9 | Artifactory and Xray, Nexus, SonarQube reporting | `brew install maven` |
+| Podman | 5 or later | Nexus and Trivy, SonarQube reporting | `brew install podman` |
+| Trivy | 0.74.0 (pinned image) | Nexus and Trivy, SonarQube reporting | none: runs in Podman from `docker.io/aquasec/trivy:0.74.0` |
+| SonarQube Community Build | 26.12 (pinned image) | SonarQube reporting | none: runs in Podman from `docker.io/library/sonarqube:26.12.0.136340-community` |
 | GitHub CLI (`gh`) | 2.x | GitHub plugin, Dependabot, Renovate, OpenRewrite, Tekton | `brew install gh` |
 | GitLab CLI (`glab`) | 1.x | GitLab plugin | `brew install glab` |
 | OpenShift CLI (`oc`) | 4.16 or later | Tekton | `brew install openshift-cli` |
@@ -30,6 +31,7 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | GitLab plugin | A GitLab.com account (Free), verified for CI, and a group you own |
 | Renovate | A GitHub account |
 | OpenRewrite | A GitHub account |
+| SonarQube reporting | None: SonarQube Community Build and Trivy run locally in Podman |
 | Tekton | A GitHub account, and an OpenShift cluster with cluster-admin (demo.redhat.com; it expires, so rerun the cluster setup on each new one) |
 
 ## Credentials
@@ -42,6 +44,7 @@ Credentials are only ever read from environment variables or prompted for withou
 | `ART_USER` | Artifactory and Xray | Your JFrog user |
 | `ART_TOKEN` | Artifactory and Xray | A JFrog access token, stored in the macOS Keychain and loaded with `artenv` (see [Artifactory and Xray setup.md](../demos/01-artifact-repositories/artifactory-xray/setup.md)) |
 | `NEXUS_URL`, `NEXUS_USER`, `NEXUS_PASSWORD` | Nexus | The local Nexus login; the password is stored in the macOS Keychain and loaded with `nexusenv` (see [Nexus setup.md](../demos/01-artifact-repositories/nexus-trivy/setup.md)) |
+| `SONAR_TOKEN` | SonarQube reporting | A token for the local SonarQube, printed once by `run-demo.sh start` and exported in your shell (see [SonarQube reporting setup.md](../demos/02-remediation-techniques/sonarqube-reporting/setup.md)) |
 | `LW_USER`, `TOKEN` | Artifactory and Nexus demos with `MODE=prod` only | Lightwell registry service account, for the production feeds |
 
 The GitHub plugin demo's GitHub token goes straight into a repository secret (see [demos/02-remediation-techniques/github-plugin/setup.md](../demos/02-remediation-techniques/github-plugin/setup.md)). The Dependabot demo reuses it. The Renovate demo's Renovate token goes into the repository secret `RENOVATE_TOKEN` (see [demos/02-remediation-techniques/renovate/setup.md](../demos/02-remediation-techniques/renovate/setup.md)). The OpenRewrite demo's token goes into the repository secret `OPENREWRITE_TOKEN` (see [demos/02-remediation-techniques/openrewrite/setup.md](../demos/02-remediation-techniques/openrewrite/setup.md)). The GitLab plugin demo's GitLab token goes straight into a masked CI/CD variable (see [demos/02-remediation-techniques/gitlab-plugin/setup.md](../demos/02-remediation-techniques/gitlab-plugin/setup.md)). The Tekton demo's GitHub token goes into the Secret `lightwell-github-token` on the cluster (see [demos/02-remediation-techniques/tekton/setup.md](../demos/02-remediation-techniques/tekton/setup.md)).
