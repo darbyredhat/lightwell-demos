@@ -1,0 +1,58 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>lightwell-experience/renovate-config:java-remediated#1.0.2"],
+  "enabledManagers": ["custom.regex"],
+  "dependencyDashboard": false,
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 0,
+  "labels": ["lightwell"],
+  "prBodyColumns": ["Package", "Change"],
+  "suppressNotifications": ["dependencyLookupWarnings"],
+  "prBodyNotes": [
+    "Lightwell builds are Red Hat rebuilds of the same upstream version, with security fixes backported, so the version number changes only by its `rhlw` suffix. Red Hat's advisories list the CVEs each build fixes: https://packages.redhat.com/api/pulp-content/public-lightwell-demo/osv/java/remediated/"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Version properties annotated with <!-- renovate: depName=group:artifact -->",
+      "managerFilePatterns": ["/(^|/)pom\\.xml$/"],
+      "matchStrings": [
+        "<!--\\s*renovate:\\s*depName=(?<depName>[^\\s]+)\\s*-->\\s*<[^>\\s]+>(?<currentValue>[^<]+)</"
+      ],
+      "datasourceTemplate": "maven",
+      "depTypeTemplate": "property",
+      "versioningTemplate": "regex:^(?<compatibility>.*?)(\\.0)*([.-]rhlw-(?<major>\\d+)(-n-(?<minor>\\d+))?)?$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Skip literal <version> values (plugins, test libraries): only the annotated properties are in scope",
+      "matchManagers": ["custom.regex"],
+      "enabled": false
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchDepTypes": ["property"],
+      "enabled": true
+    },
+    {
+      "description": "spring-core's Lightwell build needs spring-jcl 5.3.18.rhlw-00010, which isn't on the public demo feed",
+      "matchPackageNames": ["org.springframework:spring-core"],
+      "enabled": false
+    },
+    {
+      "description": "Look up Lightwell builds on the public demo feed (no credentials)",
+      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["maven"],
+      "registryUrls": ["https://packages.redhat.com/lightwell/public-lightwell-demo/java/remediated/"]
+    },
+    {
+      "description": "One pull request for all Lightwell builds",
+      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["maven"],
+      "groupName": "Lightwell builds",
+      "groupSlug": "lightwell",
+      "separateMajorMinor": false
+    }
+  ]
+}

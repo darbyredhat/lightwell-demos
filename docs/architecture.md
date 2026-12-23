@@ -1,6 +1,6 @@
 # Architecture
 
-How the pieces in the six demos fit together. All six use the public Lightwell demo feeds.
+How the pieces in the seven demos fit together. All seven use the public Lightwell demo feeds.
 
 ## Artifactory and Xray (Demo 2)
 
@@ -181,3 +181,29 @@ flowchart LR
 1. The plugin's pipeline clones the app with `LIGHTWELL_TOKEN` and runs the GitHub plugin's scanner, CVE lookup, and pom edits, unchanged.
 2. It pushes the version bumps to `lightwell/remediations` and opens a merge request through the GitLab API (`open_mr.py`), with the CVE and CVSS table.
 3. The app's pipeline builds and tests the Lightwell versions on the merge request.
+
+## Renovate (Demo 7)
+
+```mermaid
+flowchart LR
+    subgraph APPREPO["OWNER/lightwell-demo-payments-renovate"]
+        CFG["renovate.json<br/>(Red Hat preset java-remediated)"]
+        POM["pom.xml<br/>(renovate: annotations)"]
+        WF["Renovate workflow<br/>(RENOVATE_TOKEN)"]
+        PR["Pull request<br/>renovate/lightwell"]
+        BUILD["Build (mvn verify)"]
+    end
+    PRESET["lightwell-experience/<br/>renovate-config"]
+    FEED["Lightwell public demo feed<br/>(maven-metadata.xml)"]
+
+    PRESET -->|"extends"| CFG
+    CFG --> WF
+    WF -->|"reads"| POM
+    WF -->|"looks up"| FEED
+    WF -->|"opens"| PR
+    PR --> BUILD
+```
+
+1. The workflow runs Renovate on the repo. `renovate.json` extends Red Hat's preset, which keeps the upstream version and allows only Lightwell builds of it.
+2. Renovate reads the annotated version properties, looks up each library on the public demo feed, and groups the Lightwell builds it finds into one pull request.
+3. The app's CI builds and tests the Lightwell versions on the pull request.

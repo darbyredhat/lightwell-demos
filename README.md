@@ -14,6 +14,7 @@ All demos use the **public Lightwell demo feeds**, so no Lightwell credentials a
 | [04 Dependabot](demos/04-dependabot/) | Dependabot alerts flag the CVEs and recommend upgrades; the Demo 3 plugin fixes them with Lightwell builds, and the alerts are dismissed with Red Hat's advisory | GitHub account, Demo 3's plugin repo |
 | [05 Nexus](demos/05-nexus/) | Lightwell as a trusted upstream in Sonatype Nexus Repository: the Artifactory parts of Demo 2, for teams on Nexus | Podman (Nexus Community Edition runs locally) |
 | [06 GitLab plugin](demos/06-gitlab-plugin/) | The GitLab version of Demo 3: a pipeline opens a merge request that switches an app to Lightwell builds, with the CVEs fixed | GitLab.com account (Free) |
+| [07 Renovate](demos/07-renovate/) | Renovate, with Red Hat's Lightwell preset, opens a pull request that moves an app to Lightwell builds; no custom plugin | GitHub account |
 
 Each demo is about 15 minutes, for a technical audience. They share one thread: the `payments-service` app and its **Woodstox 6.0.3** (CVE-2022-40152), fixed by the Lightwell build `6.0.3.rhlw-00001`. Present them in order, or on their own.
 
