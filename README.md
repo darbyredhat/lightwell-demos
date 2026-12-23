@@ -19,7 +19,7 @@ The demos tell one story in three parts. Each part's folder is under `demos/`.
 | Demo | What it shows | Needs |
 |---|---|---|
 | [Artifactory and Xray](demos/01-artifact-repositories/artifactory-xray/) | Lightwell as a trusted upstream in JFrog Artifactory; Xray showing the Lightwell fix next to the upstream one. **Xray part paused until Q1 2027**; the Artifactory parts work | JFrog instance with Xray |
-| [Nexus](demos/01-artifact-repositories/nexus/) | Lightwell as a trusted upstream in Sonatype Nexus Repository: the Artifactory parts of the Artifactory and Xray demo, for teams on Nexus | Podman (Nexus Community Edition runs locally) |
+| [Nexus](demos/01-artifact-repositories/nexus-trivy/) | Lightwell as a trusted upstream in Sonatype Nexus Repository: the Artifactory parts of the Artifactory and Xray demo, for teams on Nexus | Podman (Nexus Community Edition runs locally) |
 
 ### 3. Remediation techniques
 

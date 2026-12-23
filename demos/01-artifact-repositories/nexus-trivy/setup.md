@@ -10,7 +10,7 @@ Nexus Repository Community Edition runs locally in Podman. It's free and needs n
 ## 2. Start Nexus
 
 ```sh
-demos/01-artifact-repositories/nexus/start-nexus.sh
+demos/01-artifact-repositories/nexus-trivy/start-nexus.sh
 ```
 
 The first run pulls the image (about 700 MB), creates the container `lightwell-nexus` and the volume `lightwell-nexus-data`, and waits until Nexus is up (about 30 seconds after the pull). It also replaces Nexus's generated admin password with one kept in the macOS Keychain (service `lightwell-nexus-password`), creating it if needed. Later runs just start the container.
@@ -41,7 +41,7 @@ Nexus serves nothing (every download returns 403) until the Community Edition EU
 ## 5. Repositories
 
 ```sh
-demos/01-artifact-repositories/nexus/setup-repos.sh
+demos/01-artifact-repositories/nexus-trivy/setup-repos.sh
 ```
 
 | Result | Notes |
@@ -55,12 +55,12 @@ demos/01-artifact-repositories/nexus/setup-repos.sh
 
 The script is safe to rerun: it updates what already exists.
 
-**Production feeds:** `MODE=prod demos/01-artifact-repositories/nexus/setup-repos.sh` points the proxies at the production Lightwell feeds, with the Lightwell service account in `LW_USER` and `TOKEN`.
+**Production feeds:** `MODE=prod demos/01-artifact-repositories/nexus-trivy/setup-repos.sh` points the proxies at the production Lightwell feeds, with the Lightwell service account in `LW_USER` and `TOKEN`.
 
 ## 6. Dry run
 
 ```sh
-demos/01-artifact-repositories/nexus/preflight.sh
+demos/01-artifact-repositories/nexus-trivy/preflight.sh
 ```
 
 Expect all `OK`. Then rehearse once with [README.md](README.md), and run its Reset command.
@@ -80,13 +80,13 @@ Expect all `OK`. Then rehearse once with [README.md](README.md), and run its Res
 Delete the Lightwell repositories (keeps the container and `maven-central`):
 
 ```sh
-demos/01-artifact-repositories/nexus/teardown.sh
+demos/01-artifact-repositories/nexus-trivy/teardown.sh
 ```
 
 Also delete the container and its data volume:
 
 ```sh
-REMOVE_CONTAINER=1 demos/01-artifact-repositories/nexus/teardown.sh
+REMOVE_CONTAINER=1 demos/01-artifact-repositories/nexus-trivy/teardown.sh
 ```
 
 The Keychain password is kept; the next `start-nexus.sh` reuses it. To delete it too: `security delete-generic-password -a "$USER" -s lightwell-nexus-password`.

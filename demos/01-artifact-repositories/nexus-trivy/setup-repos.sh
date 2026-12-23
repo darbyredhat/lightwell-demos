@@ -6,8 +6,8 @@
 #   lightwell-java      (group: remediated, then validated)
 #   acmebank_java_repo  (group: lightwell-java, then maven-central)
 #
-# Usage: demos/01-artifact-repositories/nexus/setup-repos.sh             (public demo feeds, no Lightwell credentials)
-#        MODE=prod demos/01-artifact-repositories/nexus/setup-repos.sh   (production feeds; needs LW_USER and TOKEN)
+# Usage: demos/01-artifact-repositories/nexus-trivy/setup-repos.sh             (public demo feeds, no Lightwell credentials)
+#        MODE=prod demos/01-artifact-repositories/nexus-trivy/setup-repos.sh   (production feeds; needs LW_USER and TOKEN)
 # Requires NEXUS_URL, NEXUS_USER, NEXUS_PASSWORD. Prints no secrets.
 set -euo pipefail
 

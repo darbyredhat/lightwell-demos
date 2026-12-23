@@ -23,17 +23,17 @@
 - [ ] Repo on the latest known-good tag: `git fetch --tags && git checkout $(git tag -l 'demo-*' | tail -1)`.
 - [ ] Nexus running (starts the Podman machine and the container if they're stopped; about 30 seconds):
   ```sh
-  demos/01-artifact-repositories/nexus/start-nexus.sh
+  demos/01-artifact-repositories/nexus-trivy/start-nexus.sh
   ```
 - [ ] Nexus variables loaded in the demo terminal: `nexusenv` (set up once in [setup.md](setup.md)).
 - [ ] Preflight passes (all `OK`):
   ```sh
-  demos/01-artifact-repositories/nexus/preflight.sh
+  demos/01-artifact-repositories/nexus-trivy/preflight.sh
   ```
 - [ ] Maven cache warmed once (the first build downloads all of the app's libraries through Nexus and takes a few minutes):
   ```sh
-  mvn -q -f apps/payments-service/pom.xml -s demos/01-artifact-repositories/nexus/settings.xml verify
-  mvn -q -f apps/payments-service/pom.xml -s demos/01-artifact-repositories/nexus/settings.xml -Dwoodstox.version=6.0.3.rhlw-00001 verify
+  mvn -q -f apps/payments-service/pom.xml -s demos/01-artifact-repositories/nexus-trivy/settings.xml verify
+  mvn -q -f apps/payments-service/pom.xml -s demos/01-artifact-repositories/nexus-trivy/settings.xml -Dwoodstox.version=6.0.3.rhlw-00001 verify
   ```
 - [ ] Browser signed in to `http://localhost:8081` as `admin`, with tabs open:
   - Settings (gear icon) > Repository > Repositories
@@ -80,7 +80,7 @@
 **Do (terminal):** build it as it is today.
 
 ```sh
-mvn -f apps/payments-service/pom.xml -s demos/01-artifact-repositories/nexus/settings.xml dependency:tree -Dincludes=com.fasterxml.woodstox
+mvn -f apps/payments-service/pom.xml -s demos/01-artifact-repositories/nexus-trivy/settings.xml dependency:tree -Dincludes=com.fasterxml.woodstox
 ```
 
 Expected: `com.fasterxml.woodstox:woodstox-core:jar:6.0.3` and `BUILD SUCCESS`.
@@ -96,8 +96,8 @@ Expected: `com.fasterxml.woodstox:woodstox-core:jar:6.0.3` and `BUILD SUCCESS`.
 **Do (terminal):** build again, with the tests.
 
 ```sh
-mvn -f apps/payments-service/pom.xml -s demos/01-artifact-repositories/nexus/settings.xml dependency:tree -Dincludes=com.fasterxml.woodstox
-mvn -f apps/payments-service/pom.xml -s demos/01-artifact-repositories/nexus/settings.xml verify | grep -E 'Tests run:|BUILD'
+mvn -f apps/payments-service/pom.xml -s demos/01-artifact-repositories/nexus-trivy/settings.xml dependency:tree -Dincludes=com.fasterxml.woodstox
+mvn -f apps/payments-service/pom.xml -s demos/01-artifact-repositories/nexus-trivy/settings.xml verify | grep -E 'Tests run:|BUILD'
 ```
 
 Expected: the tree shows `woodstox-core:jar:6.0.3.rhlw-00001`; the build ends with `Tests run: 9, Failures: 0, Errors: 0, Skipped: 0` and `BUILD SUCCESS`.
@@ -139,7 +139,7 @@ To stop Nexus after the session: `podman stop lightwell-nexus`. To remove everyt
 
 | Symptom | Fix |
 |---|---|
-| Preflight `FAIL Nexus running` | Run `demos/01-artifact-repositories/nexus/start-nexus.sh` |
+| Preflight `FAIL Nexus running` | Run `demos/01-artifact-repositories/nexus-trivy/start-nexus.sh` |
 | Preflight `FAIL Community Edition EULA accepted`, or downloads return 403 | Sign in at `http://localhost:8081` and accept the EULA in the setup wizard (see [setup.md](setup.md)) |
 | Preflight `FAIL` on a JAR download | Repositories missing: rerun `setup-repos.sh` |
 | Maven error mentions `${env.NEXUS_URL}` or 401 | Nexus variables not set in this terminal: run `nexusenv` |

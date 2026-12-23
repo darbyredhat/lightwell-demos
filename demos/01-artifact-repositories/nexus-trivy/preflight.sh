@@ -29,7 +29,7 @@ code=$(curl -s -o /dev/null -w '%{http_code}' "$NEXUS_URL/service/rest/v1/status
 if [[ "$code" == "200" ]]; then
   ok "Nexus running at $NEXUS_URL"
 else
-  fail "Nexus running at $NEXUS_URL ($code; run demos/01-artifact-repositories/nexus/start-nexus.sh)"
+  fail "Nexus running at $NEXUS_URL ($code; run demos/01-artifact-repositories/nexus-trivy/start-nexus.sh)"
   exit 1
 fi
 

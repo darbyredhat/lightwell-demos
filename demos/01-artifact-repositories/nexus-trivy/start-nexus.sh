@@ -4,7 +4,7 @@
 # On the first run it also replaces Nexus's generated admin password with the one in the macOS
 # Keychain (service lightwell-nexus-password), creating that password if it doesn't exist yet.
 #
-# Usage: demos/01-artifact-repositories/nexus/start-nexus.sh
+# Usage: demos/01-artifact-repositories/nexus-trivy/start-nexus.sh
 # Prints no secrets.
 set -euo pipefail
 

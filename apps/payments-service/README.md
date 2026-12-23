@@ -22,7 +22,7 @@ mvn -B verify
 |---|---|
 | [Lightwell walkthrough](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/00-getting-started/lightwell-walkthrough/) | The plugin's scanner reads this `pom.xml` |
 | [Artifactory and Xray](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/01-artifact-repositories/artifactory-xray/) | Built through Artifactory (a Maven mirror in that demo's `settings.xml`) |
-| [Nexus](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/01-artifact-repositories/nexus/) | Built through Nexus Repository (a Maven mirror in that demo's `settings.xml`) |
+| [Nexus](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/01-artifact-repositories/nexus-trivy/) | Built through Nexus Repository (a Maven mirror in that demo's `settings.xml`) |
 | [Dependabot](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/dependabot/) | Copied into a GitHub repo with Dependabot alerts on; the GitHub plugin opens a pull request on it |
 | [GitHub plugin](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/github-plugin/) | Copied into its own GitHub repo; the plugin opens a pull request on it |
 | [GitLab plugin](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/gitlab-plugin/) | Copied into a GitLab project; the GitLab plugin opens a merge request on it |
