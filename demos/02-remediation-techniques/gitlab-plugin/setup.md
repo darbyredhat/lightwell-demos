@@ -1,4 +1,4 @@
-# Demo 6 setup (once per presenter)
+# GitLab plugin demo setup (once per presenter)
 
 You need a GitLab.com account (Free works) and a group you own. No Lightwell credentials are needed for the public demo feeds. Run every command from the repo root.
 
@@ -53,7 +53,7 @@ Expect all `OK`. Then rehearse once with [README.md](README.md), and run its Res
 
 ## Catalog changes
 
-Nothing to copy. Each plugin run pulls the latest catalog from this repo's `main` (`tools/lightwell-github-plugin/lightwell-github/catalog.json`) before scanning; the job log shows `Catalog pulled from ...`. Edit and push the catalog here, and the next Demo 3, 4, or 6 run uses it.
+Nothing to copy. Each plugin run pulls the latest catalog from this repo's `main` (`tools/lightwell-github-plugin/lightwell-github/catalog.json`) before scanning; the job log shows `Catalog pulled from ...`. Edit and push the catalog here, and the next GitHub plugin, Dependabot, GitLab plugin, or Tekton run uses it.
 
 ## Teardown (only when retiring the demo)
 

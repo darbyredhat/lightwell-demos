@@ -1,13 +1,13 @@
-# Demo 5: Sonatype Nexus Repository
+# Sonatype Nexus Repository
 
 **First time?** Do [setup.md](setup.md) once. Run every command from the repo root.
 
 - **Length:** about 9 minutes.
 - **Audience:** technical.
-- **Story:** Lightwell plugs into Nexus Repository as a trusted upstream. Developers keep using the same company repository, and Maven resolves Lightwell builds through it. The same story as Demo 2, for teams on Nexus instead of Artifactory.
+- **Story:** Lightwell plugs into Nexus Repository as a trusted upstream. Developers keep using the same company repository, and Maven resolves Lightwell builds through it. The same story as the Artifactory and Xray demo, for teams on Nexus instead of Artifactory.
 - **Credentials:** your local Nexus login only (`NEXUS_URL`, `NEXUS_USER`, `NEXUS_PASSWORD`, loaded with `nexusenv`). No Lightwell credentials (public demo feeds).
 - **Nexus:** Nexus Repository Community Edition (free), running locally in Podman at `http://localhost:8081`.
-- **App:** [apps/payments-service](../../../apps/payments-service/) (the same app as Demos 1 to 4), built with [settings.xml](settings.xml), whose Maven mirror sends every download through `acmebank_java_repo`.
+- **App:** [apps/payments-service](../../../apps/payments-service/) (the same app as the other demos), built with [settings.xml](settings.xml), whose Maven mirror sends every download through `acmebank_java_repo`.
 - **Last verified:** 2026-12-22, Nexus 3.99.2.
 
 | Part | Time | What the audience sees |
@@ -45,7 +45,7 @@
 
 **Show:** the opening slide: open [slides/index.html](slides/index.html) in a browser and press F for full screen. Leave it up for about 30 seconds.
 
-> "In Demo 1, we found Woodstox 6.0.3 and its Lightwell fix. Many teams run Sonatype Nexus as their company repository. How does that fix reach every developer?"
+> "In the Lightwell walkthrough, we found Woodstox 6.0.3 and its Lightwell fix. Many teams run Sonatype Nexus as their company repository. How does that fix reach every developer?"
 
 **Show:** Settings > Repository > Repositories.
 

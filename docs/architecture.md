@@ -2,7 +2,7 @@
 
 How the pieces in the eight demos fit together. All eight use the public Lightwell demo feeds.
 
-## Artifactory and Xray (Demo 2)
+## Artifactory and Xray
 
 The Xray part (Custom Issues, watch, ignore rule) is paused until Q1 2027: JFrog Xray isn't fully compatible with Lightwell yet. The Artifactory part works.
 
@@ -53,7 +53,7 @@ flowchart LR
 4. **Developers** keep one Maven mirror pointing at the company repository. To adopt a fix, they change one version in `pom.xml`.
 5. **Xray** gets Red Hat's Lightwell OSV advisories as Custom Issues (`tools/lightwell-xray-sync`), so it shows the Lightwell fix version next to the upstream one. An ignore rule records that JFrog's version-based finding doesn't apply to the Lightwell build.
 
-## GitHub plugin (Demo 3)
+## GitHub plugin
 
 ```mermaid
 flowchart LR
@@ -82,7 +82,7 @@ flowchart LR
 3. The app's CI builds and tests the Lightwell versions on the PR.
 4. After merge, the app's badge sync rescans and updates the README badge.
 
-## Dependabot alerts (Demo 4)
+## Dependabot alerts
 
 ```mermaid
 flowchart LR
@@ -108,18 +108,18 @@ flowchart LR
 
 1. On every push to `main`, the app's **Dependency submission** workflow submits the resolved Maven dependencies (GitHub's own pom parsing doesn't resolve the `${...}` version properties).
 2. Dependabot raises alerts from GitHub's advisory data, which recommends upgrades (woodstox `6.4.0`).
-3. The Demo 3 plugin opens a pull request with the Lightwell builds of the same versions; CI builds and tests it, and a person merges.
+3. The GitHub plugin opens a pull request with the Lightwell builds of the same versions; CI builds and tests it, and a person merges.
 4. The graph then shows the Lightwell versions, but the alerts stay open: GitHub compares version numbers. A person dismisses each one as "Inaccurate", citing Red Hat's Lightwell advisory.
 
 Dependabot version updates can't open the Lightwell PR themselves: Dependabot only proposes versions with the same suffix as the current one.
 
-## Provenance (Demo 1)
+## Provenance
 
 Every Lightwell build is published with a CycloneDX SBOM, a Sigstore bundle with signed SLSA provenance, and a GPG signature. `demos/00-getting-started/lightwell-walkthrough/verify-provenance.sh` downloads them and uses `cosign verify-blob-attestation` with Red Hat's provenance public key to check that the JAR's digest matches the signed statement.
 
-## Nexus Repository (Demo 5)
+## Nexus Repository
 
-The same layout as Demo 2's Artifactory part, with Nexus proxies and groups. Nexus Repository Community Edition runs locally in Podman.
+The same layout as the Artifactory and Xray demo's Artifactory part, with Nexus proxies and groups. Nexus Repository Community Edition runs locally in Podman.
 
 ```mermaid
 flowchart LR
@@ -156,7 +156,7 @@ flowchart LR
 2. **Groups:** `lightwell-java` (remediated, then validated) inside the company group `acmebank_java_repo`, before `maven-central`.
 3. **SSRF protection** stays on, with `packages.redhat.com` allowed, because it resolves to private addresses on the Red Hat network.
 
-## GitLab plugin (Demo 6)
+## GitLab plugin
 
 ```mermaid
 flowchart LR
@@ -182,7 +182,7 @@ flowchart LR
 2. It pushes the version bumps to `lightwell/remediations` and opens a merge request through the GitLab API (`open_mr.py`), with the CVE and CVSS table.
 3. The app's pipeline builds and tests the Lightwell versions on the merge request.
 
-## Renovate (Demo 7)
+## Renovate
 
 ```mermaid
 flowchart LR
@@ -208,7 +208,7 @@ flowchart LR
 2. Renovate reads the annotated version properties, looks up each library on the public demo feed, and groups the Lightwell builds it finds into one pull request.
 3. The app's CI builds and tests the Lightwell versions on the pull request.
 
-## OpenShift Pipelines (Demo 8)
+## OpenShift Pipelines
 
 ```mermaid
 flowchart LR

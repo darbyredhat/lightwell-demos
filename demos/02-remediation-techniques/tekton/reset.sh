@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts the Demo 8 app repo back to its starting state (before and after each run):
+# Puts the Tekton demo app repo back to its starting state (before and after each run):
 # closes open PRs, deletes lightwell/remediations, and moves main back to the demo-start tag
 # (undoing a merged PR without revert commits). Nothing changes on the cluster.
 #

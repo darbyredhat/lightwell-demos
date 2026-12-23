@@ -1,13 +1,13 @@
-# Demo 1: Lightwell Walkthrough
+# Lightwell Walkthrough
 
 **First time?** Do [setup.md](setup.md) once. Run every command from the repo root.
 
 - **Length:** about 15 minutes.
 - **Audience:** technical.
 - **Story:** Every Java app ships open source libraries with known CVEs, and the usual fix is an upgrade. Lightwell fixes the exact version you already run. We look at what's in the catalog, how much of a real app it covers, and how every binary can be verified as built by Red Hat.
-- **Thread through all three demos:** the `payments-service` app and its **Woodstox 6.0.3** (CVE-2022-40152). Demo 1 introduces it; Demo 2 serves the fix through Artifactory; Demo 3 applies it with a pull request.
+- **Thread through the demos:** the `payments-service` app and its **Woodstox 6.0.3** (CVE-2022-40152). This walkthrough introduces it; the Artifactory and Xray demo serves the fix through Artifactory; the GitHub plugin demo applies it with a pull request.
 - **Credentials:** none. Everything uses the public demo feeds.
-- **Code used:** [apps/payments-service](../../../apps/payments-service/) and the scanner in [tools/lightwell-github-plugin](../../../tools/lightwell-github-plugin/) (the same ones Demo 3 uses, so the numbers match).
+- **Code used:** [apps/payments-service](../../../apps/payments-service/) and the scanner in [tools/lightwell-github-plugin](../../../tools/lightwell-github-plugin/) (the same ones the GitHub plugin demo uses, so the numbers match).
 - **Last verified:** 2026-11-11.
 - **Screen layout:** share monitor 1 (terminal, VS Code, browser); keep this script on monitor 2.
 
@@ -17,14 +17,14 @@
 | 1. The curated repository | 3 min | Tiers and version suffixes, in the console |
 | 2. Coverage of an app | 5 min | The plugin scans `payments-service`: 2 drop-in Lightwell builds, with the CVEs they fix |
 | 3. Hardened binaries | 5 min | SBOM, signed provenance, signatures; `cosign` verifies, the tamper test fails |
-| 4. Wrap-up | 1 min | Three takeaways, then the hand-off to Demo 2 |
+| 4. Wrap-up | 1 min | Three takeaways, then the hand-off to the Artifactory and Xray demo |
 
 ---
 
 ## Before the demo
 
 - [ ] Repo on the latest known-good tag: `git fetch --tags && git checkout $(git tag -l 'demo-*' | tail -1)`.
-- [ ] JFrog variables loaded in the demo terminal: `artenv` (set up once in [Demo 2 setup.md](../../01-artifact-repositories/artifactory-xray/setup.md)). The optional tier check in Part 1 and Demo 2 use them.
+- [ ] JFrog variables loaded in the demo terminal: `artenv` (set up once in [Artifactory and Xray setup.md](../../01-artifact-repositories/artifactory-xray/setup.md)). The optional tier check in Part 1 and the Artifactory and Xray demo use them.
 - [ ] Leftovers from a practice run cleared (the Reset command):
   ```sh
   rm -rf /tmp/lw-scan; find /tmp -maxdepth 1 -name 'lw-provenance.*' -exec rm -rf {} +
@@ -95,7 +95,7 @@ Expected: validated `6.0.3`; remediated `6.0.3.rhlw-00001`.
 
 **Show:** `apps/payments-service/pom.xml` (the `<properties>` block with the versions). Point at `<woodstox.version>6.0.3</woodstox.version>`.
 
-> "Keep an eye on Woodstox 6.0.3. It has a known CVE: a malicious XML file can crash it. We'll follow it through all three demos."
+> "Keep an eye on Woodstox 6.0.3. It has a known CVE: a malicious XML file can crash it. We'll follow it through the rest of the demos."
 
 **Do (terminal):** run Anurag's plugin scanner against it.
 
@@ -119,7 +119,7 @@ The table also lists json-path 2.7.0 as **Serviced at a different version** (`2.
 
 **Show:** the "Proposed pom diff" section.
 
-> "This is exactly the change the CI/CD integration proposes as a pull request. We'll see that in Demo 3."
+> "This is exactly the change the CI/CD integration proposes as a pull request. We'll see that in the GitHub plugin demo."
 
 **Ask the audience:**
 
@@ -197,7 +197,7 @@ rm -rf /tmp/lw-scan; find /tmp -maxdepth 1 -name 'lw-provenance.*' -exec rm -rf 
 
 | Symptom | Fix |
 |---|---|
-| Scan shows `0 match(es)` | `apps/payments-service/pom.xml` has Lightwell versions (left over from Demo 2 practice). Run `git checkout -- apps/payments-service/pom.xml` |
+| Scan shows `0 match(es)` | `apps/payments-service/pom.xml` has Lightwell versions (left over from the Artifactory and Xray demo practice). Run `git checkout -- apps/payments-service/pom.xml` |
 | Scan shows a different number than 5 | The catalog changed; check `git log -1 -- tools/lightwell-github-plugin/lightwell-github/catalog.json`, or check out the latest `demo-*` tag |
 | `can't open file ... scan_poms.py` or `Catalog not found` | Run from the repo root |
 | `cosign is required` | `brew install cosign` (see [setup.md](setup.md)) |

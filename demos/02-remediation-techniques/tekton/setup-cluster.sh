@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets up Demo 8 on the OpenShift cluster you're logged in to with oc. Rerun it for each new
+# Sets up the Tekton demo on the OpenShift cluster you're logged in to with oc. Rerun it for each new
 # cluster (demo.redhat.com clusters expire); it is safe to rerun on the same cluster.
 #   1. Installs the OpenShift Pipelines operator if the cluster doesn't have it (needs cluster-admin).
 #   2. Creates the project lightwell-demo and the Secrets lightwell-github-token and github-webhook-secret.

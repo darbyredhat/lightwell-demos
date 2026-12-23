@@ -1,4 +1,4 @@
-# Runs mvn verify on the app, like the app's own CI in Demos 3 and 7.
+# Runs mvn verify on the app, like the app's own CI in the GitHub plugin and Renovate demos.
 # Runs as the random UID OpenShift assigns (restricted SCC): HOME is /tmp and the Maven
 # local repository lives on the workspace, so nothing writes to the image's home directory.
 apiVersion: tekton.dev/v1

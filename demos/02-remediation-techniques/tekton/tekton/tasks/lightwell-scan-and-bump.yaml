@@ -1,4 +1,4 @@
-# Scans the app's poms against the Lightwell catalog with the same scripts as Demos 3 and 6
+# Scans the app's poms against the Lightwell catalog with the same scripts as the GitHub and GitLab plugin demos
 # (from tools/lightwell-github-plugin/lightwell-github in the cloned lightwell-demos repo).
 # Unless dry-run is "true", applies the version bumps and pushes them to lightwell/remediations
 # with --force-with-lease, and writes the pull request title and body for the open-pr task.

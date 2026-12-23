@@ -1,4 +1,4 @@
-# Demo 8 setup
+# Tekton demo setup
 
 You need a GitHub account with `gh` logged in (see [docs/setup.md](../../../docs/setup.md)), an OpenShift cluster, and the `oc` and `tkn` CLIs. No Lightwell credentials are needed for the public demo feeds. Run every command from the repo root.
 
@@ -75,7 +75,7 @@ Expect all `OK`, and the run to end with `Matches: 2`. The first run pulls the i
 | Choice | Why |
 |---|---|
 | Tasks in this demo, not the cluster's `git-clone` | Cluster tasks and their resolvers differ across OpenShift Pipelines versions; these run the same everywhere |
-| Lightwell scripts cloned from `darbyredhat/lightwell-demos` at run time | The same `scan_poms.py`, `apply_bumps.py`, and catalog as Demos 3 and 6; `pull_catalog.py` keeps the catalog current |
+| Lightwell scripts cloned from `darbyredhat/lightwell-demos` at run time | The same `scan_poms.py`, `apply_bumps.py`, and catalog as the GitHub and GitLab plugin demos; `pull_catalog.py` keeps the catalog current |
 | UBI images, `HOME=/tmp`, Maven repository on the workspace | Restricted SCC runs each step as a random non-root user |
 | Token in an HTTP header through environment config | It never lands in `.git/config` or on a command line |
 | Commit status from a `finally` task | The check reports failure too, not only success |

@@ -1,10 +1,10 @@
-# Demo 6: CI/CD Integration with the Lightwell GitLab Plugin
+# CI/CD Integration with the Lightwell GitLab Plugin
 
 **First time?** Do [setup.md](setup.md) once. Run every command from the repo root.
 
 - **Length:** about 12 minutes.
 - **Audience:** technical.
-- **Story:** The GitLab version of Demo 3. A pipeline in a plugin project scans an app for libraries Lightwell covers and opens a merge request that switches them to Lightwell builds, with the CVEs each one fixes. The app's pipeline builds and tests the Lightwell versions; a developer reviews and merges.
+- **Story:** The GitLab version of the GitHub plugin demo. A pipeline in a plugin project scans an app for libraries Lightwell covers and opens a merge request that switches them to Lightwell builds, with the CVEs each one fixes. The app's pipeline builds and tests the Lightwell versions; a developer reviews and merges.
 - **Credentials:** a GitLab personal access token, stored as a masked CI/CD variable. No Lightwell credentials (public demo feeds).
 - **Projects** (created once by `create-demo-projects.sh`, in the group `GITLAB_GROUP`):
 
@@ -56,7 +56,7 @@
 
 **Show:** `lightwell/catalog.json`: the `repositories` section (the two public Lightwell feeds), then the Woodstox entry in `remediations` (`fromVersion` `6.0.3`, `toVersion` `6.0.3.rhlw-00001`).
 
-> "The catalog is the plugin's list of Lightwell builds: if your app uses this version, here's the Lightwell build to switch to. It's the same catalog and scanner as the GitHub plugin in Demo 3. Only the pipeline and the merge request step are GitLab-specific."
+> "The catalog is the plugin's list of Lightwell builds: if your app uses this version, here's the Lightwell build to switch to. It's the same catalog and scanner as the GitHub plugin demo. Only the pipeline and the merge request step are GitLab-specific."
 
 **Presenter note:** each run pulls the latest catalog from the lightwell-demos repo first (the job log shows `Catalog pulled from ...`), so the GitHub and GitLab plugins always agree.
 

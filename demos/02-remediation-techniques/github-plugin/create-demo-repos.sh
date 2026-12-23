@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates the two Demo 3 repos under your GitHub account (run once):
+# Creates the two GitHub plugin demo repos under your GitHub account (run once):
 #   OWNER/lightwell-demo-plugin            the plugin (from tools/lightwell-github-plugin)
 #   OWNER/lightwell-demo-payments-service  the app    (from apps/payments-service), tagged demo-start
 # Both are public, new repos (not forks), so shields.io can read the badge.

@@ -1,5 +1,5 @@
 # Started by hand (OpenShift console or tkn): scans the app on GitHub and opens a pull request
-# that moves it to Lightwell builds. The same remediation as Demo 3, run by OpenShift Pipelines.
+# that moves it to Lightwell builds. The same remediation as the GitHub plugin demo, run by OpenShift Pipelines.
 # OWNER and CONSOLE_URL are filled in by demos/02-remediation-techniques/tekton/setup-cluster.sh.
 apiVersion: tekton.dev/v1
 kind: Pipeline

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only checks before presenting Demo 8. Prints OK or FAIL per check; exits 1 if any check fails.
+# Read-only checks before presenting the Tekton demo. Prints OK or FAIL per check; exits 1 if any check fails.
 #
 # Usage: demos/02-remediation-techniques/tekton/preflight.sh OWNER
 # Requires: oc (logged in to the demo cluster), gh (logged in as OWNER), tkn, curl.

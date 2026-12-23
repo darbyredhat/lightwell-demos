@@ -1,4 +1,4 @@
-# Demo 3 setup (once per presenter)
+# GitHub plugin demo setup (once per presenter)
 
 You need a GitHub account and the GitHub CLI (`gh`). Run every command from the repo root. Set your GitHub user once per terminal with `export GITHUB_OWNER=<your-github-user>`; the commands use `$GITHUB_OWNER`, and `GITHUB_OWNER` in links and repo names below means the same user.
 

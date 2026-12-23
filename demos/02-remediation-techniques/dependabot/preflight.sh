@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only checks before presenting Demo 4. Prints OK or FAIL per check; exits 1 if any check fails.
+# Read-only checks before presenting the Dependabot demo. Prints OK or FAIL per check; exits 1 if any check fails.
 #
 # Usage: demos/02-remediation-techniques/dependabot/preflight.sh OWNER
 set -uo pipefail
@@ -20,7 +20,7 @@ done
 if gh secret list -R "$PLUGIN_REPO" 2>/dev/null | grep -q '^LIGHTWELL_REPO_TOKEN'; then
   ok "secret LIGHTWELL_REPO_TOKEN on $PLUGIN_REPO"
 else
-  fail "secret LIGHTWELL_REPO_TOKEN on $PLUGIN_REPO (see Demo 3 setup.md)"
+  fail "secret LIGHTWELL_REPO_TOKEN on $PLUGIN_REPO (see the GitHub plugin demo setup.md)"
 fi
 
 if gh api "repos/$PLUGIN_REPO/contents/.github/workflows/lightwell-remediate.yml" -H 'Accept: application/vnd.github.raw' 2>/dev/null \

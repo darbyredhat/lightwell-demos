@@ -1,10 +1,10 @@
-# Demo 7: Renovate with Lightwell
+# Renovate with Lightwell
 
 **First time?** Do [setup.md](setup.md) once. Run every command from the repo root.
 
 - **Length:** about 12 minutes.
 - **Audience:** technical.
-- **Story:** Renovate, the open source dependency bot, proposes Lightwell builds by itself. One line in `renovate.json` pulls in Red Hat's Lightwell preset; Renovate looks up the public Lightwell feed and opens a pull request that moves the app to Lightwell builds of the versions it already runs. CI passes and a person merges. Unlike Dependabot (Demo 4), no custom plugin is needed.
+- **Story:** Renovate, the open source dependency bot, proposes Lightwell builds by itself. One line in `renovate.json` pulls in Red Hat's Lightwell preset; Renovate looks up the public Lightwell feed and opens a pull request that moves the app to Lightwell builds of the versions it already runs. CI passes and a person merges. Unlike Dependabot (see the Dependabot demo), no custom plugin is needed.
 - **Credentials:** a classic GitHub token with `repo` scope, stored as the repository secret `RENOVATE_TOKEN`. No Lightwell credentials (public demo feeds).
 - **Repo:** `GITHUB_OWNER/lightwell-demo-payments-renovate`, created from [apps/payments-service](../../../apps/payments-service/) by `create-demo-repo.sh`, with workflows **Renovate** and **Build**.
 - **References:** Red Hat's article [Automate Lightwell updates with Mend Renovate](https://developers.redhat.com/articles/2026/11/20/automate-lightwell-updates-mend-renovate) and the presets in [lightwell-experience/renovate-config](https://github.com/lightwell-experience/renovate-config).
@@ -16,13 +16,13 @@
 | 2. Run Renovate | 2 min | Actions run: Renovate finds two Lightwell builds and opens a PR |
 | 3. The pull request | 4 min | Two version changes, Red Hat's note, CI passes on the Lightwell versions |
 | 4. Merge | 1 min | Merge |
-| 5. Wrap-up | 2 min | Recap slide; how it compares with Demos 3 and 4 |
+| 5. Wrap-up | 2 min | Recap slide; how it compares with the GitHub plugin and Dependabot demos |
 
 ---
 
 ## Before the demo
 
-- [ ] `GITHUB_OWNER` set in the demo terminal (see [Demo 3](../github-plugin/README.md#before-the-demo)).
+- [ ] `GITHUB_OWNER` set in the demo terminal (see the [GitHub plugin demo](../github-plugin/README.md#before-the-demo)).
 - [ ] Reset done and preflight passes (all `OK`):
   ```sh
   demos/02-remediation-techniques/renovate/reset.sh "$GITHUB_OWNER"
@@ -40,7 +40,7 @@
 
 **Show:** the opening slide: open [slides/index.html](slides/index.html) in a browser and press F for full screen. Leave it up for about 30 seconds.
 
-> "In Demo 4, Dependabot found the CVEs but couldn't propose Lightwell builds. Renovate can, with a preset Red Hat publishes."
+> "In the Dependabot demo, Dependabot found the CVEs but couldn't propose Lightwell builds. Renovate can, with a preset Red Hat publishes."
 
 **Show:** `renovate.json` (the first tab). Walk through it top to bottom:
 
@@ -99,7 +99,7 @@ Expected: `Branch created (branch=renovate/lightwell)`, `PR created`, `Repositor
 > "The app's own CI builds and tests the Lightwell versions. Green means they work for this app."
 
 **Presenter notes:**
-- The PR has no CVE table, unlike Demo 3's. Renovate's built-in vulnerability data (`osvVulnerabilityAlerts`) comes from osv.dev, which doesn't include Red Hat's Lightwell advisories: it finds the CVEs in org.json and woodstox but reports "no fixed version". If asked, the four CVEs fixed are the ones in Demo 3's table (org.json: CVE-2022-45688, CVE-2023-5072, CVE-2026-59171; woodstox: CVE-2022-40152).
+- The PR has no CVE table, unlike the GitHub plugin demo's. Renovate's built-in vulnerability data (`osvVulnerabilityAlerts`) comes from osv.dev, which doesn't include Red Hat's Lightwell advisories: it finds the CVEs in org.json and woodstox but reports "no fixed version". If asked, the four CVEs fixed are the ones in the GitHub plugin demo's table (org.json: CVE-2022-45688, CVE-2023-5072, CVE-2026-59171; woodstox: CVE-2022-40152).
 - org.json: the app's `20220320` and Lightwell's `20220320.0.0` are the same upstream release; the preset ignores the trailing `.0`s when matching.
 
 ---
@@ -120,7 +120,7 @@ Expected: `Branch created (branch=renovate/lightwell)`, `PR created`, `Repositor
 
 If asked how this compares:
 
-| | Demo 3 (Lightwell plugin) | Demo 4 (Dependabot) | Demo 7 (Renovate) |
+| | GitHub plugin demo | Dependabot demo | Renovate demo (this one) |
 |---|---|---|---|
 | Proposes Lightwell builds | Yes, from its catalog | No (version updates skip the `rhlw` suffix) | Yes, from the feed |
 | CVE table in the PR | Yes, from Red Hat's advisories | Alerts only, from GitHub's data | No; a note links Red Hat's advisories |

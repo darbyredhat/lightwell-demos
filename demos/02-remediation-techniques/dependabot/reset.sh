@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts the Demo 4 app repo back to its starting state (before and after each run):
+# Puts the Dependabot demo app repo back to its starting state (before and after each run):
 # closes open PRs and deletes their branches, moves main back to the demo-start tag
 # (undoing a merged PR without revert commits), reopens the Dependabot alerts dismissed
 # as "inaccurate" during the demo, and reruns dependency submission so the graph shows

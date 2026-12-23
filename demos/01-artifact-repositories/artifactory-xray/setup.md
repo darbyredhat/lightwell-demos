@@ -1,4 +1,4 @@
-# Demo 2 setup (once per presenter)
+# Artifactory and Xray demo setup (once per presenter)
 
 You need a JFrog Platform instance with Artifactory and Xray (a JFrog cloud trial works) and an admin login. No Lightwell credentials are needed for the public demo feeds. Run every command from the repo root.
 

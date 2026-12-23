@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts the Demo 6 app project back to its starting state (before and after each run):
+# Puts the GitLab plugin demo app project back to its starting state (before and after each run):
 # closes open merge requests, deletes lightwell/remediations, and moves main back to the
 # demo-start tag (undoing a merged merge request without revert commits).
 #

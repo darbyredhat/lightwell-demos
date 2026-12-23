@@ -1,4 +1,4 @@
-# Demo 2: Artifactory Integration plus Xray
+# Artifactory Integration plus Xray
 
 > **Xray part paused until Q1 2027.** JFrog Xray isn't fully compatible with Lightwell yet. Present Parts 1, 2 and 4 (about 9 minutes) and skip Part 3. Keep the Xray setup and scripts in place for when it's resolved.
 
@@ -8,7 +8,7 @@
 - **Audience:** technical.
 - **Story:** Lightwell plugs into Artifactory as a trusted upstream. Developers keep using the same company repository, and Maven resolves Lightwell builds through it. Xray, loaded with Red Hat's Lightwell vulnerability data, shows which builds fix which CVEs.
 - **Credentials:** your JFrog login only (`ART_URL`, `ART_USER`, `ART_TOKEN`). No Lightwell credentials (public demo feeds).
-- **App:** [apps/payments-service](../../../apps/payments-service/) (the same app as Demos 1 and 3), built with [settings.xml](settings.xml), whose Maven mirror sends every download through `acmebank_java_repo`.
+- **App:** [apps/payments-service](../../../apps/payments-service/) (the same app as the walkthrough and the GitHub plugin demo), built with [settings.xml](settings.xml), whose Maven mirror sends every download through `acmebank_java_repo`.
 - **Last verified:** 2026-11-11.
 
 | Part | Time | What the audience sees |
@@ -44,9 +44,9 @@
 
 ## Part 1: Lightwell as a trusted upstream (3 min)
 
-**Show:** the opening slide: open [slides/index.html](slides/index.html) in a browser and press F for full screen. Leave it up for about 30 seconds: the two questions this demo answers, and the Woodstox thread from Demo 1.
+**Show:** the opening slide: open [slides/index.html](slides/index.html) in a browser and press F for full screen. Leave it up for about 30 seconds: the two questions this demo answers, and the Woodstox thread from the Lightwell walkthrough.
 
-> "In Demo 1, we found Woodstox 6.0.3 and its Lightwell fix. Now: how does that fix reach every developer, and how does your security team see it?"
+> "In the Lightwell walkthrough, we found Woodstox 6.0.3 and its Lightwell fix. Now: how does that fix reach every developer, and how does your security team see it?"
 
 **Show:** Administration > Repositories.
 
@@ -116,7 +116,7 @@ Expected: the tree shows `woodstox-core:jar:6.0.3.rhlw-00001`; the build ends wi
 
 ## Part 3: Xray with Lightwell data (6 min)
 
-**Paused until Q1 2027: skip this part.** JFrog Xray isn't fully compatible with Lightwell yet. Go from Part 2 straight to Part 4. If asked about scanning, say the Xray integration is expected in Q1, and that Demo 4 shows the same idea with GitHub's Dependabot alerts.
+**Paused until Q1 2027: skip this part.** JFrog Xray isn't fully compatible with Lightwell yet. Go from Part 2 straight to Part 4. If asked about scanning, say the Xray integration is expected in Q1, and that the Dependabot demo shows the same idea with GitHub's Dependabot alerts.
 
 **Show:** Artifacts > `lightwell-java-validated` > `com/fasterxml/woodstox/woodstox-core/6.0.3/woodstox-core-6.0.3.jar` > Xray tab > Security Issues. Click **Includes Fix Version**.
 
@@ -175,7 +175,7 @@ While Part 3 is paused, leave out the Xray sentence:
 
 ## Reset (after each run)
 
-Put the app's Woodstox back to `6.0.3`, so the next run (and Demo 1) starts from the "before" state:
+Put the app's Woodstox back to `6.0.3`, so the next run (and the Lightwell walkthrough) starts from the "before" state:
 
 ```sh
 git checkout -- apps/payments-service/pom.xml

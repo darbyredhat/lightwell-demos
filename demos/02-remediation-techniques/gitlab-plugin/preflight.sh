@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only checks before presenting Demo 6. Prints OK or FAIL per check; exits 1 if any check fails.
+# Read-only checks before presenting the GitLab plugin demo. Prints OK or FAIL per check; exits 1 if any check fails.
 #
 # Usage: demos/02-remediation-techniques/gitlab-plugin/preflight.sh GROUP
 # Requires: glab (logged in), python3.

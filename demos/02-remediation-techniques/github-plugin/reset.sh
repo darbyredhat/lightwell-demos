@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts the Demo 3 app repo back to its starting state (before and after each run):
+# Puts the GitHub plugin demo app repo back to its starting state (before and after each run):
 # closes open PRs and deletes their branches, moves main back to the demo-start tag
 # (undoing a merged PR without revert commits), and reruns badge sync so the badge shows 2 again.
 #

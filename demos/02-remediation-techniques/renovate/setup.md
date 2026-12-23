@@ -1,4 +1,4 @@
-# Demo 7 setup (once per presenter)
+# Renovate demo setup (once per presenter)
 
 You need a GitHub account and `gh` logged in (see [docs/setup.md](../../../docs/setup.md)). No Lightwell credentials are needed for the public demo feeds, and no Renovate install: it runs in GitHub Actions. Run every command from the repo root.
 
@@ -20,7 +20,7 @@ demos/02-remediation-techniques/renovate/create-demo-repo.sh "$GITHUB_OWNER"
 
 | Result | Notes |
 |---|---|
-| `GITHUB_OWNER/lightwell-demo-payments-renovate` (public) | payments-service without Demo 3's badge, tagged `demo-start` |
+| `GITHUB_OWNER/lightwell-demo-payments-renovate` (public) | payments-service without the GitHub plugin demo's badge, tagged `demo-start` |
 | `pom.xml` annotations | A `<!-- renovate: depName=... -->` comment above each version property ([annotate-pom.py](annotate-pom.py)) |
 | `renovate.json` | From [renovate.json](renovate.json): Red Hat's preset, the public feed, one grouped PR |
 | `.github/workflows/renovate.yml` | From [renovate.yml](renovate.yml): runs Renovate 45.49.3 on demand |

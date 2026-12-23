@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only checks before presenting Demo 2. Prints OK or FAIL per check; exits 1 if any check fails.
+# Read-only checks before presenting the Artifactory and Xray demo. Prints OK or FAIL per check; exits 1 if any check fails.
 # Requires ART_URL, ART_USER, ART_TOKEN. Prints no secrets.
 set -uo pipefail
 

@@ -1,10 +1,10 @@
-# Demo 8: Lightwell in OpenShift Pipelines
+# Lightwell in OpenShift Pipelines
 
 **First time, or a new cluster?** Do [setup.md](setup.md). Run every command from the repo root.
 
 - **Length:** about 15 minutes.
 - **Audience:** technical, platform teams.
-- **Story:** the same remediation as Demo 3, run by the platform instead of GitHub Actions. OpenShift Pipelines (Tekton) on the cluster scans the app on GitHub and opens a pull request that moves it to Lightwell builds, with the CVEs fixed. A GitHub webhook starts a second pipeline that runs `mvn verify` on the pull request and reports the result as the check `tekton/mvn-verify`. Developers stay in GitHub; the app repo has no CI workflows.
+- **Story:** the same remediation as the GitHub plugin demo, run by the platform instead of GitHub Actions. OpenShift Pipelines (Tekton) on the cluster scans the app on GitHub and opens a pull request that moves it to Lightwell builds, with the CVEs fixed. A GitHub webhook starts a second pipeline that runs `mvn verify` on the pull request and reports the result as the check `tekton/mvn-verify`. Developers stay in GitHub; the app repo has no CI workflows.
 - **Credentials:** a classic GitHub token with `repo` scope, stored on the cluster as the Secret `lightwell-github-token`. No Lightwell credentials (public demo feeds).
 - **Cluster:** an OpenShift cluster from demo.redhat.com (it expires; rerun `setup-cluster.sh` on each new one). Project `lightwell-demo`.
 - **Repo:** `GITHUB_OWNER/lightwell-demo-payments-tekton`, created from [apps/payments-service](../../../apps/payments-service/) by `create-demo-repo.sh`, with no `.github` directory.
@@ -32,7 +32,7 @@ OpenShift project lightwell-demo
 
 ## Before the demo
 
-- [ ] `GITHUB_OWNER` set in the demo terminal (see [Demo 3](../github-plugin/README.md#before-the-demo)).
+- [ ] `GITHUB_OWNER` set in the demo terminal (see the [GitHub plugin demo](../github-plugin/README.md#before-the-demo)).
 - [ ] `oc` logged in to the demo cluster. On a new cluster, run `setup-cluster.sh` first ([setup.md](setup.md)).
 - [ ] Reset done and preflight passes (all `OK`):
   ```sh
@@ -51,7 +51,7 @@ OpenShift project lightwell-demo
 
 **Show:** the opening slide: open [slides/index.html](slides/index.html) in a browser and press F for full screen. Leave it up for about 30 seconds.
 
-> "In Demo 3, the Lightwell plugin ran in GitHub Actions. Many platform teams run CI on OpenShift instead. Same scripts, same pull request, but the work happens on the cluster."
+> "In the GitHub plugin demo, the Lightwell plugin ran in GitHub Actions. Many platform teams run CI on OpenShift instead. Same scripts, same pull request, but the work happens on the cluster."
 
 **Show:** the app repo (the first tab). Point out there's no `.github` folder.
 
@@ -64,7 +64,7 @@ OpenShift project lightwell-demo
 | `lightwell-remediate` | A person (console or `tkn`), or a schedule in production | Clones the app and the Lightwell scripts, scans the poms against the Lightwell catalog, pushes `lightwell/remediations`, opens the PR |
 | `pr-verify` | The GitHub webhook, on each pull request push | Marks `tekton/mvn-verify` pending on the commit, runs `mvn verify`, reports success or failure |
 
-> "The scanner and the catalog are the same ones Demo 3 and the GitLab demo use; here they run as Tekton tasks."
+> "The scanner and the catalog are the same ones the GitHub plugin demo and the GitLab demo use; here they run as Tekton tasks."
 
 **Presenter notes:**
 - The Tasks run as the random non-root user OpenShift assigns (restricted SCC). Nothing needs root; the Maven repository lives on the run's workspace volume.

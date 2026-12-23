@@ -1,6 +1,6 @@
-# Demo 4 setup (once per presenter)
+# Dependabot demo setup (once per presenter)
 
-Demo 4 reuses Demo 3's plugin repo and token, so do [Demo 3 setup](../github-plugin/setup.md) first. You need a GitHub account and the GitHub CLI (`gh`). Run every command from the repo root, with `export GITHUB_OWNER=<your-github-user>` set in the terminal.
+This demo reuses the GitHub plugin demo's plugin repo and token, so do the [GitHub plugin demo setup](../github-plugin/setup.md) first. You need a GitHub account and the GitHub CLI (`gh`). Run every command from the repo root, with `export GITHUB_OWNER=<your-github-user>` set in the terminal.
 
 No Dependabot configuration file, license or paid feature is needed: Dependabot alerts are free on every GitHub plan.
 
@@ -10,7 +10,7 @@ No Dependabot configuration file, license or paid feature is needed: Dependabot 
 demos/02-remediation-techniques/dependabot/create-demo-repo.sh "$GITHUB_OWNER"
 ```
 
-This creates one **public** repo, `GITHUB_OWNER/lightwell-demo-payments-dependabot`: a copy of [apps/payments-service](../../../apps/payments-service/) without Demo 3's badge, tagged `demo-start`, with Dependabot alerts on and the `lightwell` label.
+This creates one **public** repo, `GITHUB_OWNER/lightwell-demo-payments-dependabot`: a copy of [apps/payments-service](../../../apps/payments-service/) without the GitHub plugin demo's badge, tagged `demo-start`, with Dependabot alerts on and the `lightwell` label.
 
 It also adds the workflow **Dependency submission** ([dependency-submission.yml](dependency-submission.yml)). GitHub's own `pom.xml` parsing doesn't resolve this pom's `${...}` version properties, so without it Dependabot sees no dependencies. The workflow runs Maven with GitHub's [Maven Dependency Submission Action](https://github.com/advanced-security/maven-dependency-submission-action) on every push to `main` and submits the resolved dependency tree.
 
@@ -33,4 +33,4 @@ Expect all `OK`. Then rehearse once with [README.md](README.md): run the plugin,
 
 ## Updating the demo repo
 
-The demo repo is a copy. If the app in this repo changes, delete the repo on GitHub (Settings > Danger Zone) and run `create-demo-repo.sh` again. If you change the plugin, update `GITHUB_OWNER/lightwell-demo-plugin` as described in [Demo 3 setup](../github-plugin/setup.md).
+The demo repo is a copy. If the app in this repo changes, delete the repo on GitHub (Settings > Danger Zone) and run `create-demo-repo.sh` again. If you change the plugin, update `GITHUB_OWNER/lightwell-demo-plugin` as described in the [GitHub plugin demo setup](../github-plugin/setup.md).

@@ -1,6 +1,6 @@
 # lightwell-xray-sync
 
-Loads Red Hat's Lightwell OSV advisories into JFrog Xray as Custom Issues, so Xray shows the Lightwell fix version (for example `6.0.3.rhlw-00001`) next to the upstream fix. Used by [Demo 2](../../demos/01-artifact-repositories/artifactory-xray/).
+Loads Red Hat's Lightwell OSV advisories into JFrog Xray as Custom Issues, so Xray shows the Lightwell fix version (for example `6.0.3.rhlw-00001`) next to the upstream fix. Used by the [Artifactory and Xray demo](../../demos/01-artifact-repositories/artifactory-xray/).
 
 Originally written by Anurag Saran as `xray/` in [anurag-saran/lightwell-integrations](https://github.com/anurag-saran/lightwell-integrations) (its `pyproject.toml` declares Apache-2.0); see [CREDITS.md](../../CREDITS.md).
 

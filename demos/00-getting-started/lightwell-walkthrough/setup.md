@@ -1,6 +1,6 @@
-# Demo 1 setup (once per presenter)
+# Lightwell walkthrough setup (once per presenter)
 
-No Lightwell credentials are needed; the scan and provenance check use the public demo feeds. The optional tier check in Part 1 goes through Artifactory, so it needs the JFrog variables from [Demo 2 setup.md](../../01-artifact-repositories/artifactory-xray/setup.md).
+No Lightwell credentials are needed; the scan and provenance check use the public demo feeds. The optional tier check in Part 1 goes through Artifactory, so it needs the JFrog variables from [Artifactory and Xray setup.md](../../01-artifact-repositories/artifactory-xray/setup.md).
 
 1. Tools (see [docs/setup.md](../../../docs/setup.md) for versions):
    - `python3` (3.10 or later), for the plugin's scanner.

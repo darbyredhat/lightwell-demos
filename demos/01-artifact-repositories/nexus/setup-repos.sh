@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Creates or updates the Lightwell repositories on Sonatype Nexus Repository, with the same names
-# and order as Demo 2's Artifactory setup:
+# and order as the Artifactory and Xray demo's Artifactory setup:
 #   lightwell-java-remediated, lightwell-java-validated  (Maven proxy)
 #   maven-central       (Maven proxy; Nexus creates it by default, reused unchanged)
 #   lightwell-java      (group: remediated, then validated)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts the Demo 7 repo back to its starting state (before and after each run):
+# Puts the Renovate demo repo back to its starting state (before and after each run):
 # closes open PRs, deletes Renovate's branches (renovate/*), and moves main back to the
 # demo-start tag (undoing a merged PR without revert commits).
 #

@@ -1,4 +1,4 @@
-# Demo 3: CI/CD Integration with the Lightwell GitHub Plugin
+# CI/CD Integration with the Lightwell GitHub Plugin
 
 **First time?** Do [setup.md](setup.md) once. Run every command from the repo root.
 
@@ -51,7 +51,7 @@
 
 **Show:** the opening slide: open [slides/index.html](slides/index.html) in a browser and press F for full screen. Leave it up for about 30 seconds: the three questions this demo answers, and the Woodstox thread.
 
-> "In Demo 2, a developer changed one line by hand to pick up the Woodstox fix. Now let's have a workflow find every fix for the app and propose them as a pull request."
+> "In the Artifactory and Xray demo, a developer changed one line by hand to pick up the Woodstox fix. Now let's have a workflow find every fix for the app and propose them as a pull request."
 
 **Show:** the plugin repo: `.github/workflows/lightwell-remediate.yml`.
 

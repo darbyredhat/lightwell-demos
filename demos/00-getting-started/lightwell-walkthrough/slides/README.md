@@ -1,4 +1,4 @@
-# Demo 1 slides
+# Lightwell walkthrough slides
 
 | Slide | When | Source |
 |---|---|---|
@@ -14,4 +14,4 @@ npm install --prefix /tmp/lw-slides playwright && npx --prefix /tmp/lw-slides pl
 node -e 'const path=require("path"); (async()=>{const {chromium}=require("/tmp/lw-slides/node_modules/playwright"); const b=await chromium.launch(); for (const n of ["opening","recap"]) { const p=await b.newPage({viewport:{width:1920,height:1080}}); await p.goto("file://"+path.resolve("demos/00-getting-started/lightwell-walkthrough/slides/"+n+".html")); await p.screenshot({path:"demos/00-getting-started/lightwell-walkthrough/slides/"+n+".png"}); } await b.close();})();'
 ```
 
-If you change a number on a slide (for example the match count), change it in the Demo 1 script too.
+If you change a number on a slide (for example the match count), change it in the Lightwell walkthrough script too.

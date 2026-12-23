@@ -1,16 +1,16 @@
-# Demo 4: Dependabot Alerts with the Lightwell GitHub Plugin
+# Dependabot Alerts with the Lightwell GitHub Plugin
 
 **First time?** Do [setup.md](setup.md) once. Run every command from the repo root.
 
 - **Length:** about 12 minutes.
 - **Audience:** technical.
-- **Story:** Dependabot flags the app's vulnerable libraries and recommends upgrades. The Lightwell plugin from Demo 3 opens a pull request that fixes the same CVEs in the versions the app already runs. CI passes and a person merges. Dependabot still flags the Lightwell builds, because GitHub compares version numbers, so the person dismisses each alert with Red Hat's advisory as the evidence.
-- **Credentials:** Demo 3's `LIGHTWELL_REPO_TOKEN`, also granted on the Demo 4 repo. No Lightwell credentials (public demo feeds).
+- **Story:** Dependabot flags the app's vulnerable libraries and recommends upgrades. The Lightwell plugin from the GitHub plugin demo opens a pull request that fixes the same CVEs in the versions the app already runs. CI passes and a person merges. Dependabot still flags the Lightwell builds, because GitHub compares version numbers, so the person dismisses each alert with Red Hat's advisory as the evidence.
+- **Credentials:** The GitHub plugin demo's `LIGHTWELL_REPO_TOKEN`, also granted on the Dependabot demo repo. No Lightwell credentials (public demo feeds).
 - **Repos:**
 
 | Repo | From | Role |
 |---|---|---|
-| `GITHUB_OWNER/lightwell-demo-plugin` | Demo 3 | The plugin: workflow **Lightwell Remediate** |
+| `GITHUB_OWNER/lightwell-demo-plugin` | The GitHub plugin demo | The plugin: workflow **Lightwell Remediate** |
 | `GITHUB_OWNER/lightwell-demo-payments-dependabot` | [apps/payments-service](../../../apps/payments-service/), by `create-demo-repo.sh` | The app: workflows **Build** and **Dependency submission**, Dependabot alerts on |
 
 - **Last verified:** 2026-12-22.
@@ -29,7 +29,7 @@
 
 ## Before the demo
 
-- [ ] `GITHUB_OWNER` set in the demo terminal (see [Demo 3](../github-plugin/README.md#before-the-demo)).
+- [ ] `GITHUB_OWNER` set in the demo terminal (see the [GitHub plugin demo](../github-plugin/README.md#before-the-demo)).
 - [ ] Reset done and preflight passes (all `OK`). Reset at least 5 minutes ahead, so the alerts and the dependency graph have caught up:
   ```sh
   demos/02-remediation-techniques/dependabot/reset.sh "$GITHUB_OWNER"
@@ -39,7 +39,7 @@
   - `https://github.com/GITHUB_OWNER/lightwell-demo-payments-dependabot/security/dependabot?q=is%3Aopen+package%3Acom.fasterxml.woodstox%3Awoodstox-core`
   - `https://github.com/GITHUB_OWNER/lightwell-demo-plugin/actions`
   - `https://github.com/GITHUB_OWNER/lightwell-demo-payments-dependabot/pulls`
-- [ ] Optional dry run the day before (Actions > Lightwell Remediate > Run workflow > target the Demo 4 repo, dry_run checked): expect success, "Matches: 2", no PR.
+- [ ] Optional dry run the day before (Actions > Lightwell Remediate > Run workflow > target the Dependabot demo repo, dry_run checked): expect success, "Matches: 2", no PR.
 
 ---
 
@@ -71,7 +71,7 @@
 
 **Do:** plugin repo > Actions > **Lightwell Remediate** > **Run workflow** > target `GITHUB_OWNER/lightwell-demo-payments-dependabot`, dry_run **unchecked** > Run.
 
-> "This is the plugin from Demo 3, pointed at this repo. It knows which Lightwell builds exist and what each one fixes."
+> "This is the plugin from the GitHub plugin demo, pointed at this repo. It knows which Lightwell builds exist and what each one fixes."
 
 **Show:** the run (about 1 minute), then the PR on the app repo (label `lightwell`, branch `lightwell/remediations`).
 
@@ -162,7 +162,7 @@ It closes open PRs and deletes their branch, moves `main` back to the `demo-star
 | No Dependabot alerts | Check that **Dependency submission** succeeded on `main`, then wait a few minutes. Settings > Advanced Security: Dependabot alerts must be on |
 | Preflight `FAIL dependency graph shows woodstox-core 6.0.3` | The graph still shows the Lightwell build from the last run. Wait for the submission started by `reset.sh` to finish, then run preflight again |
 | Preflight `FAIL Dependabot alert ... open (dismissed)` | Run `reset.sh` again; the alert list can lag a few seconds behind changes |
-| Plugin run fails with 403 or 404 on the app | The token can't reach the Demo 4 repo; see [setup.md](setup.md) step 2 |
-| Target missing from the plugin's Run workflow list | The plugin repo's `lightwell-remediate.yml` predates Demo 4; update it from [tools/lightwell-github-plugin](../../../tools/lightwell-github-plugin/) |
+| Plugin run fails with 403 or 404 on the app | The token can't reach the Dependabot demo repo; see [setup.md](setup.md) step 2 |
+| Target missing from the plugin's Run workflow list | The plugin repo's `lightwell-remediate.yml` predates the Dependabot demo; update it from [tools/lightwell-github-plugin](../../../tools/lightwell-github-plugin/) |
 | No PR, "No Lightwell remediations available" | `main` already has the Lightwell versions; run `reset.sh` |
 | Build check fails on the PR | A Lightwell build doesn't resolve on the public feed; check the catalog |

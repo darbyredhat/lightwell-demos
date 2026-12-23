@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only checks before presenting Demo 1. Prints OK or FAIL per check; exits 1 if any check fails.
+# Read-only checks before presenting the Lightwell walkthrough. Prints OK or FAIL per check; exits 1 if any check fails.
 # Run from anywhere; paths are relative to this repo.
 set -uo pipefail
 

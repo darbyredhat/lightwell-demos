@@ -1,4 +1,4 @@
-# Demo 2 slides
+# Artifactory and Xray demo slides
 
 | Slide | When | Source |
 |---|---|---|
@@ -7,6 +7,6 @@
 
 To present, open [index.html](index.html) in a browser: it plays the slides in order as a slideshow. Press F for full screen, the right arrow, Space, or a click for the next slide, and the left arrow to go back. `index.html#2` opens on the recap. The player is shared by all demos: [demos/slideshow.js](../../../slideshow.js).
 
-The PNGs are 1920×1080. To re-render after editing, use the command in [Demo 1's slides README](../../../00-getting-started/lightwell-walkthrough/slides/README.md), with `01-artifact-repositories/artifactory-xray` in place of `00-getting-started/lightwell-walkthrough`.
+The PNGs are 1920×1080. To re-render after editing, use the command in the [Lightwell walkthrough's slides README](../../../00-getting-started/lightwell-walkthrough/slides/README.md), with `01-artifact-repositories/artifactory-xray` in place of `00-getting-started/lightwell-walkthrough`.
 
-If you change a fact on a slide (for example the test count), change it in the Demo 2 script too.
+If you change a fact on a slide (for example the test count), change it in the Artifactory and Xray demo script too.

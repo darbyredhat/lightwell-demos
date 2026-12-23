@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Creates the Demo 4 repo under your GitHub account (run once):
+# Creates the Dependabot demo repo under your GitHub account (run once):
 #   OWNER/lightwell-demo-payments-dependabot  the app (from apps/payments-service), public, tagged demo-start
 # with Dependabot alerts on and a workflow that submits the resolved Maven dependencies to GitHub's
 # dependency graph (GitHub's own pom.xml parsing doesn't resolve this pom's ${...} version properties).
-# Demo 3's Lightwell plugin opens the remediation PR on this repo, so LIGHTWELL_REPO_TOKEN must
+# The GitHub plugin demo's Lightwell plugin opens the remediation PR on this repo, so LIGHTWELL_REPO_TOKEN must
 # also be granted on it afterwards (see setup.md).
 #
 # Usage: demos/02-remediation-techniques/dependabot/create-demo-repo.sh OWNER
@@ -23,7 +23,7 @@ fi
 WORK="$(mktemp -d /tmp/lw-demo4-repo.XXXXXX)"
 trap 'rm -rf "$WORK"' EXIT
 (cd "$REPO_ROOT/apps/payments-service" && tar -cf - --exclude target --exclude .idea --exclude lightwell-badge-sync.yml .) | (cd "$WORK" && tar -xf -)
-# Demo 3's badge doesn't apply here.
+# The GitHub plugin demo's badge doesn't apply here.
 sed -i.bak '/^\[!\[Lightwell library updates\]/d' "$WORK/README.md" && rm -f "$WORK/README.md.bak"
 cp "$REPO_ROOT/demos/02-remediation-techniques/dependabot/dependency-submission.yml" "$WORK/.github/workflows/"
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only checks before presenting Demo 3. Prints OK or FAIL per check; exits 1 if any check fails.
+# Read-only checks before presenting the GitHub plugin demo. Prints OK or FAIL per check; exits 1 if any check fails.
 #
 # Usage: demos/02-remediation-techniques/github-plugin/preflight.sh OWNER
 set -uo pipefail

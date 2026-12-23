@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates the Demo 8 repo under your GitHub account (run once):
+# Creates the Tekton demo repo under your GitHub account (run once):
 #   OWNER/lightwell-demo-payments-tekton  the app (from apps/payments-service), public, tagged demo-start
 # with no .github directory: OpenShift Pipelines does the remediation and the pull request checks.
 # The cluster side (pipelines, webhook, token) is set up by setup-cluster.sh, for each new cluster.
@@ -21,10 +21,10 @@ fi
 WORK="$(mktemp -d /tmp/lw-demo8-repo.XXXXXX)"
 trap 'rm -rf "$WORK"' EXIT
 (cd "$REPO_ROOT/apps/payments-service" && tar -cf - --exclude target --exclude .idea --exclude .github .) | (cd "$WORK" && tar -xf -)
-# Demo 3's badge and GitHub workflows don't apply here.
+# The GitHub plugin demo's badge and GitHub workflows don't apply here.
 sed -i.bak \
   -e '/^\[!\[Lightwell library updates\]/d' \
-  -e 's|^In the Demo 3 repo, .*|In the Demo 8 repo, OpenShift Pipelines runs `mvn verify` on each pull request and reports it as the `tekton/mvn-verify` check; the repo has no GitHub workflows.|' \
+  -e 's|^In the GitHub plugin demo repo, .*|In the Tekton demo repo, OpenShift Pipelines runs `mvn verify` on each pull request and reports it as the `tekton/mvn-verify` check; the repo has no GitHub workflows.|' \
   "$WORK/README.md" && rm -f "$WORK/README.md.bak"
 
 git -C "$WORK" init -q -b main

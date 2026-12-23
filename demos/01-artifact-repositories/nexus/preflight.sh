@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only checks before presenting Demo 5. Prints OK or FAIL per check; exits 1 if any check fails.
+# Read-only checks before presenting the Nexus demo. Prints OK or FAIL per check; exits 1 if any check fails.
 # Requires NEXUS_URL, NEXUS_USER, NEXUS_PASSWORD. Prints no secrets.
 set -uo pipefail
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only checks before presenting Demo 7. Prints OK or FAIL per check; exits 1 if any check fails.
+# Read-only checks before presenting the Renovate demo. Prints OK or FAIL per check; exits 1 if any check fails.
 #
 # Usage: demos/02-remediation-techniques/renovate/preflight.sh OWNER
 # Requires: gh (logged in as OWNER).

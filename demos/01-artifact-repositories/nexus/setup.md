@@ -1,4 +1,4 @@
-# Demo 5 setup (once per presenter)
+# Nexus demo setup (once per presenter)
 
 Nexus Repository Community Edition runs locally in Podman. It's free and needs no Sonatype account. No Lightwell credentials are needed for the public demo feeds. Run every command from the repo root.
 

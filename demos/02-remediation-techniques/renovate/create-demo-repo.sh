@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates the Demo 7 repo under your GitHub account (run once):
+# Creates the Renovate demo repo under your GitHub account (run once):
 #   OWNER/lightwell-demo-payments-renovate  the app (from apps/payments-service), public, tagged demo-start
 # with Renovate annotations on the pom's version properties, renovate.json (Red Hat's Lightwell
 # preset), and a workflow that runs Renovate on demand. Stores RENOVATE_TOKEN on the repo; the token
@@ -23,7 +23,7 @@ fi
 WORK="$(mktemp -d /tmp/lw-demo7-repo.XXXXXX)"
 trap 'rm -rf "$WORK"' EXIT
 (cd "$REPO_ROOT/apps/payments-service" && tar -cf - --exclude target --exclude .idea --exclude lightwell-badge-sync.yml .) | (cd "$WORK" && tar -xf -)
-# Demo 3's badge doesn't apply here.
+# The GitHub plugin demo's badge doesn't apply here.
 sed -i.bak '/^\[!\[Lightwell library updates\]/d' "$WORK/README.md" && rm -f "$WORK/README.md.bak"
 python3 "$DEMO/annotate-pom.py" "$WORK/pom.xml"
 cp "$DEMO/renovate.json" "$WORK/renovate.json"

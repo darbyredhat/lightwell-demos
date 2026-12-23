@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates the two Demo 6 projects in your GitLab group (run once):
+# Creates the two GitLab plugin demo projects in your GitLab group (run once):
 #   GROUP/lightwell-demo-plugin            the plugin (tools/lightwell-gitlab-plugin, plus the GitHub
 #                                          plugin's scanner, CVE lookup, pom edits and catalog)
 #   GROUP/lightwell-demo-payments-service  the app (apps/payments-service with a GitLab pipeline), tagged demo-start
@@ -53,7 +53,7 @@ done
 sed -i.bak "s|GROUP/lightwell-demo-|$GROUP/lightwell-demo-|g" "$PLUGIN_DIR/.gitlab-ci.yml" && rm -f "$PLUGIN_DIR/.gitlab-ci.yml.bak"
 publish "$PLUGIN_DIR" "$PLUGIN_PROJECT" "Lightwell GitLab plugin (demo copy from lightwell-demos)"
 
-# App: payments-service without the GitHub workflows and Demo 3's badge, with a GitLab pipeline.
+# App: payments-service without the GitHub workflows and the GitHub plugin demo's badge, with a GitLab pipeline.
 APP_DIR="$WORK/lightwell-demo-payments-service"
 mkdir -p "$APP_DIR"
 (cd "$REPO_ROOT/apps/payments-service" && tar -cf - --exclude target --exclude .idea --exclude .github .) | (cd "$APP_DIR" && tar -xf -)
