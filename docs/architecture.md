@@ -1,6 +1,6 @@
 # Architecture
 
-How the pieces in the seven demos fit together. All seven use the public Lightwell demo feeds.
+How the pieces in the eight demos fit together. All eight use the public Lightwell demo feeds.
 
 ## Artifactory and Xray (Demo 2)
 
@@ -207,3 +207,35 @@ flowchart LR
 1. The workflow runs Renovate on the repo. `renovate.json` extends Red Hat's preset, which keeps the upstream version and allows only Lightwell builds of it.
 2. Renovate reads the annotated version properties, looks up each library on the public demo feed, and groups the Lightwell builds it finds into one pull request.
 3. The app's CI builds and tests the Lightwell versions on the pull request.
+
+## OpenShift Pipelines (Demo 8)
+
+```mermaid
+flowchart LR
+    subgraph GH["GitHub"]
+        APPREPO["OWNER/lightwell-demo-payments-tekton<br/>(no workflows)"]
+        PR["Pull request<br/>lightwell/remediations"]
+        HOOK["Webhook<br/>(pull_request)"]
+    end
+    subgraph OCP["OpenShift project lightwell-demo"]
+        REM["Pipeline lightwell-remediate<br/>(started by hand)"]
+        EL["Route + EventListener<br/>github-listener"]
+        VER["Pipeline pr-verify<br/>(mvn verify)"]
+        SEC["Secrets<br/>lightwell-github-token,<br/>github-webhook-secret"]
+    end
+    SCRIPTS["lightwell-demos<br/>(scan_poms.py, catalog)"]
+
+    SCRIPTS -->|"cloned"| REM
+    APPREPO -->|"cloned"| REM
+    REM -->|"pushes, opens"| PR
+    PR --> HOOK
+    HOOK -->|"signed event"| EL
+    EL -->|"starts"| VER
+    VER -->|"commit status tekton/mvn-verify"| PR
+    SEC -.-> REM
+    SEC -.-> VER
+```
+
+1. `lightwell-remediate` clones the app and the GitHub plugin's scripts, runs the same scanner, CVE lookup, and pom edits, pushes `lightwell/remediations`, and opens the pull request through the GitHub API.
+2. GitHub's webhook posts the `pull_request` event to the EventListener's Route; the `github` interceptor checks its signature against `github-webhook-secret`.
+3. `pr-verify` marks the commit pending, runs `mvn verify`, and reports success or failure as the check `tekton/mvn-verify` on the pull request.

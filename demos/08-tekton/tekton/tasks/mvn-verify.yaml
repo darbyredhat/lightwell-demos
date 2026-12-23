@@ -1,0 +1,25 @@
+# Runs mvn verify on the app, like the app's own CI in Demos 3 and 7.
+# Runs as the random UID OpenShift assigns (restricted SCC): HOME is /tmp and the Maven
+# local repository lives on the workspace, so nothing writes to the image's home directory.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: mvn-verify
+spec:
+  description: Build and test the app with Maven (JDK 17).
+  workspaces:
+    - name: source
+      description: Holds app/ from the clone task.
+  steps:
+    - name: verify
+      image: registry.access.redhat.com/ubi9/openjdk-17
+      workingDir: $(workspaces.source.path)/app
+      env:
+        - name: HOME
+          value: /tmp
+        - name: MAVEN_REPO
+          value: $(workspaces.source.path)/.m2/repository
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        mvn -B -ntp -Dmaven.repo.local="$MAVEN_REPO" verify

@@ -1,0 +1,139 @@
+# Scans the app's poms against the Lightwell catalog with the same scripts as Demos 3 and 6
+# (from tools/lightwell-github-plugin/lightwell-github in the cloned lightwell-demos repo).
+# Unless dry-run is "true", applies the version bumps and pushes them to lightwell/remediations
+# with --force-with-lease, and writes the pull request title and body for the open-pr task.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: lightwell-scan-and-bump
+spec:
+  description: Find Lightwell builds for the app's dependencies and push the version bumps to a branch.
+  params:
+    - name: target-repo
+      type: string
+      description: GitHub repo of the app (owner/name).
+    - name: dry-run
+      type: string
+      default: "false"
+    - name: run-url
+      type: string
+      description: Link to this PipelineRun in the OpenShift console, shown in the pull request.
+  workspaces:
+    - name: source
+      description: Holds app/ and plugin/ from the clone tasks.
+  results:
+    - name: match-count
+      description: Number of Lightwell builds found for the app.
+    - name: pushed
+      description: '"true" if version bumps were pushed to lightwell/remediations.'
+  steps:
+    - name: scan-and-bump
+      image: registry.access.redhat.com/ubi9/python-312
+      env:
+        - name: HOME
+          value: /tmp
+        - name: TARGET_REPO
+          value: $(params.target-repo)
+        - name: DRY_RUN
+          value: $(params.dry-run)
+        - name: RUN_URL
+          value: $(params.run-url)
+        - name: WORKSPACE
+          value: $(workspaces.source.path)
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: lightwell-github-token
+              key: token
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        if ! [[ "$TARGET_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+          echo "target-repo must be owner/name (got: $TARGET_REPO)" >&2
+          exit 1
+        fi
+
+        PLUGIN="$WORKSPACE/plugin/tools/lightwell-github-plugin/lightwell-github"
+        OUT="$WORKSPACE/out"
+        BRANCH="lightwell/remediations"
+        printf 'false' > "$(results.pushed.path)"
+
+        python3 "$PLUGIN/pull_catalog.py" --catalog "$PLUGIN/catalog.json"
+        cd "$WORKSPACE/app"
+        python3 "$PLUGIN/scan_poms.py" --root . --catalog "$PLUGIN/catalog.json" --out-dir "$OUT"
+        # The shared report ends with GitHub Actions next steps (badge); the pull request body has its own.
+        python3 -c "import sys; p = sys.argv[1]; t = open(p).read(); open(p, 'w').write(t.split('\n## What happens next', 1)[0] + '\n')" "$OUT/report.md"
+        MATCH_COUNT=$(python3 -c "import json, sys; print(sum(1 for m in json.load(open(sys.argv[1]))['matches'] if m.get('apply', True)))" "$OUT/matches.json")
+        printf '%s' "$MATCH_COUNT" > "$(results.match-count.path)"
+        cat "$OUT/report.md"
+        echo
+        echo "Target: $TARGET_REPO"
+        echo "Available library updates: $MATCH_COUNT"
+
+        if [[ "$DRY_RUN" == "true" ]]; then
+          echo "Dry run: skipping the push and the pull request."
+          echo "Matches: $MATCH_COUNT"
+          exit 0
+        fi
+        if [[ "$MATCH_COUNT" == "0" ]]; then
+          echo "No Lightwell remediations available for $TARGET_REPO."
+          exit 0
+        fi
+
+        TITLE=$(python3 - "$OUT/matches.json" <<'PY'
+        import json, sys
+        matches = [m for m in json.load(open(sys.argv[1]))["matches"] if m.get("apply", True)]
+        if len(matches) == 1:
+            m = matches[0]
+            print(f"chore(deps): remediate {m['artifactId']} to {m['toVersion']} (Lightwell)")
+        else:
+            print(f"chore(deps): remediate {len(matches)} dependencies to Lightwell builds")
+        PY
+        )
+        printf '%s' "$TITLE" > "$OUT/pr-title.txt"
+
+        {
+          echo "## Summary"
+          echo
+          echo "Lightwell found **$MATCH_COUNT** matching library update(s) and opened this PR automatically."
+          echo
+          echo "Opened by OpenShift Pipelines: [pipeline run]($RUN_URL)"
+          echo
+          echo "Branch \`$BRANCH\` is owned by the Lightwell bot (pushed with \`--force-with-lease\`)."
+          echo
+          echo "Bumps below include **CVEs fixed** and **CVSS** from Lightwell OSV (sorted by highest severity)."
+          echo
+          echo "**Merge** to accept the update, or **close** to reject it."
+          echo
+          cat "$OUT/report.md"
+          echo
+          echo "## Test plan"
+          echo
+          echo "- [ ] Review pom.xml version bumps and CVE/CVSS table"
+          echo "- [ ] Check that \`tekton/mvn-verify\` passes (OpenShift Pipelines runs \`mvn verify\`)"
+          echo "- [ ] Confirm Lightwell artifacts resolve in CI"
+        } > "$OUT/pr-body.md"
+
+        git config user.name "lightwell-bot"
+        git config user.email "lightwell-bot@users.noreply.github.com"
+        # The token goes in an HTTP header through environment config, so it is never written to disk or argv.
+        export GIT_CONFIG_COUNT=1
+        export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+        GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+        export GIT_CONFIG_VALUE_0
+
+        # Track the remote branch, if any, so --force-with-lease compares against its current tip.
+        git fetch -q origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" 2>/dev/null || true
+        git switch -q -C "$BRANCH"
+        python3 "$PLUGIN/apply_bumps.py" --root . --matches "$OUT/matches.json"
+
+        python3 -c "import json, sys; print('\n'.join(m['pom'] for m in json.load(open(sys.argv[1]))['matches']))" "$OUT/matches.json" |
+          while read -r pom; do git add "$pom"; done
+        if git diff --cached --quiet; then
+          echo "No pom changes to commit."
+          exit 0
+        fi
+        git commit -q -m "$TITLE"
+        git push -q --force-with-lease origin "$BRANCH"
+        printf 'true' > "$(results.pushed.path)"
+        echo "Pushed $BRANCH: $TITLE"

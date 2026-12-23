@@ -1,0 +1,31 @@
+# Starts pr-verify for the pull request commit. Each run gets its own 1 GiB volume (app and Maven
+# repository), deleted with the PipelineRun.
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerTemplate
+metadata:
+  name: pr-verify
+spec:
+  params:
+    - name: repo
+    - name: revision
+  resourcetemplates:
+    - apiVersion: tekton.dev/v1
+      kind: PipelineRun
+      metadata:
+        generateName: pr-verify-
+      spec:
+        pipelineRef:
+          name: pr-verify
+        params:
+          - name: repo
+            value: $(tt.params.repo)
+          - name: revision
+            value: $(tt.params.revision)
+        workspaces:
+          - name: shared
+            volumeClaimTemplate:
+              spec:
+                accessModes: ["ReadWriteOnce"]
+                resources:
+                  requests:
+                    storage: 1Gi

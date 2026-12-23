@@ -1,0 +1,74 @@
+# Opens or updates the Lightwell pull request from lightwell/remediations, labeled "lightwell".
+# Uses the GitHub REST API with the token in Secret lightwell-github-token (Python standard library only).
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: lightwell-open-pr
+spec:
+  description: Open or update the Lightwell pull request on GitHub.
+  params:
+    - name: target-repo
+      type: string
+      description: GitHub repo of the app (owner/name).
+  workspaces:
+    - name: source
+      description: Holds out/pr-title.txt and out/pr-body.md from lightwell-scan-and-bump.
+  results:
+    - name: pr-url
+      description: URL of the pull request opened or updated.
+  steps:
+    - name: open-pr
+      image: registry.access.redhat.com/ubi9/python-312
+      env:
+        - name: HOME
+          value: /tmp
+        - name: TARGET_REPO
+          value: $(params.target-repo)
+        - name: OUT
+          value: $(workspaces.source.path)/out
+        - name: RESULT_PATH
+          value: $(results.pr-url.path)
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: lightwell-github-token
+              key: token
+      script: |
+        #!/usr/bin/env python3
+        import json
+        import os
+        import urllib.request
+
+        BRANCH = "lightwell/remediations"
+        LABEL = "lightwell"
+        repo = os.environ["TARGET_REPO"]
+        out = os.environ["OUT"]
+        api = f"https://api.github.com/repos/{repo}"
+
+
+        def call(method, url, body=None):
+            data = json.dumps(body).encode() if body is not None else None
+            request = urllib.request.Request(url, data=data, method=method)
+            request.add_header("Authorization", f"Bearer {os.environ['GITHUB_TOKEN']}")
+            request.add_header("Accept", "application/vnd.github+json")
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return json.load(response)
+
+
+        title = open(f"{out}/pr-title.txt", encoding="utf-8").read()
+        body = open(f"{out}/pr-body.md", encoding="utf-8").read()
+        owner = repo.split("/")[0]
+        existing = call("GET", f"{api}/pulls?state=open&head={owner}:{BRANCH}")
+
+        if existing:
+            pr = call("PATCH", f"{api}/pulls/{existing[0]['number']}", {"title": title, "body": body})
+            action = "Updated"
+        else:
+            base = call("GET", api)["default_branch"]
+            pr = call("POST", f"{api}/pulls", {"title": title, "body": body, "head": BRANCH, "base": base})
+            action = "Opened"
+        call("POST", f"{api}/issues/{pr['number']}/labels", {"labels": [LABEL]})
+
+        with open(os.environ["RESULT_PATH"], "w") as handle:
+            handle.write(pr["html_url"])
+        print(f"{action} PR: {pr['html_url']}")

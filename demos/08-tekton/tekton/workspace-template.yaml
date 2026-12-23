@@ -1,0 +1,6 @@
+# Volume for a lightwell-remediate run started with tkn (see the README, Part 2); deleted with the PipelineRun.
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

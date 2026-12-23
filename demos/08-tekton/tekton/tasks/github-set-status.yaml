@@ -1,0 +1,74 @@
+# Posts a commit status to GitHub, which shows as a check on the pull request.
+# state accepts GitHub states (pending, success, failure, error) or a Tekton aggregate status
+# from $(tasks.status) (Succeeded and Completed become success; anything else becomes failure).
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: github-set-status
+spec:
+  description: Set a GitHub commit status (shown as a check on the pull request).
+  params:
+    - name: repo
+      type: string
+      description: GitHub repo (owner/name).
+    - name: sha
+      type: string
+    - name: state
+      type: string
+    - name: context
+      type: string
+      default: tekton/mvn-verify
+    - name: target-url
+      type: string
+      description: Link behind "Details" on the check, for example the PipelineRun in the OpenShift console.
+  steps:
+    - name: set-status
+      image: registry.access.redhat.com/ubi9/python-312
+      env:
+        - name: HOME
+          value: /tmp
+        - name: REPO
+          value: $(params.repo)
+        - name: SHA
+          value: $(params.sha)
+        - name: STATE
+          value: $(params.state)
+        - name: STATUS_CONTEXT
+          value: $(params.context)
+        - name: TARGET_URL
+          value: $(params.target-url)
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: lightwell-github-token
+              key: token
+      script: |
+        #!/usr/bin/env python3
+        import json
+        import os
+        import urllib.request
+
+        state = os.environ["STATE"]
+        if state in ("Succeeded", "Completed"):
+            state = "success"
+        elif state not in ("pending", "success", "failure", "error"):
+            state = "failure"
+        descriptions = {
+            "pending": "mvn verify running in OpenShift Pipelines",
+            "success": "mvn verify passed in OpenShift Pipelines",
+            "failure": "mvn verify failed in OpenShift Pipelines",
+            "error": "OpenShift Pipelines could not run mvn verify",
+        }
+
+        url = f"https://api.github.com/repos/{os.environ['REPO']}/statuses/{os.environ['SHA']}"
+        body = {
+            "state": state,
+            "context": os.environ["STATUS_CONTEXT"],
+            "description": descriptions[state],
+            "target_url": os.environ["TARGET_URL"],
+        }
+        request = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST")
+        request.add_header("Authorization", f"Bearer {os.environ['GITHUB_TOKEN']}")
+        request.add_header("Accept", "application/vnd.github+json")
+        urllib.request.urlopen(request, timeout=30).close()
+        print(f"Set {body['context']} to {state} on {os.environ['SHA'][:7]}")

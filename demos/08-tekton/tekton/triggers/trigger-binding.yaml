@@ -1,0 +1,11 @@
+# Takes the repo and the pull request's head commit from GitHub's pull_request event.
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerBinding
+metadata:
+  name: github-pr
+spec:
+  params:
+    - name: repo
+      value: $(body.repository.full_name)
+    - name: revision
+      value: $(body.pull_request.head.sha)

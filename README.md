@@ -15,6 +15,7 @@ All demos use the **public Lightwell demo feeds**, so no Lightwell credentials a
 | [05 Nexus](demos/05-nexus/) | Lightwell as a trusted upstream in Sonatype Nexus Repository: the Artifactory parts of Demo 2, for teams on Nexus | Podman (Nexus Community Edition runs locally) |
 | [06 GitLab plugin](demos/06-gitlab-plugin/) | The GitLab version of Demo 3: a pipeline opens a merge request that switches an app to Lightwell builds, with the CVEs fixed | GitLab.com account (Free) |
 | [07 Renovate](demos/07-renovate/) | Renovate, with Red Hat's Lightwell preset, opens a pull request that moves an app to Lightwell builds; no custom plugin | GitHub account |
+| [08 OpenShift Pipelines](demos/08-tekton/) | The Demo 3 remediation run by OpenShift Pipelines (Tekton): a pipeline opens the pull request on GitHub, and a webhook-triggered pipeline reports `mvn verify` as a check; no workflows in the app | GitHub account, OpenShift cluster (demo.redhat.com) |
 
 Each demo is about 15 minutes, for a technical audience. They share one thread: the `payments-service` app and its **Woodstox 6.0.3** (CVE-2022-40152), fixed by the Lightwell build `6.0.3.rhlw-00001`. Present them in order, or on their own.
 

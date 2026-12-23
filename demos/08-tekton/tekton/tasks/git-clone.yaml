@@ -1,0 +1,47 @@
+# Clones a public Git repository at a branch, tag, or commit SHA into a subdirectory of the workspace.
+# Kept in this demo (not the cluster's git-clone task) so it works the same on any OpenShift Pipelines version.
+# Runs as the random UID OpenShift assigns (restricted SCC): HOME is /tmp, nothing needs root.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: lightwell-git-clone
+spec:
+  description: Shallow clone of a public Git repository at a branch, tag, or commit SHA.
+  params:
+    - name: url
+      type: string
+    - name: revision
+      type: string
+      default: main
+    - name: subdirectory
+      type: string
+  workspaces:
+    - name: output
+  results:
+    - name: commit
+      description: The commit SHA that was checked out.
+  steps:
+    - name: clone
+      image: registry.access.redhat.com/ubi9/python-312
+      env:
+        - name: HOME
+          value: /tmp
+        - name: URL
+          value: $(params.url)
+        - name: REVISION
+          value: $(params.revision)
+        - name: DEST
+          value: $(workspaces.output.path)/$(params.subdirectory)
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        rm -rf "$DEST"
+        mkdir -p "$DEST"
+        cd "$DEST"
+        git init -q
+        git remote add origin "$URL"
+        git fetch -q --depth 1 origin "$REVISION"
+        git checkout -q --detach FETCH_HEAD
+        COMMIT=$(git rev-parse HEAD)
+        printf '%s' "$COMMIT" > "$(results.commit.path)"
+        echo "Cloned $URL at $REVISION ($COMMIT)"

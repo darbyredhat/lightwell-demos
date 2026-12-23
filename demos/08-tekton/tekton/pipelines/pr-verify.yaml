@@ -1,0 +1,68 @@
+# Started by the GitHub webhook (EventListener github-listener) for each pull request push:
+# marks tekton/mvn-verify pending on the commit, runs mvn verify, then reports success or failure.
+# The app repo needs no CI workflow of its own. CONSOLE_URL is filled in by setup-cluster.sh.
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: pr-verify
+spec:
+  description: Build and test a pull request commit and report the result to GitHub as a check.
+  params:
+    - name: repo
+      type: string
+      description: GitHub repo (owner/name).
+    - name: revision
+      type: string
+      description: Commit SHA to build (the pull request head).
+    - name: console-url
+      type: string
+      default: CONSOLE_URL
+  workspaces:
+    - name: shared
+  tasks:
+    - name: set-pending
+      taskRef:
+        name: github-set-status
+      params:
+        - name: repo
+          value: $(params.repo)
+        - name: sha
+          value: $(params.revision)
+        - name: state
+          value: pending
+        - name: target-url
+          value: $(params.console-url)/k8s/ns/$(context.pipelineRun.namespace)/tekton.dev~v1~PipelineRun/$(context.pipelineRun.name)
+    - name: fetch-app
+      taskRef:
+        name: lightwell-git-clone
+      params:
+        - name: url
+          value: https://github.com/$(params.repo).git
+        - name: revision
+          value: $(params.revision)
+        - name: subdirectory
+          value: app
+      workspaces:
+        - name: output
+          workspace: shared
+    - name: verify
+      runAfter:
+        - fetch-app
+      taskRef:
+        name: mvn-verify
+      workspaces:
+        - name: source
+          workspace: shared
+  finally:
+    - name: report-status
+      taskRef:
+        name: github-set-status
+      params:
+        - name: repo
+          value: $(params.repo)
+        - name: sha
+          value: $(params.revision)
+        - name: state
+          value: $(tasks.status)
+        - name: target-url
+          value: $(params.console-url)/k8s/ns/$(context.pipelineRun.namespace)/tekton.dev~v1~PipelineRun/$(context.pipelineRun.name)

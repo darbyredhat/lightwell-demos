@@ -1,0 +1,31 @@
+# Service account the EventListener runs as, with the roles OpenShift Pipelines provides for it.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lightwell-triggers
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lightwell-triggers-eventlistener
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: tekton-triggers-eventlistener-roles
+subjects:
+  - kind: ServiceAccount
+    name: lightwell-triggers
+---
+# Lets the listener read ClusterInterceptors (the github interceptor). NAMESPACE is filled in by setup-cluster.sh.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: lightwell-triggers-eventlistener-NAMESPACE
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: tekton-triggers-eventlistener-clusterroles
+subjects:
+  - kind: ServiceAccount
+    name: lightwell-triggers
+    namespace: NAMESPACE

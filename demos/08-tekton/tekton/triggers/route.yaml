@@ -1,0 +1,15 @@
+# Public HTTPS address for the EventListener; GitHub's webhook posts here.
+# Edge TLS uses the cluster's default certificate for the apps domain.
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: lightwell-listener
+spec:
+  to:
+    kind: Service
+    name: el-github-listener
+  port:
+    targetPort: http-listener
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
