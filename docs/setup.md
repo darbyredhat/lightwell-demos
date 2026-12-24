@@ -5,16 +5,17 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | Tool | Version | Demos | Install (macOS) |
 |---|---|---|---|
 | Git | any recent | all | `xcode-select --install` |
-| Python | 3.10 or later | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting, Bitbucket plugin | `brew install python` |
+| Python | 3.10 or later | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting, Trivy scanning, Bitbucket plugin | `brew install python` |
 | cosign | 2.x | walkthrough | `brew install cosign` |
-| curl | any | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting, Bitbucket plugin | preinstalled |
-| Java (JDK) | 17 | Artifactory and Xray, Nexus, SonarQube reporting | `brew install openjdk@17` |
-| Maven | 3.9 | Artifactory and Xray, Nexus, SonarQube reporting | `brew install maven` |
-| Podman | 5 or later | Nexus and Trivy, SonarQube reporting | `brew install podman` |
-| Trivy | 0.74.0 (pinned image) | Nexus and Trivy, SonarQube reporting | none: runs in Podman from `docker.io/aquasec/trivy:0.74.0` |
+| curl | any | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting, Trivy scanning, Bitbucket plugin | preinstalled |
+| Java (JDK) | 17 | Artifactory and Xray, Nexus, SonarQube reporting, Trivy scanning | `brew install openjdk@17` |
+| Maven | 3.9 | Artifactory and Xray, Nexus, SonarQube reporting, Trivy scanning | `brew install maven` |
+| Podman | 5 or later | Nexus and Trivy, SonarQube reporting, Trivy scanning | `brew install podman` |
+| Trivy | 0.74.0 (pinned image) | Nexus and Trivy, SonarQube reporting, Trivy scanning | none: runs in Podman from `docker.io/aquasec/trivy:0.74.0` |
 | SonarQube Community Build | 26.12 (pinned image) | SonarQube reporting | none: runs in Podman from `docker.io/library/sonarqube:26.12.0.136340-community` |
 | GitHub CLI (`gh`) | 2.x | GitHub plugin, Dependabot, Renovate, OpenRewrite, Tekton | `brew install gh` |
 | GitLab CLI (`glab`) | 1.x | GitLab plugin | `brew install glab` |
+| jq | 1.7 or later | Trivy scanning | `brew install jq` |
 | OpenShift CLI (`oc`) | 4.16 or later | Tekton; Nexus and Trivy, SonarQube reporting on OpenShift | `brew install openshift-cli` |
 | Ansible (ansible-core) and the `kubernetes.core` collection | 2.16 or later; collection 7.0.0 | Nexus and Trivy, SonarQube reporting on OpenShift (see [ansible/README.md](../ansible/README.md)) | `brew install ansible` |
 | Tekton CLI (`tkn`) | 0.40 or later | Tekton; optional for Nexus and Trivy, SonarQube reporting on OpenShift | `brew install tektoncd-cli` |

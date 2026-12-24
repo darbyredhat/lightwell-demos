@@ -1,6 +1,6 @@
 # Architecture
 
-How the pieces in the eleven demos fit together. All eleven use the public Lightwell demo feeds.
+How the pieces in the twelve demos fit together. All twelve use the public Lightwell demo feeds.
 
 ## Artifactory and Xray
 
@@ -326,6 +326,31 @@ flowchart LR
 1. Trivy scans a copy of the app. The converter keeps the findings in the libraries Lightwell remediates and writes them as external security issues on `pom.xml`.
 2. The Maven scanner sends them to SonarQube with the analysis. At baseline, the Lightwell gate fails.
 3. After the copy moves to Lightwell builds, Trivy still flags them (it compares version numbers) until it reads the Lightwell OpenVEX file. With it, no issues are imported and the gate passes.
+
+## Trivy scanning
+
+```mermaid
+flowchart LR
+    subgraph PREP["prep.sh (off camera)"]
+        NEXUS["Nexus acmebank_java_repo<br/>(Lightwell feeds, then Maven Central)"]
+        M2["Demo Maven repository<br/>(~/.cache/lightwell-trivy-scanning/m2)"]
+        COPIES["baseline/, upstream-fix/, lightwell/"]
+    end
+    TRIVY["Trivy 0.74.0<br/>(Podman, --offline-scan)"]
+    VEX["lightwell.openvex.json<br/>(from Lightwell's OSV feed)"]
+    SBOM["lightwell.cdx.json<br/>(CycloneDX)"]
+
+    NEXUS -->|"mvn"| M2
+    COPIES --> TRIVY
+    M2 --> TRIVY
+    VEX -->|"--vex"| TRIVY
+    TRIVY -->|"--format cyclonedx"| SBOM
+    SBOM -->|"trivy sbom --vex"| TRIVY
+```
+
+1. Off camera, `prep.sh` makes three copies of the app (as it is; SnakeYAML at Trivy's fix, 2.0; Lightwell builds), resolves them through Nexus into a demo Maven repository, and refreshes Trivy's database.
+2. On camera, Trivy scans the copies: the baseline, then the Lightwell copy without and with the Lightwell OpenVEX file. `--show-suppressed` lists the CVEs the VEX cleared.
+3. The same VEX on the upstream baseline clears nothing, and a CycloneDX SBOM of the Lightwell copy gives the same result as the scan.
 
 ## OpenShift Pipelines
 

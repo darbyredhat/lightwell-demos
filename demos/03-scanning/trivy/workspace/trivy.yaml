@@ -1,0 +1,8 @@
+# Trivy reads trivy.yaml from the current directory. prep.sh copies this file into the demo workspace,
+# so the commands on screen stay short: "trivy fs baseline".
+scan:
+  # Vulnerabilities only (no secret or misconfiguration scanning).
+  scanners:
+    - vuln
+  # Read poms from the demo Maven repository (filled through Nexus) instead of calling Maven Central.
+  offline: true
