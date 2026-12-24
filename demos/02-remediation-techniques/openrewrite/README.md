@@ -8,7 +8,7 @@
 - **Credentials:** a classic GitHub token with `repo` scope, stored as the repository secret `OPENREWRITE_TOKEN`. No Lightwell credentials (public demo feeds).
 - **Repo:** `GITHUB_OWNER/lightwell-demo-payments-openrewrite`, created from [apps/payments-service](../../../apps/payments-service/) by `create-demo-repo.sh`, with workflows **OpenRewrite** and **Build**.
 - **References:** the OpenRewrite recipe [UpgradeDependencyVersion](https://docs.openrewrite.org/recipes/maven/upgradedependencyversion), the [Maven plugin](https://docs.openrewrite.org/reference/rewrite-maven-plugin), and [peter-evans/create-pull-request](https://github.com/peter-evans/create-pull-request). Red Hat doesn't publish a Lightwell recipe; [rewrite.yml](rewrite.yml) is this demo's.
-- **Last verified:** 2026-12-22 (rewrite-maven-plugin 6.46.1, create-pull-request v8.1.4).
+- **Last verified:** 2026-12-24 on GitHub (rewrite-maven-plugin 6.46.1, create-pull-request v8.1.4).
 
 | Part | Time | What the audience sees |
 |---|---|---|
