@@ -1,0 +1,21 @@
+# The app's pipeline (copied into the app repo as bitbucket-pipelines.yml by
+# demos/02-remediation-techniques/bitbucket-plugin/create-demo-repos.sh). Builds and tests the versions declared in
+# pom.xml, so a Lightwell pull request is built with the Lightwell versions it proposes.
+image: maven:3.9-eclipse-temurin-17
+
+definitions:
+  steps:
+    - step: &verify
+        name: mvn verify
+        caches:
+          - maven
+        script:
+          - mvn -B -q verify
+
+pipelines:
+  pull-requests:
+    '**':
+      - step: *verify
+  branches:
+    main:
+      - step: *verify

@@ -15,6 +15,7 @@ The demos tell one story in three parts: getting started, artifact repositories,
 | **Artifact Repositories** | Sonatype Nexus + Trivy | Proxy / Upstream + Scanner | [nexus-trivy](demos/01-artifact-repositories/nexus-trivy) |
 | **Remediation Techniques** | GitHub Plugin | CI/CD | [github-plugin](demos/02-remediation-techniques/github-plugin) |
 | **Remediation Techniques** | GitLab Plugin | CI/CD | [gitlab-plugin](demos/02-remediation-techniques/gitlab-plugin) |
+| **Remediation Techniques** | Bitbucket Plugin | CI/CD | [bitbucket-plugin](demos/02-remediation-techniques/bitbucket-plugin) |
 | **Remediation Techniques** | Tekton | CI/CD | [tekton](demos/02-remediation-techniques/tekton) |
 | **Remediation Techniques** | Dependabot | Dependency Bot | [dependabot](demos/02-remediation-techniques/dependabot) |
 | **Remediation Techniques** | Renovate | Dependency Bot | [renovate](demos/02-remediation-techniques/renovate) |
@@ -30,6 +31,7 @@ What each demo shows and needs:
 | Nexus + Trivy | Lightwell as a trusted upstream in Sonatype Nexus Repository; Trivy scans before and after, and Lightwell's OSV advisories as OpenVEX clear the CVEs the Lightwell builds fix | Podman (Nexus Community Edition and Trivy run locally), or an OpenShift cluster ([Ansible](ansible/README.md)) |
 | GitHub plugin | A GitHub Actions workflow opens a pull request that switches an app to Lightwell builds, with the CVEs fixed | GitHub account |
 | GitLab plugin | The GitLab version of the GitHub plugin demo: a pipeline opens a merge request | GitLab.com account (Free) |
+| Bitbucket plugin | The Bitbucket Cloud version of the GitHub plugin demo: a custom pipeline opens a pull request | Bitbucket Cloud account and workspace (Free) |
 | Tekton | The GitHub plugin remediation run by OpenShift Pipelines; a webhook-triggered pipeline reports `mvn verify` as a required check | GitHub account, OpenShift cluster (demo.redhat.com) |
 | Dependabot | Dependabot alerts flag the CVEs; the GitHub plugin fixes them with Lightwell builds, and the alerts are dismissed with Red Hat's advisory | GitHub account, the GitHub plugin demo's plugin repo |
 | Renovate | Renovate, with Red Hat's Lightwell preset, opens a pull request that moves an app to Lightwell builds; no custom plugin | GitHub account |
@@ -62,7 +64,7 @@ Then install the tools in [docs/setup.md](docs/setup.md) and follow the demo's `
 demos/   one folder per story part (00-getting-started, 01-artifact-repositories,
          02-remediation-techniques), with one folder per demo inside
 apps/    demo applications (payments-service)
-tools/   shared tooling (the Lightwell GitHub and GitLab plugins, the Xray sync tool)
+tools/   shared tooling (the Lightwell GitHub, GitLab, and Bitbucket plugins, the Xray sync tool)
 docs/    setup and architecture
 ```
 

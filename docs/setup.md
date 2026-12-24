@@ -5,9 +5,9 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | Tool | Version | Demos | Install (macOS) |
 |---|---|---|---|
 | Git | any recent | all | `xcode-select --install` |
-| Python | 3.10 or later | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting | `brew install python` |
+| Python | 3.10 or later | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting, Bitbucket plugin | `brew install python` |
 | cosign | 2.x | walkthrough | `brew install cosign` |
-| curl | any | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting | preinstalled |
+| curl | any | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting, Bitbucket plugin | preinstalled |
 | Java (JDK) | 17 | Artifactory and Xray, Nexus, SonarQube reporting | `brew install openjdk@17` |
 | Maven | 3.9 | Artifactory and Xray, Nexus, SonarQube reporting | `brew install maven` |
 | Podman | 5 or later | Nexus and Trivy, SonarQube reporting | `brew install podman` |
@@ -30,6 +30,7 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | Dependabot | The same GitHub account, after the GitHub plugin demo setup |
 | Nexus and Trivy | None: Nexus Repository Community Edition and Trivy run locally in Podman |
 | GitLab plugin | A GitLab.com account (Free), verified for CI, and a group you own |
+| Bitbucket plugin | A Bitbucket Cloud account and a workspace you administer (Free: 50 build minutes a month) |
 | Renovate | A GitHub account |
 | OpenRewrite | A GitHub account |
 | SonarQube reporting | None: SonarQube Community Build and Trivy run locally in Podman |
@@ -48,4 +49,4 @@ Credentials are only ever read from environment variables or prompted for withou
 | `SONAR_TOKEN` | SonarQube reporting | A token for the local SonarQube, printed once by `run-demo.sh start` and exported in your shell (see [SonarQube reporting setup.md](../demos/02-remediation-techniques/sonarqube-reporting/setup.md)) |
 | `LW_USER`, `TOKEN` | Artifactory and Nexus demos with `MODE=prod` only | Lightwell registry service account, for the production feeds |
 
-The GitHub plugin demo's GitHub token goes straight into a repository secret (see [demos/02-remediation-techniques/github-plugin/setup.md](../demos/02-remediation-techniques/github-plugin/setup.md)). The Dependabot demo reuses it. The Renovate demo's Renovate token goes into the repository secret `RENOVATE_TOKEN` (see [demos/02-remediation-techniques/renovate/setup.md](../demos/02-remediation-techniques/renovate/setup.md)). The OpenRewrite demo's token goes into the repository secret `OPENREWRITE_TOKEN` (see [demos/02-remediation-techniques/openrewrite/setup.md](../demos/02-remediation-techniques/openrewrite/setup.md)). The GitLab plugin demo's GitLab token goes straight into a masked CI/CD variable (see [demos/02-remediation-techniques/gitlab-plugin/setup.md](../demos/02-remediation-techniques/gitlab-plugin/setup.md)). The Tekton demo's GitHub token goes into the Secret `lightwell-github-token` on the cluster (see [demos/02-remediation-techniques/tekton/setup.md](../demos/02-remediation-techniques/tekton/setup.md)).
+The GitHub plugin demo's GitHub token goes straight into a repository secret (see [demos/02-remediation-techniques/github-plugin/setup.md](../demos/02-remediation-techniques/github-plugin/setup.md)). The Dependabot demo reuses it. The Renovate demo's Renovate token goes into the repository secret `RENOVATE_TOKEN` (see [demos/02-remediation-techniques/renovate/setup.md](../demos/02-remediation-techniques/renovate/setup.md)). The OpenRewrite demo's token goes into the repository secret `OPENREWRITE_TOKEN` (see [demos/02-remediation-techniques/openrewrite/setup.md](../demos/02-remediation-techniques/openrewrite/setup.md)). The GitLab plugin demo's GitLab token goes straight into a masked CI/CD variable (see [demos/02-remediation-techniques/gitlab-plugin/setup.md](../demos/02-remediation-techniques/gitlab-plugin/setup.md)). The Bitbucket plugin demo's setup token stays in the macOS Keychain (`bbenv`), and its pipeline token goes straight into a secured repository variable (see [demos/02-remediation-techniques/bitbucket-plugin/setup.md](../demos/02-remediation-techniques/bitbucket-plugin/setup.md)). The Tekton demo's GitHub token goes into the Secret `lightwell-github-token` on the cluster (see [demos/02-remediation-techniques/tekton/setup.md](../demos/02-remediation-techniques/tekton/setup.md)).
