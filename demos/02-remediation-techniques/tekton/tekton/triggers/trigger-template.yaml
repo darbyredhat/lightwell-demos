@@ -1,5 +1,5 @@
-# Starts pr-verify for the pull request commit. Each run gets its own 1 GiB volume (app and Maven
-# repository), deleted with the PipelineRun.
+# Starts pr-verify for the pull request commit on the persistent maven-cache volume (created by
+# setup-cluster.sh), so Maven downloads the dependencies once and later runs build warm.
 apiVersion: triggers.tekton.dev/v1beta1
 kind: TriggerTemplate
 metadata:
@@ -23,9 +23,5 @@ spec:
             value: $(tt.params.revision)
         workspaces:
           - name: shared
-            volumeClaimTemplate:
-              spec:
-                accessModes: ["ReadWriteOnce"]
-                resources:
-                  requests:
-                    storage: 1Gi
+            persistentVolumeClaim:
+              claimName: maven-cache

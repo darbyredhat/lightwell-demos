@@ -1,0 +1,11 @@
+# Persistent volume for pr-verify runs: the Maven repository stays between runs, so the check on
+# the pull request builds warm. Created by setup-cluster.sh; reset.sh leaves it in place.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: maven-cache
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi

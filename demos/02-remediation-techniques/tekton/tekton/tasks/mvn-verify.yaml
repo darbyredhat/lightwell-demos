@@ -1,25 +1,35 @@
 # Runs mvn verify on the app, like the app's own CI in the GitHub plugin and Renovate demos.
 # Runs as the random UID OpenShift assigns (restricted SCC): HOME is /tmp and the Maven
 # local repository lives on the workspace, so nothing writes to the image's home directory.
+# On the persistent maven-cache volume, .m2/repository stays between runs (warm builds), and the
+# app's checkout in subdirectory is removed when the step ends.
 apiVersion: tekton.dev/v1
 kind: Task
 metadata:
   name: mvn-verify
 spec:
   description: Build and test the app with Maven (JDK 17).
+  params:
+    - name: subdirectory
+      type: string
+      description: The app's checkout, relative to the workspace (removed when the step ends).
+      default: app
   workspaces:
     - name: source
-      description: Holds app/ from the clone task.
+      description: Holds the app checkout from the clone task and the Maven repository in .m2/repository.
   steps:
     - name: verify
       image: registry.access.redhat.com/ubi9/openjdk-17
-      workingDir: $(workspaces.source.path)/app
       env:
         - name: HOME
           value: /tmp
+        - name: APP_DIR
+          value: $(workspaces.source.path)/$(params.subdirectory)
         - name: MAVEN_REPO
           value: $(workspaces.source.path)/.m2/repository
       script: |
         #!/usr/bin/env bash
         set -euo pipefail
+        trap 'rm -rf "$APP_DIR"' EXIT
+        cd "$APP_DIR"
         mvn -B -ntp -Dmaven.repo.local="$MAVEN_REPO" verify

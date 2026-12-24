@@ -1,6 +1,8 @@
 # Started by the GitHub webhook (EventListener github-listener) for each pull request push:
 # marks tekton/mvn-verify pending on the commit, runs mvn verify, then reports success or failure.
 # The app repo needs no CI workflow of its own. CONSOLE_URL is filled in by setup-cluster.sh.
+# The shared workspace is the persistent maven-cache volume: each run checks out into its own
+# runs/<PipelineRun name> folder, and the Maven repository in .m2 stays warm between runs.
 apiVersion: tekton.dev/v1
 kind: Pipeline
 metadata:
@@ -41,7 +43,7 @@ spec:
         - name: revision
           value: $(params.revision)
         - name: subdirectory
-          value: app
+          value: runs/$(context.pipelineRun.name)
       workspaces:
         - name: output
           workspace: shared
@@ -50,6 +52,9 @@ spec:
         - fetch-app
       taskRef:
         name: mvn-verify
+      params:
+        - name: subdirectory
+          value: runs/$(context.pipelineRun.name)
       workspaces:
         - name: source
           workspace: shared

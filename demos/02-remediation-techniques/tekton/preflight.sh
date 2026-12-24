@@ -2,12 +2,16 @@
 # Read-only checks before presenting the Tekton demo. Prints OK or FAIL per check; exits 1 if any check fails.
 #
 # Usage: demos/02-remediation-techniques/tekton/preflight.sh OWNER
-# Requires: oc (logged in to the demo cluster), gh (logged in as OWNER), tkn, curl.
+# Requires: oc (logged in to the demo cluster), gh (logged in as OWNER), tkn, curl, git.
+# Doesn't check the Lightwell catalog against the public feed: do the dry run in the README's checklist.
 set -uo pipefail
 
 OWNER="${1:?Usage: $0 OWNER (your GitHub user or org)}"
 APP_REPO="$OWNER/lightwell-demo-payments-tekton"
 NS="lightwell-demo"
+PLUGIN_REPO="https://github.com/darbyredhat/lightwell-demos.git"
+PLUGIN_TAG="demo-tekton-v1"
+RULESET="lightwell-demo-required-check"
 FAILED=0
 
 ok()   { echo "OK    $1"; }
@@ -35,6 +39,14 @@ for pipeline in lightwell-remediate pr-verify; do
 done
 if [[ -z "$missing" ]]; then ok "Tasks and Pipelines"; else fail "Tasks and Pipelines (missing:$missing; run setup-cluster.sh)"; fi
 
+if oc get pvc maven-cache -n "$NS" >/dev/null 2>&1; then ok "volume maven-cache"; else fail "volume maven-cache (run setup-cluster.sh)"; fi
+
+if git ls-remote --exit-code --tags "$PLUGIN_REPO" "refs/tags/$PLUGIN_TAG" >/dev/null 2>&1; then
+  ok "Lightwell scripts tag $PLUGIN_TAG"
+else
+  fail "Lightwell scripts tag $PLUGIN_TAG (push it; see setup.md, step 0)"
+fi
+
 ready=$(oc get eventlistener github-listener -n "$NS" -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null)
 if [[ "$ready" == "True" ]]; then ok "EventListener ready"; else fail "EventListener ready (run setup-cluster.sh)"; fi
 
@@ -50,6 +62,13 @@ if [[ "$hook_code" =~ ^2 || "$hook_code" == "null" ]]; then
   ok "webhook last delivery (${hook_code/null/none yet})"
 else
   fail "webhook last delivery (HTTP ${hook_code:-?}; see the repo's Settings > Webhooks > Recent Deliveries)"
+fi
+
+enforcement=$(gh api "repos/$APP_REPO/rulesets" --jq ".[] | select(.name == \"$RULESET\") | .enforcement" 2>/dev/null)
+if [[ "$enforcement" == "active" ]]; then
+  ok "tekton/mvn-verify required on main"
+else
+  fail "tekton/mvn-verify required on main (ruleset ${enforcement:-missing}; run setup-cluster.sh)"
 fi
 
 open=$(gh pr list -R "$APP_REPO" --state open --json number --jq 'length')

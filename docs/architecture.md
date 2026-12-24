@@ -313,10 +313,10 @@ flowchart LR
     subgraph OCP["OpenShift project lightwell-demo"]
         REM["Pipeline lightwell-remediate<br/>(started by hand)"]
         EL["Route + EventListener<br/>github-listener"]
-        VER["Pipeline pr-verify<br/>(mvn verify)"]
+        VER["Pipeline pr-verify<br/>(mvn verify, warm Maven cache)"]
         SEC["Secrets<br/>lightwell-github-token,<br/>github-webhook-secret"]
     end
-    SCRIPTS["lightwell-demos<br/>(scan_poms.py, catalog)"]
+    SCRIPTS["lightwell-demos at tag demo-tekton-v1<br/>(scan_poms.py, catalog)"]
 
     SCRIPTS -->|"cloned"| REM
     APPREPO -->|"cloned"| REM
@@ -331,4 +331,5 @@ flowchart LR
 
 1. `lightwell-remediate` clones the app and the GitHub plugin's scripts, runs the same scanner, CVE lookup, and pom edits, pushes `lightwell/remediations`, and opens the pull request through the GitHub API.
 2. GitHub's webhook posts the `pull_request` event to the EventListener's Route; the `github` interceptor checks its signature against `github-webhook-secret`.
-3. `pr-verify` marks the commit pending, runs `mvn verify`, and reports success or failure as the check `tekton/mvn-verify` on the pull request.
+3. `pr-verify` marks the commit pending, runs `mvn verify` on the persistent `maven-cache` volume (dependencies stay between runs), and reports success or failure as the check `tekton/mvn-verify` on the pull request.
+4. A repository ruleset makes `tekton/mvn-verify` required on `main`, so the pull request can't merge until it passes.
