@@ -4,16 +4,17 @@
 #              the project, and print a token to export as SONAR_TOKEN (first start only)
 #   baseline   Trivy scan of payments-service as it is, imported into SonarQube: the gate fails
 #   remediate  switch a copy of the app to its Lightwell builds
-#   verify     Trivy scan of the copy, without and then with the Lightwell OpenVEX file, imported
-#              into SonarQube: the gate passes
-#   all        baseline, remediate, and verify, in order (run start once before)
+#   rescan     Trivy scan of the copy without VEX, imported into SonarQube: the gate still fails
+#   verify     Trivy scan of the copy with the Lightwell OpenVEX file, imported into SonarQube:
+#              the gate passes and SonarQube closes the issues as fixed
+#   all        baseline, remediate, rescan, and verify, in order (run start once before)
 #
 # The app in apps/ is never edited: the steps work on copies in $HOME/.cache/lightwell-sonarqube
 # (under $HOME because the Podman machine on macOS can't see /tmp). Maven fills a demo-local
 # repository there, and Trivy reads it with --offline-scan, so the scans never call Maven Central
 # (which rate-limits repeated scans with HTTP 429).
 #
-# Usage: demos/02-remediation-techniques/sonarqube-reporting/run-demo.sh start|baseline|remediate|verify|all
+# Usage: demos/02-remediation-techniques/sonarqube-reporting/run-demo.sh start|baseline|remediate|rescan|verify|all
 # Requires: podman, mvn, python3, curl, and SONAR_TOKEN for the analysis steps. Prints no secrets
 # (start prints the new token once, for you to export).
 set -euo pipefail
@@ -87,7 +88,8 @@ analyze() {  # analyze TARGET_DIR NAME: convert NAME.json, run the SonarQube sca
   local target="$1" name="$2" packages
   packages=$(lightwell_packages)
   echo "== Converting the findings for SonarQube (libraries Lightwell remediates: $packages)"
-  python3 -I "$DEMO/scripts/trivy-to-sonar.py" "$target/$name.json" "$target/pom.xml" "$target/sonar-issues.json" --packages "$packages"
+  python3 -I "$DEMO/scripts/trivy-to-sonar.py" "$target/$name.json" "$target/pom.xml" "$target/sonar-issues.json" \
+    --packages "$packages" --matches "$WORK/out/matches.json"
   echo "== mvn sonar:sonar (project $PROJECT_KEY, gate $GATE)"
   # SONAR_TOKEN is read from the environment by the scanner, so it never appears on the command line.
   # java:S5443 on DemoHttpServer is excluded: Files.createTempFile makes owner-only files, and the
@@ -202,27 +204,47 @@ step_remediate() {
   echo "   No Java code changed: only the versions in pom.xml."
 }
 
-step_verify() {
+step_rescan() {
   require_token
   [[ -f "$WORK/remediated/pom.xml" ]] || { echo "Run the remediate step first." >&2; exit 1; }
-  local packages
-  packages=$(lightwell_packages)
   scan "$WORK/remediated" trivy-no-vex "remediated, without VEX"
-  python3 -I "$DEMO/scripts/trivy-to-sonar.py" "$WORK/remediated/trivy-no-vex.json" "$WORK/remediated/pom.xml" /dev/null --packages "$packages" \
-    | sed -E 's#^   ([0-9]+) issues for SonarQube.*#   Without VEX, SonarQube would still get \1 issues in the libraries Lightwell remediated.#'
+  analyze "$WORK/remediated" trivy-no-vex
   echo "   The Lightwell builds are still flagged: scanners compare version numbers, and 6.0.3.rhlw-00001"
   echo "   sorts below the upstream fix 6.4.0. The fix is backported, so only VEX data can say it's fixed."
+}
+
+show_vex_statement() {  # the VEX statement for the Woodstox CVE, as the audience sees it
+  echo "== Red Hat's advisory as OpenVEX ($DEMO/vex/lightwell.openvex.json), one of its statements:"
+  python3 -I - "$DEMO/vex/lightwell.openvex.json" <<'PY'
+import json, sys
+statement = next(s for s in json.load(open(sys.argv[1]))["statements"] if s["vulnerability"]["name"] == "CVE-2022-40152")
+print(f"   vulnerability  {statement['vulnerability']['name']}")
+print(f"   product        {statement['products'][0]['@id']}")
+print(f"   status         {statement['status']}")
+print(f"   advisory       {statement['vulnerability']['aliases'][-1]}")
+PY
+}
+
+step_verify() {
+  require_token
+  [[ -f "$WORK/remediated/trivy-no-vex.count" ]] || { echo "Run the rescan step first." >&2; exit 1; }
+  show_vex_statement
   scan "$WORK/remediated" trivy-vex "remediated, with Lightwell OpenVEX" --vex /vex/lightwell.openvex.json
   analyze "$WORK/remediated" trivy-vex
+  local fixed
+  fixed=$(sonar_api GET "issues/search?componentKeys=$PROJECT_KEY&issueStatuses=FIXED&ps=1" | python3 -I -c 'import json, sys; print(json.load(sys.stdin)["total"])')
+  echo "   $fixed issues closed as Fixed: $SONAR_URL/project/issues?id=$PROJECT_KEY&issueStatuses=FIXED"
   echo "== Trivy findings in total: baseline $(cat "$WORK/baseline/trivy.count"), remediated without VEX $(cat "$WORK/remediated/trivy-no-vex.count"), with VEX $(cat "$WORK/remediated/trivy-vex.count")"
-  echo "   The rest are in libraries with no Lightwell build on the public demo feed (spring, jackson, snakeyaml)."
+  echo "   The gate tracks only the libraries Lightwell remediates here. The rest are in libraries with no"
+  echo "   Lightwell build on the public demo feed (spring, jackson, snakeyaml)."
 }
 
 case "${1:-}" in
   start) step_start ;;
   baseline) step_baseline ;;
   remediate) step_remediate ;;
+  rescan) step_rescan ;;
   verify) step_verify ;;
-  all) step_baseline; step_remediate; step_verify ;;
-  *) echo "Usage: $0 start|baseline|remediate|verify|all" >&2; exit 1 ;;
+  all) step_baseline; step_remediate; step_rescan; step_verify ;;
+  *) echo "Usage: $0 start|baseline|remediate|rescan|verify|all" >&2; exit 1 ;;
 esac

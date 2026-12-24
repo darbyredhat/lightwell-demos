@@ -25,10 +25,11 @@ Dry run once: both PipelineRuns below, then the reset.
 | README part | On OpenShift |
 |---|---|
 | 1. The setup | SonarQube: Quality Gates > **Lightwell** |
-| 2. Baseline: red gate | Pipeline > Actions > **Start**: `lightwell` = `false`, workspace `shared` = PersistentVolumeClaim `lightwell-cache`. Open the run: **scan-baseline** logs 78 findings; **import-baseline** logs `4 issues for SonarQube` and `Quality gate FAILED: 4 security issues`. Refresh the dashboard: Failed, 4 security issues on `pom.xml` |
+| 2. Baseline: red gate | Pipeline > Actions > **Start**: `lightwell` = `false`, workspace `shared` = PersistentVolumeClaim `lightwell-cache`. Open the run: **scan-baseline** logs about 80 findings (83 on 2026-12-24); **import-baseline** logs `4 issues for SonarQube` and `Quality gate FAILED: 4 security issues`. Refresh the dashboard: Failed, 4 security issues on `pom.xml` |
 | 3. Apply Lightwell builds | Start again with `lightwell` = `true`. **prepare-app** logs the two version changes and `No Java code changed` |
-| 4. Rescan with OpenVEX: green gate | **scan-without-vex**: 4 in the Lightwell libraries still flagged. **scan-with-vex**: 0, then the 78, 78, 74 totals. **import-lightwell**: `Quality gate PASSED: 0 security issues`. Dashboard: Passed; Activity: Failed, then Passed |
-| 5. Wrap-up | The recap slide, as in the README |
+| 4. Rescan: still red | **scan-without-vex**, then **import-without-vex**: `Quality gate FAILED: 4 security issues`. Refresh the dashboard: still Failed |
+| 5. Rescan with OpenVEX: green gate | First show the VEX statement: open `vex/lightwell.openvex.json` on GitHub and find CVE-2022-40152 (the fields to point at are in the README's Part 5). **scan-with-vex**: 0, then the totals (83, 83, 79 on 2026-12-24). **import-lightwell**: `Quality gate PASSED: 0 security issues`. Dashboard: Passed; the CVE-2022-40152 issue: Fixed; Activity: three analyses, marked Failed on the first and Passed on the third |
+| 6. Wrap-up | The recap slide, as in the README |
 
 From a terminal instead of the console:
 

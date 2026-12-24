@@ -10,7 +10,7 @@ Everything runs locally in Podman: SonarQube Community Build and Trivy. No accou
 | Maven 3.9+ and JDK 17 | `mvn -v` | `brew install maven openjdk@17` |
 | python3, curl | `python3 --version` | Included with macOS |
 
-The Podman machine needs about 2 GB free for SonarQube. If the Nexus demo's container also runs, give the machine at least 4 GB: `podman machine stop`, then `podman machine set --memory 4096`, then `podman machine start`.
+The Podman machine needs about 2 GB free for SonarQube. If the Nexus demo's container also runs, stop it (`podman stop lightwell-nexus`) or give the machine at least 4 GB; at 3.8 GB, Nexus was OOM-killed beside SonarQube. Preflight fails if Nexus runs on a smaller machine. To resize: `podman machine stop`, then `podman machine set --memory 4096`, then `podman machine start`.
 
 ## 2. Start SonarQube
 
@@ -38,7 +38,7 @@ demos/02-remediation-techniques/sonarqube-reporting/reset.sh
 demos/02-remediation-techniques/sonarqube-reporting/preflight.sh
 ```
 
-The first `all` takes about 2 minutes: Maven fills the demo's Maven repository and Trivy downloads its vulnerability database. Expect `Quality gate FAILED: 4 security issues`, then `Quality gate PASSED: 0 security issues`, and Trivy totals 78, 78, 74. After the reset, expect all `OK` from preflight.
+The first `all` takes about 2 minutes: Maven fills the demo's Maven repository and Trivy downloads its vulnerability database. Expect `Quality gate FAILED: 4 security issues` twice (baseline, then the rescan without VEX), then `Quality gate PASSED: 0 security issues` and `4 issues closed as Fixed`. Trivy totals were 83, 83, 79 on 2026-12-24; they drift as Trivy's database changes. After the reset, expect all `OK` from preflight.
 
 ## Why these settings
 
@@ -47,7 +47,8 @@ The first `all` takes about 2 minutes: Maven fills the demo's Maven repository a
 | Trivy findings imported as external issues | SonarQube Community Build has no dependency scanning (SCA); the Generic Issue Import format brings another scanner's findings in |
 | `cleanCodeAttribute` and a `SECURITY` impact on each rule | The findings count as security issues, so the gate can fail on them |
 | Gate condition on overall code (`software_quality_security_issues > 0`) | The first analysis of a project has no new code to compare, so conditions on new code would never fail it |
-| Only woodstox-core and org.json imported | The demo's gate tracks the libraries Lightwell remediates here. The other 74 findings are in libraries with no Lightwell build on the public demo feed; the run prints the full Trivy totals |
+| Only woodstox-core and org.json imported | The demo's gate tracks the libraries Lightwell remediates here. The other findings (79 on 2026-12-24) are in libraries with no Lightwell build on the public demo feed; the presenter says so in Part 1, and the run prints the full Trivy totals |
+| Issue messages name the Lightwell build, not the installed version | SonarQube tracks an issue across analyses by its line and message. The message stays the same when the version on the line changes, so the issue from the baseline closes as Fixed in Part 5 instead of being replaced |
 | `java:S5443` excluded on `DemoHttpServer.java` | SonarQube's own Java analysis flags the temp file in the smoke check. `Files.createTempFile` creates owner-only files, and this demo's gate is about dependencies |
 | VEX file from Lightwell's OSV feed | Trivy compares version numbers, so `6.0.3.rhlw-00001` still looks vulnerable; the VEX statements say it's fixed. It's the Nexus demo's file, made by the same generator |
 | `--offline-scan` with a demo-local Maven repository | Trivy reads poms from the repository Maven filled, instead of calling Maven Central (which rate-limits repeated scans with HTTP 429) |

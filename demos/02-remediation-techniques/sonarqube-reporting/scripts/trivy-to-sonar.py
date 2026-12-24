@@ -6,8 +6,13 @@ external issues (sonar.externalIssuesReportPaths). Uses the SonarQube 10.3+ form
 array (with cleanCodeAttribute and a SECURITY impact, so findings count as security issues) and
 an "issues" array. Each issue sits on the pom.xml line that sets the library's version.
 
-Usage: trivy-to-sonar.py TRIVY_JSON POM_XML OUT_JSON [--packages group:artifact,...]
+The message names the Lightwell build when one exists, so SonarQube points developers to it. It
+leaves out the installed version: SonarQube tracks an issue across analyses by its line and
+message, and the version on that line changes when the app moves to the Lightwell build.
+
+Usage: trivy-to-sonar.py TRIVY_JSON POM_XML OUT_JSON [--packages group:artifact,...] [--matches MATCHES_JSON]
   --packages  keep only these libraries (the demo keeps the ones Lightwell remediates)
+  --matches   the GitHub plugin's matches.json, for the Lightwell build in each message
 """
 import argparse
 import json
@@ -33,7 +38,23 @@ def version_line(pom_lines, artifact_id):
     return 1
 
 
-def convert(report, pom_lines, packages):
+def lightwell_builds(matches_path):
+    """group:artifact -> Lightwell build version, from the plugin's matches.json."""
+    if not matches_path:
+        return {}
+    with open(matches_path) as handle:
+        matches = json.load(handle)["matches"]
+    return {f"{m['groupId']}:{m['artifactId']}": m["toVersion"] for m in matches if m.get("apply", True)}
+
+
+def issue_message(package, cve, severity, fixed, lightwell_build):
+    message = f"{package.split(':')[-1]} is affected by {cve} ({severity})."
+    if lightwell_build:
+        return f"{message} Lightwell build with the fix: {lightwell_build}. Upstream fix: {fixed}."
+    return f"{message} Fixed upstream in {fixed}."
+
+
+def convert(report, pom_lines, packages, builds):
     rules, issues = {}, []
     for result in report.get("Results", []):
         for vuln in result.get("Vulnerabilities") or []:
@@ -55,7 +76,7 @@ def convert(report, pom_lines, packages):
             issues.append({
                 "ruleId": cve,
                 "primaryLocation": {
-                    "message": f"{package} {vuln['InstalledVersion']} is affected by {cve} ({vuln.get('Severity', '')}); fixed upstream in {fixed}",
+                    "message": issue_message(package, cve, vuln.get("Severity", ""), fixed, builds.get(package)),
                     "filePath": "pom.xml",
                     "textRange": {"startLine": line, "endLine": line},
                 },
@@ -69,6 +90,7 @@ def main():
     parser.add_argument("pom_xml")
     parser.add_argument("out_json")
     parser.add_argument("--packages", default="", help="comma-separated group:artifact list")
+    parser.add_argument("--matches", default="", help="the GitHub plugin's matches.json")
     args = parser.parse_args()
 
     with open(args.trivy_json) as handle:
@@ -77,7 +99,7 @@ def main():
         pom_lines = handle.read().splitlines()
     packages = {p.strip() for p in args.packages.split(",") if p.strip()}
 
-    converted = convert(report, pom_lines, packages)
+    converted = convert(report, pom_lines, packages, lightwell_builds(args.matches))
     with open(args.out_json, "w") as handle:
         json.dump(converted, handle, indent=2)
         handle.write("\n")
