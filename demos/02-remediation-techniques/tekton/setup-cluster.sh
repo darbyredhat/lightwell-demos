@@ -4,8 +4,9 @@
 #   1. Installs the OpenShift Pipelines operator if the cluster doesn't have it (needs cluster-admin).
 #   2. Creates the project lightwell-demo and the Secrets lightwell-github-token and github-webhook-secret.
 #      The token is read without echo and never written to a file; the webhook secret is generated.
-#   3. Applies the Tasks, Pipelines, Triggers, and Route in tekton/.
+#   3. Applies the Tasks, Pipelines, Triggers, Route, and the maven-cache volume in tekton/.
 #   4. Points the GitHub webhook on OWNER/lightwell-demo-payments-tekton at the Route (creates or updates it).
+#   5. Makes tekton/mvn-verify a required check on main with a repository ruleset (creates or updates it).
 #
 # Usage: demos/02-remediation-techniques/tekton/setup-cluster.sh OWNER
 #   ROTATE_TOKEN=1 to replace the GitHub token already stored on the cluster.
@@ -17,10 +18,15 @@ OWNER="${1:?Usage: $0 OWNER (your GitHub user or org)}"
 DEMO="$(cd "$(dirname "$0")" && pwd)"
 APP_REPO="$OWNER/lightwell-demo-payments-tekton"
 NS="lightwell-demo"
+PLUGIN_REPO="https://github.com/darbyredhat/lightwell-demos.git"
+PLUGIN_TAG="demo-tekton-v1"   # keep in step with plugin-revision in tekton/pipelines/lightwell-remediate.yaml
+RULESET="lightwell-demo-required-check"
 
 oc whoami >/dev/null 2>&1 || { echo "Log in to the cluster first: oc login ..." >&2; exit 1; }
 gh auth status >/dev/null 2>&1 || { echo "Log in first: gh auth login" >&2; exit 1; }
 gh repo view "$APP_REPO" >/dev/null 2>&1 || { echo "$APP_REPO not found; run create-demo-repo.sh first." >&2; exit 1; }
+git ls-remote --exit-code --tags "$PLUGIN_REPO" "refs/tags/$PLUGIN_TAG" >/dev/null 2>&1 ||
+  { echo "Tag $PLUGIN_TAG not found in $PLUGIN_REPO; push it first (see setup.md, step 0)." >&2; exit 1; }
 CONSOLE_URL=$(oc whoami --show-console)
 echo "OK    logged in to $(oc whoami --show-server) as $(oc whoami)"
 
@@ -97,10 +103,10 @@ else
 fi
 
 # 3. Tekton resources
-for file in "$DEMO"/tekton/tasks/*.yaml "$DEMO"/tekton/pipelines/*.yaml "$DEMO"/tekton/triggers/*.yaml; do
+for file in "$DEMO"/tekton/maven-cache.yaml "$DEMO"/tekton/tasks/*.yaml "$DEMO"/tekton/pipelines/*.yaml "$DEMO"/tekton/triggers/*.yaml; do
   sed -e "s|OWNER|$OWNER|g" -e "s|CONSOLE_URL|$CONSOLE_URL|g" -e "s|NAMESPACE|$NS|g" "$file" | oc apply -n "$NS" -f - >/dev/null
 done
-echo "OK    applied Tasks, Pipelines, Triggers, and Route"
+echo "OK    applied Tasks, Pipelines, Triggers, Route, and the maven-cache volume"
 wait_for "the EventListener deployment" oc get deployment el-github-listener -n "$NS"
 oc rollout status deployment/el-github-listener -n "$NS" --timeout=300s >/dev/null
 echo "OK    EventListener running"
@@ -140,6 +146,26 @@ else
   echo "OK    webhook created: $HOOK_URL"
 fi
 unset WEBHOOK_SECRET
+
+# 5. Required check on main. No bypass, so the Merge button stays blocked until tekton/mvn-verify passes;
+# reset.sh turns the ruleset off briefly to move main back to demo-start.
+RULESET_ID=$(gh api "repos/$APP_REPO/rulesets" --jq ".[] | select(.name == \"$RULESET\") | .id")
+ruleset_json() {
+  cat <<JSON
+{"name": "$RULESET", "target": "branch", "enforcement": "active",
+ "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+ "rules": [{"type": "required_status_checks", "parameters": {
+   "strict_required_status_checks_policy": false,
+   "required_status_checks": [{"context": "tekton/mvn-verify"}]}}]}
+JSON
+}
+if [[ -n "$RULESET_ID" ]]; then
+  ruleset_json | gh api -X PUT "repos/$APP_REPO/rulesets/$RULESET_ID" --input - >/dev/null
+  echo "OK    ruleset $RULESET updated: tekton/mvn-verify required on main"
+else
+  ruleset_json | gh api -X POST "repos/$APP_REPO/rulesets" --input - >/dev/null
+  echo "OK    ruleset $RULESET created: tekton/mvn-verify required on main"
+fi
 
 echo
 echo "Pipelines: $CONSOLE_URL/pipelines/ns/$NS"

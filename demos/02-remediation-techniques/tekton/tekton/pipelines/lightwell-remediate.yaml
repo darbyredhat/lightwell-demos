@@ -22,7 +22,8 @@ spec:
       default: https://github.com/darbyredhat/lightwell-demos.git
     - name: plugin-revision
       type: string
-      default: main
+      description: Tag of the Lightwell scripts to run, pinned so pushes to main can't change a live demo.
+      default: demo-tekton-v1
     - name: console-url
       type: string
       default: CONSOLE_URL

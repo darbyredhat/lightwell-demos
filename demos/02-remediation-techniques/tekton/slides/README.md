@@ -9,4 +9,4 @@ To present, open [index.html](index.html) in a browser: it plays the slides in o
 
 The PNGs are 1920×1080. To re-render after editing, use the command in the [Lightwell walkthrough's slides README](../../../00-getting-started/lightwell-walkthrough/slides/README.md), with `02-remediation-techniques/tekton` in place of `00-getting-started/lightwell-walkthrough`.
 
-If you change a fact on a slide (for example the number of bumps), change it in the Tekton demo script too.
+The recap hardcodes facts that drift with the public Lightwell feed and the app: **2 updates**, **4 CVEs fixed**, **9 tests pass**, and **6.0.3.rhlw-00001**. After a feed change, check them against the rehearsal's PR and `pr-verify` log. If you change a fact on a slide, change it in the Tekton demo script too.
