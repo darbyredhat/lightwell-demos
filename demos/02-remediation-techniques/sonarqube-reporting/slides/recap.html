@@ -64,14 +64,14 @@
   .sev.medium { color: #b35c00; }
 
   .check { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--line);
-           border-radius: 4px; padding: 14px 16px; font-size: 20px; margin-bottom: 14px; line-height: 1.25; }
+           border-radius: 4px; padding: 10px 16px; font-size: 20px; margin-bottom: 12px; line-height: 1.25; }
   .badge { min-width: 112px; flex-shrink: 0; white-space: nowrap; text-align: center; font-size: 16px; font-weight: 700; color: #fff; border-radius: 4px; padding: 6px 8px; }
   .pass { background: var(--green); }
   .fail { background: var(--red-dark); }
   .info { background: var(--gray); }
 
   .thread {
-    margin: 36px 96px 0; padding: 18px 26px; border: 2px dashed var(--red); border-radius: 6px;
+    margin: 28px 96px 0; padding: 18px 26px; border: 2px dashed var(--red); border-radius: 6px;
     display: flex; align-items: center; gap: 22px; font-size: 24px;
   }
   .thread .tag { background: var(--red); color: #fff; font-weight: 700; font-size: 19px; white-space: nowrap; letter-spacing: 1px;
@@ -124,7 +124,7 @@
       <div class="lead">Trivy findings imported into SonarQube</div>
       <div class="stat"><span class="big">4</span><span class="label">security issues on pom.xml<br>in woodstox-core and org.json</span></div>
       <div class="check"><span class="badge fail">FAILED</span>Quality gate: Lightwell</div>
-      <div class="tier-foot">The gate tracks the libraries Lightwell remediates here.</div>
+      <div class="tier-foot">The gate tracks the libraries Lightwell remediates here. The other 79 Trivy findings are in libraries with no Lightwell build on the demo feed yet.</div>
     </div>
 
     <div class="arrow"></div>
@@ -148,10 +148,10 @@
       <span class="num">3</span>
       <h2>Rescan with VEX</h2>
       <div class="lead">Red Hat's advisories as OpenVEX</div>
-      <div class="check"><span class="badge fail">4 ISSUES</span>Without VEX: scanners compare version numbers</div>
-      <div class="check"><span class="badge pass">0 ISSUES</span>With Lightwell OpenVEX</div>
-      <div class="check"><span class="badge pass">PASSED</span>Quality gate: Lightwell</div>
-      <div class="tier-foot">All Trivy findings: 78 before, 74 after.</div>
+      <div class="check"><span class="badge fail">FAILED</span>Without VEX: still flagged</div>
+      <div class="check"><span class="badge pass">PASSED</span>With Lightwell OpenVEX: 0 issues</div>
+      <div class="check"><span class="badge pass">4 FIXED</span>SonarQube closed the same issues</div>
+      <div class="check"><span class="badge info">83 &rarr; 79</span>All Trivy findings</div>
     </div>
   </section>
 

@@ -1,7 +1,7 @@
 # The SonarQube reporting demo as an OpenShift Pipeline. Start it twice from the console (see openshift.md):
 #   lightwell=false  Part 2: scan the app with Trivy and import the findings: the gate fails
-#   lightwell=true   Parts 3 and 4: switch to Lightwell builds, scan without and with the Lightwell
-#                    OpenVEX file, and import: the gate passes
+#   lightwell=true   Parts 3 and 4: switch to Lightwell builds, then scan and import without VEX
+#                    (the gate still fails) and with the Lightwell OpenVEX file (the gate passes)
 # Applied by ansible/sonarqube-reporting.yml, with the shared Tasks in ansible/roles/demo_namespace/files/tekton.
 apiVersion: tekton.dev/v1
 kind: Pipeline
@@ -102,8 +102,22 @@ spec:
       workspaces:
         - name: shared
           workspace: shared
-    - name: scan-with-vex
+    - name: import-without-vex
       runAfter: [scan-without-vex]
+      when:
+        - input: $(params.lightwell)
+          operator: in
+          values: ["true"]
+      taskRef:
+        name: sonar-import
+      params:
+        - name: report
+          value: no-vex
+      workspaces:
+        - name: shared
+          workspace: shared
+    - name: scan-with-vex
+      runAfter: [import-without-vex]
       when:
         - input: $(params.lightwell)
           operator: in

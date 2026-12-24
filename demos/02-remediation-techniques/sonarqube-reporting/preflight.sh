@@ -22,6 +22,12 @@ sonar_api() { curl -sf -u "$SONAR_TOKEN:" "$SONAR_URL/api/$1"; }
 check "mvn installed" command -v mvn
 check "python3 installed" command -v python3
 if podman info >/dev/null 2>&1; then ok "podman running"; else fail "podman running (podman machine start)"; exit 1; fi
+# SonarQube beside the Nexus demo's container needs a 4 GB Podman machine (Nexus was OOM-killed at 3.8 GB).
+machine_mb=$(podman machine inspect --format '{{.Resources.Memory}}' 2>/dev/null | head -1)
+if [[ -n "$machine_mb" && "$(podman inspect -f '{{.State.Running}}' lightwell-nexus 2>/dev/null)" == "true" ]]; then
+  if (( machine_mb >= 4096 )); then ok "Podman machine memory ${machine_mb} MB, enough beside lightwell-nexus"
+  else fail "Podman machine memory ${machine_mb} MB with lightwell-nexus running (podman stop lightwell-nexus, or give the machine 4096 MB; see setup.md)"; fi
+fi
 check "Trivy image $TRIVY_IMAGE pulled" podman image exists "$TRIVY_IMAGE"
 check "Trivy DB cached in volume $TRIVY_CACHE (run-demo.sh baseline once)" podman run --rm -v "$TRIVY_CACHE:/c" --entrypoint ls "$TRIVY_IMAGE" /c/db/trivy.db
 
