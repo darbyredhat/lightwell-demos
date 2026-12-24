@@ -1,6 +1,6 @@
 # Architecture
 
-How the pieces in the ten demos fit together. All ten use the public Lightwell demo feeds.
+How the pieces in the eleven demos fit together. All eleven use the public Lightwell demo feeds.
 
 ## Artifactory and Xray
 
@@ -200,6 +200,32 @@ flowchart LR
 1. The plugin's pipeline clones the app with `LIGHTWELL_TOKEN` and runs the GitHub plugin's scanner, CVE lookup, and pom edits, unchanged.
 2. It pushes the version bumps to `lightwell/remediations` and opens a merge request through the GitLab API (`open_mr.py`), with the CVE and CVSS table.
 3. The app's pipeline builds and tests the Lightwell versions on the merge request.
+
+## Bitbucket plugin
+
+```mermaid
+flowchart LR
+    subgraph PLUGIN["WORKSPACE/lightwell-demo-plugin"]
+        PIPE["custom: lightwell-remediate<br/>(bitbucket-pipelines.yml, Run pipeline variables)"]
+        CAT["lightwell/catalog.json<br/>(same as the GitHub plugin)"]
+    end
+    subgraph APPREPO["WORKSPACE/lightwell-demo-payments-service"]
+        POM["pom.xml"]
+        PR["Pull request<br/>lightwell/remediations"]
+        VERIFY["Pipeline (mvn verify)"]
+    end
+    OSV["Lightwell OSV<br/>(CVEs fixed)"]
+
+    PIPE -->|"scan"| POM
+    CAT --> PIPE
+    OSV --> PIPE
+    PIPE -->|"opens (LIGHTWELL_TOKEN)"| PR
+    PR --> VERIFY
+```
+
+1. The plugin's custom pipeline clones the app with `LIGHTWELL_TOKEN` (an Atlassian API token, secured variable) and runs the GitHub plugin's scanner, CVE lookup, and pom edits, unchanged.
+2. It pushes the version bumps to `lightwell/remediations` and opens a pull request through the Bitbucket REST API (`open_pr.py`), with the CVE and CVSS table.
+3. The app's pull request pipeline builds and tests the Lightwell versions.
 
 ## Renovate
 

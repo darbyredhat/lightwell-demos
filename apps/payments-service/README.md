@@ -26,6 +26,7 @@ mvn -B verify
 | [Dependabot](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/dependabot/) | Copied into a GitHub repo with Dependabot alerts on; the GitHub plugin opens a pull request on it |
 | [GitHub plugin](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/github-plugin/) | Copied into its own GitHub repo; the plugin opens a pull request on it |
 | [GitLab plugin](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/gitlab-plugin/) | Copied into a GitLab project; the GitLab plugin opens a merge request on it |
+| [Bitbucket plugin](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/bitbucket-plugin/) | Copied into a Bitbucket repo; the Bitbucket plugin opens a pull request on it |
 | [Renovate](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/renovate/) | Copied into a GitHub repo; Renovate opens a pull request on it |
 | [OpenRewrite](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/openrewrite/) | Copied into a GitHub repo; an OpenRewrite recipe rewrites the pom and a workflow opens a pull request on it |
 | [SonarQube reporting](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/sonarqube-reporting/) | Copied locally; Trivy scans it and SonarQube gates on the findings |

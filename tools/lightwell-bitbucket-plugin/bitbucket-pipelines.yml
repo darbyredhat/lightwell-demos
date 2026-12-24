@@ -1,0 +1,25 @@
+# Lightwell Remediate: runs in the plugin repo and opens a pull request on the target app repo.
+# Start it from Pipelines > Run pipeline > branch main > custom: lightwell-remediate. WORKSPACE is replaced
+# with the presenter's Bitbucket workspace by demos/02-remediation-techniques/bitbucket-plugin/create-demo-repos.sh.
+# Only a custom pipeline is defined, so nothing runs on push.
+image: python:3.12-slim
+
+pipelines:
+  custom:
+    lightwell-remediate:
+      - variables:
+          - name: TARGET_REPO
+            default: WORKSPACE/lightwell-demo-payments-service
+            allowed-values:
+              - WORKSPACE/lightwell-demo-payments-service
+          - name: DRY_RUN
+            default: "false"
+            allowed-values:
+              - "false"
+              - "true"
+      - step:
+          name: Lightwell Remediate
+          # LIGHTWELL_TOKEN: secured repository variable, an API token with repository and pull request scopes.
+          script:
+            - apt-get update -qq && apt-get install -y -qq git >/dev/null
+            - bash lightwell/remediate.sh
