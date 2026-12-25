@@ -1,0 +1,22 @@
+# Jenkins for the Lightwell demo: the LTS controller with Maven, Python 3, the plugins in plugins.txt,
+# and Configuration as Code (casc.yaml, jobs.groovy), so it starts with its jobs and credentials and no
+# setup wizard. start.sh builds it as localhost/lightwell-jenkins from a context that also holds lightwell/:
+# the Lightwell scripts (from tools/lightwell-github-plugin) and this demo's scripts and Jenkinsfile.
+FROM docker.io/jenkins/jenkins:2.580.3-lts-jdk21
+
+USER root
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends maven python3 \
+ && rm -rf /var/lib/apt/lists/*
+USER jenkins
+
+COPY --chown=jenkins:jenkins plugins.txt /usr/share/jenkins/ref/plugins.txt
+RUN jenkins-plugin-cli --plugin-file /usr/share/jenkins/ref/plugins.txt
+
+# Maven sends every download through acmebank_java_repo on Nexus, for every job (see settings.xml).
+COPY --chown=jenkins:jenkins settings.xml /usr/share/jenkins/ref/.m2/settings.xml.override
+COPY casc.yaml jobs.groovy /usr/share/jenkins/
+COPY lightwell/ /opt/lightwell/
+
+ENV CASC_JENKINS_CONFIG=/usr/share/jenkins/casc.yaml \
+    JAVA_OPTS="-Djenkins.install.runSetupWizard=false -Xmx768m"
