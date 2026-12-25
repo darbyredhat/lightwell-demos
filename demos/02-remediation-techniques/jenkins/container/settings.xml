@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Maven settings for every Jenkins job. The mirror sends every download (the pom's repositories, the
+  Lightwell feeds, and Maven Central) through the company repository acmebank_java_repo on Nexus,
+  so the app's pom.xml and Jenkinsfile stay unchanged. NEXUS_URL and NEXUS_PASSWORD come from the
+  container (start.sh); the user lightwell-jenkins can only read acmebank_java_repo.
+-->
+<settings>
+  <mirrors>
+    <mirror>
+      <id>acmebank_java_repo</id>
+      <name>Acme Bank Java (company repository on Nexus)</name>
+      <mirrorOf>*</mirrorOf>
+      <url>${env.NEXUS_URL}/repository/acmebank_java_repo</url>
+    </mirror>
+  </mirrors>
+  <servers>
+    <server>
+      <id>acmebank_java_repo</id>
+      <username>lightwell-jenkins</username>
+      <password>${env.NEXUS_PASSWORD}</password>
+    </server>
+  </servers>
+</settings>

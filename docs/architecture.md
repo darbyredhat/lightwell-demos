@@ -1,6 +1,6 @@
 # Architecture
 
-How the pieces in the twelve demos fit together. All twelve use the public Lightwell demo feeds.
+How the pieces in the thirteen demos fit together. All thirteen use the public Lightwell demo feeds.
 
 ## Artifactory and Xray
 
@@ -384,3 +384,31 @@ flowchart LR
 2. GitHub's webhook posts the `pull_request` event to the EventListener's Route; the `github` interceptor checks its signature against `github-webhook-secret`.
 3. `pr-verify` marks the commit pending, runs `mvn verify` on the persistent `maven-cache` volume (dependencies stay between runs), and reports success or failure as the check `tekton/mvn-verify` on the pull request.
 4. A repository ruleset makes `tekton/mvn-verify` required on `main`, so the pull request can't merge until it passes.
+
+## Jenkins
+
+```mermaid
+flowchart LR
+    subgraph GH["GitHub"]
+        APPREPO["OWNER/lightwell-demo-payments-jenkins<br/>(Jenkinsfile: mvn verify)"]
+        PR["Pull request<br/>lightwell/remediations"]
+    end
+    subgraph POD["Podman on the laptop"]
+        subgraph JEN["Jenkins (localhost:8090)"]
+            REM["Job lightwell-remediate<br/>(started by hand; scripts in the image)"]
+            MB["Multibranch job payments-service<br/>(polls GitHub every minute)"]
+        end
+        NEXUS["Nexus: acmebank_java_repo<br/>(Lightwell feeds, then Maven Central)"]
+    end
+
+    APPREPO -->|"cloned"| REM
+    REM -->|"pushes, opens"| PR
+    PR -->|"found by polling"| MB
+    MB -->|"mvn, read-only user"| NEXUS
+    MB -->|"commit status jenkins/mvn-verify"| PR
+```
+
+1. `lightwell-remediate` clones the app and runs the GitHub plugin's scanner, CVE lookup, and pom edits (baked into the image by `start.sh`), pushes `lightwell/remediations`, and opens the pull request through the GitHub API.
+2. The multibranch job `payments-service` (GitHub Branch Source) finds the pull request on its next scan and runs the app's own `Jenkinsfile`. Maven settings for every job send downloads through `acmebank_java_repo` on the Nexus demo's Nexus.
+3. The build reports `jenkins/mvn-verify` as a commit status, and a repository ruleset makes it required on `main`.
+4. Jenkins is configured as code (Configuration as Code and Job DSL); the GitHub token and passwords come from the macOS Keychain as Podman secrets.

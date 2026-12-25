@@ -5,15 +5,16 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | Tool | Version | Demos | Install (macOS) |
 |---|---|---|---|
 | Git | any recent | all | `xcode-select --install` |
-| Python | 3.10 or later | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting, Trivy scanning, Bitbucket plugin | `brew install python` |
+| Python | 3.10 or later | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting, Trivy scanning, Bitbucket plugin, Jenkins | `brew install python` |
 | cosign | 2.x | walkthrough | `brew install cosign` |
-| curl | any | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting, Trivy scanning, Bitbucket plugin | preinstalled |
+| curl | any | walkthrough, Artifactory and Xray, Nexus, SonarQube reporting, Trivy scanning, Bitbucket plugin, Jenkins | preinstalled |
 | Java (JDK) | 17 | Artifactory and Xray, Nexus, SonarQube reporting, Trivy scanning | `brew install openjdk@17` |
 | Maven | 3.9 | Artifactory and Xray, Nexus, SonarQube reporting, Trivy scanning | `brew install maven` |
-| Podman | 5 or later | Nexus and Trivy, SonarQube reporting, Trivy scanning | `brew install podman` |
+| Podman | 5 or later | Nexus and Trivy, SonarQube reporting, Trivy scanning, Jenkins | `brew install podman` |
 | Trivy | 0.74.0 (pinned image) | Nexus and Trivy, SonarQube reporting, Trivy scanning | none: runs in Podman from `docker.io/aquasec/trivy:0.74.0` |
 | SonarQube Community Build | 26.12 (pinned image) | SonarQube reporting | none: runs in Podman from `docker.io/library/sonarqube:26.12.0.136340-community` |
-| GitHub CLI (`gh`) | 2.x | GitHub plugin, Dependabot, Renovate, OpenRewrite, Tekton | `brew install gh` |
+| Jenkins | 2.580.3 LTS (pinned image) | Jenkins | none: runs in Podman, built from `docker.io/jenkins/jenkins:2.580.3-lts-jdk21` by `start.sh` |
+| GitHub CLI (`gh`) | 2.x | GitHub plugin, Dependabot, Renovate, OpenRewrite, Tekton, Jenkins | `brew install gh` |
 | GitLab CLI (`glab`) | 1.x | GitLab plugin | `brew install glab` |
 | jq | 1.7 or later | Trivy scanning | `brew install jq` |
 | OpenShift CLI (`oc`) | 4.16 or later | Tekton; Nexus and Trivy, SonarQube reporting on OpenShift | `brew install openshift-cli` |
@@ -36,6 +37,7 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | OpenRewrite | A GitHub account |
 | SonarQube reporting | None: SonarQube Community Build and Trivy run locally in Podman |
 | Tekton | A GitHub account, and an OpenShift cluster with cluster-admin (demo.redhat.com; it expires, so rerun the cluster setup on each new one) |
+| Jenkins | A GitHub account, and the Nexus and Trivy demo's local Nexus |
 
 ## Credentials
 
@@ -50,4 +52,4 @@ Credentials are only ever read from environment variables or prompted for withou
 | `SONAR_TOKEN` | SonarQube reporting | A token for the local SonarQube, printed once by `run-demo.sh start` and exported in your shell (see [SonarQube reporting setup.md](../demos/02-remediation-techniques/sonarqube-reporting/setup.md)) |
 | `LW_USER`, `TOKEN` | Artifactory and Nexus demos with `MODE=prod` only | Lightwell registry service account, for the production feeds |
 
-The GitHub plugin demo's GitHub token goes straight into a repository secret (see [demos/02-remediation-techniques/github-plugin/setup.md](../demos/02-remediation-techniques/github-plugin/setup.md)). The Dependabot demo reuses it. The Renovate demo's Renovate token goes into the repository secret `RENOVATE_TOKEN` (see [demos/02-remediation-techniques/renovate/setup.md](../demos/02-remediation-techniques/renovate/setup.md)). The OpenRewrite demo's token goes into the repository secret `OPENREWRITE_TOKEN` (see [demos/02-remediation-techniques/openrewrite/setup.md](../demos/02-remediation-techniques/openrewrite/setup.md)). The GitLab plugin demo's GitLab token goes straight into a masked CI/CD variable (see [demos/02-remediation-techniques/gitlab-plugin/setup.md](../demos/02-remediation-techniques/gitlab-plugin/setup.md)). The Bitbucket plugin demo's setup token stays in the macOS Keychain (`bbenv`), and its pipeline token goes straight into a secured repository variable (see [demos/02-remediation-techniques/bitbucket-plugin/setup.md](../demos/02-remediation-techniques/bitbucket-plugin/setup.md)). The Tekton demo's GitHub token goes into the Secret `lightwell-github-token` on the cluster (see [demos/02-remediation-techniques/tekton/setup.md](../demos/02-remediation-techniques/tekton/setup.md)).
+The GitHub plugin demo's GitHub token goes straight into a repository secret (see [demos/02-remediation-techniques/github-plugin/setup.md](../demos/02-remediation-techniques/github-plugin/setup.md)). The Dependabot demo reuses it. The Renovate demo's Renovate token goes into the repository secret `RENOVATE_TOKEN` (see [demos/02-remediation-techniques/renovate/setup.md](../demos/02-remediation-techniques/renovate/setup.md)). The OpenRewrite demo's token goes into the repository secret `OPENREWRITE_TOKEN` (see [demos/02-remediation-techniques/openrewrite/setup.md](../demos/02-remediation-techniques/openrewrite/setup.md)). The GitLab plugin demo's GitLab token goes straight into a masked CI/CD variable (see [demos/02-remediation-techniques/gitlab-plugin/setup.md](../demos/02-remediation-techniques/gitlab-plugin/setup.md)). The Bitbucket plugin demo's setup token stays in the macOS Keychain (`bbenv`), and its pipeline token goes straight into a secured repository variable (see [demos/02-remediation-techniques/bitbucket-plugin/setup.md](../demos/02-remediation-techniques/bitbucket-plugin/setup.md)). The Tekton demo's GitHub token goes into the Secret `lightwell-github-token` on the cluster (see [demos/02-remediation-techniques/tekton/setup.md](../demos/02-remediation-techniques/tekton/setup.md)). The Jenkins demo's GitHub token stays in the macOS Keychain and reaches Jenkins as a Podman secret (see [demos/02-remediation-techniques/jenkins/setup.md](../demos/02-remediation-techniques/jenkins/setup.md)).

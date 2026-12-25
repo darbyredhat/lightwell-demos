@@ -1,0 +1,43 @@
+# Jenkins Configuration as Code for the Lightwell demo, applied on every start.
+# ${...} values come from the container (start.sh): GITHUB_OWNER as an environment variable, and
+# JENKINS_ADMIN_PASSWORD and GITHUB_TOKEN as files in /run/secrets (Podman secrets).
+jenkins:
+  systemMessage: "Lightwell demo: lightwell-remediate opens the pull request; payments-service builds it and reports jenkins/mvn-verify."
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  # One container, no agents: builds run on the controller (fine for a laptop demo).
+  disabledAdministrativeMonitors:
+    - "jenkins.diagnostics.ControllerExecutorsNoAgents"
+
+unclassified:
+  location:
+    url: "http://localhost:8090/"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          # For the payments-service multibranch job: scans GitHub and posts the jenkins/mvn-verify status.
+          - usernamePassword:
+              scope: GLOBAL
+              id: github-scan
+              description: "GitHub token for scanning and commit statuses"
+              username: "${GITHUB_OWNER}"
+              password: "${GITHUB_TOKEN}"
+          # For lightwell-remediate: pushes lightwell/remediations and opens the pull request.
+          - string:
+              scope: GLOBAL
+              id: github-token
+              description: "GitHub token for the Lightwell pull request"
+              secret: "${GITHUB_TOKEN}"
+
+jobs:
+  - file: /usr/share/jenkins/jobs.groovy
