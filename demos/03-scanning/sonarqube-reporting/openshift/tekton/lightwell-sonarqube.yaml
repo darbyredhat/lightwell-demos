@@ -130,7 +130,7 @@ spec:
         - name: label
           value: remediated, with Lightwell OpenVEX
         - name: vex-file
-          value: demos/02-remediation-techniques/sonarqube-reporting/vex/lightwell.openvex.json
+          value: demos/03-scanning/sonarqube-reporting/vex/lightwell.openvex.json
       workspaces:
         - name: shared
           workspace: shared

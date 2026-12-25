@@ -4,7 +4,7 @@
 # and removes the app copies and reports in the workspace. Keeps the demo Maven repository and
 # the Trivy cache, so the next run stays fast.
 #
-# Usage: demos/02-remediation-techniques/sonarqube-reporting/reset.sh
+# Usage: demos/03-scanning/sonarqube-reporting/reset.sh
 # Requires: curl, and SONAR_TOKEN.
 set -euo pipefail
 

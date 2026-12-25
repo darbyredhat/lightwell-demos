@@ -1,6 +1,6 @@
 # Provisions the SonarQube reporting demo on the OpenShift cluster you're logged in to with oc (cluster-admin):
 # OpenShift Pipelines, project lightwell-sonarqube, SonarQube with the Lightwell gate and the project, and
-# the Pipeline lightwell-sonarqube. Safe to rerun. See demos/02-remediation-techniques/sonarqube-reporting/openshift/openshift.md.
+# the Pipeline lightwell-sonarqube. Safe to rerun. See demos/03-scanning/sonarqube-reporting/openshift/openshift.md.
 #
 #   ansible-playbook ansible/sonarqube-reporting.yml                    provision (asks for a SonarQube admin password once)
 #   ansible-playbook ansible/sonarqube-reporting.yml --tags reset       empty SonarQube project, no PipelineRuns
@@ -11,7 +11,7 @@
   gather_facts: false
   vars:
     demo_namespace: lightwell-sonarqube
-    demo_tekton_dir: "{{ playbook_dir }}/../demos/02-remediation-techniques/sonarqube-reporting/openshift/tekton"
+    demo_tekton_dir: "{{ playbook_dir }}/../demos/03-scanning/sonarqube-reporting/openshift/tekton"
     sonarqube_namespace: "{{ demo_namespace }}"
   roles:
     - demo_namespace

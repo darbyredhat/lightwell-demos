@@ -29,9 +29,9 @@
 - [ ] The Nexus demo's container stopped (`podman stop lightwell-nexus`), or the Podman machine at 4 GB. Preflight checks this.
 - [ ] SonarQube running, reset done, and preflight passes (all `OK`):
   ```sh
-  demos/02-remediation-techniques/sonarqube-reporting/run-demo.sh start
-  demos/02-remediation-techniques/sonarqube-reporting/reset.sh
-  demos/02-remediation-techniques/sonarqube-reporting/preflight.sh
+  demos/03-scanning/sonarqube-reporting/run-demo.sh start
+  demos/03-scanning/sonarqube-reporting/reset.sh
+  demos/03-scanning/sonarqube-reporting/preflight.sh
   ```
 - [ ] Browser tabs open, signed in as admin:
   - `http://localhost:9000/dashboard?id=lightwell-payments-service`
@@ -67,7 +67,7 @@ Say what the gate tracks before anyone asks:
 **Do:**
 
 ```sh
-demos/02-remediation-techniques/sonarqube-reporting/run-demo.sh baseline
+demos/03-scanning/sonarqube-reporting/run-demo.sh baseline
 ```
 
 **While it runs** (about 30 seconds once the caches are warm):
@@ -104,7 +104,7 @@ Keep this issue's tab open: you come back to it in Part 5.
 **Do:**
 
 ```sh
-demos/02-remediation-techniques/sonarqube-reporting/run-demo.sh remediate
+demos/03-scanning/sonarqube-reporting/run-demo.sh remediate
 ```
 
 Expected:
@@ -129,7 +129,7 @@ Expected:
 **Do:**
 
 ```sh
-demos/02-remediation-techniques/sonarqube-reporting/run-demo.sh rescan
+demos/03-scanning/sonarqube-reporting/run-demo.sh rescan
 ```
 
 Expected:
@@ -153,7 +153,7 @@ Expected:
 **Do:**
 
 ```sh
-demos/02-remediation-techniques/sonarqube-reporting/run-demo.sh verify
+demos/03-scanning/sonarqube-reporting/run-demo.sh verify
 ```
 
 The step first prints one of Red Hat's VEX statements. Pause on it while the scan runs:
@@ -212,7 +212,7 @@ If asked how this compares:
 ## Reset (before and after each run)
 
 ```sh
-demos/02-remediation-techniques/sonarqube-reporting/reset.sh
+demos/03-scanning/sonarqube-reporting/reset.sh
 ```
 
 It deletes the SonarQube project and creates it again with the Lightwell gate (an empty history), and removes the app copies and reports. It keeps the demo's Maven repository and the Trivy cache, so the next run is fast.

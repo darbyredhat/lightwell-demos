@@ -35,7 +35,7 @@ spec:
         packages=$(python3 -I -c 'import json, sys; print(",".join(m["groupId"] + ":" + m["artifactId"] for m in json.load(open(sys.argv[1]))["matches"] if m.get("apply", True)))' "$WORK/out/matches.json")
         [[ -n "$packages" ]] || { echo "No Lightwell matches in work/out/matches.json" >&2; exit 1; }
         echo "== Converting the findings for SonarQube (libraries Lightwell remediates: $packages)"
-        python3 -I "$SHARED/src/demos/02-remediation-techniques/sonarqube-reporting/scripts/trivy-to-sonar.py" \
+        python3 -I "$SHARED/src/demos/03-scanning/sonarqube-reporting/scripts/trivy-to-sonar.py" \
           "$WORK/reports/$REPORT.json" "$WORK/app/pom.xml" "$WORK/app/sonar-issues.json" \
           --packages "$packages" --matches "$WORK/out/matches.json"
     - name: analyze
