@@ -6,7 +6,7 @@ You need a GitHub account with `gh` logged in (see [docs/setup.md](../../../docs
 |---|---|
 | 1. Podman memory, 2. Token, 3. Create the repo | Once per presenter |
 | 4. Start Jenkins | Before each demo day (safe to rerun), and after changing anything in this folder |
-| 5. Dry run, 6. Rehearsal | Before each demo day |
+| 5. Preflight, 6. Rehearsal | Before each demo day |
 
 ## 1. Podman memory
 
@@ -63,13 +63,13 @@ The first run builds the image (a few minutes). Later runs take about 30 seconds
 
 Within a minute, `payments-service` scans GitHub and builds `main`: about 5 minutes the first time, as Maven fills the cache through Nexus, then seconds.
 
-## 5. Dry run
+## 5. Preflight (includes the dry runs)
 
 ```sh
 demos/02-remediation-techniques/jenkins/preflight.sh "$GITHUB_OWNER"
 ```
 
-Then Jenkins > `lightwell-remediate` > **Build with Parameters**, check `DRY_RUN`, **Build**. Expect all `OK`, and the console to end the Scan stage with `Matches: 2`.
+Expect all `OK`. Besides the read-only checks, it starts two dry runs of `lightwell-remediate` (no push, no pull request) and expects `Matches: 2` from each: on the demo repo (the catalog still matches the public feed, which changes without notice) and on `GITHUB_OWNER/lightwell-demo-payments-tekton` (the second repo in Part 2 of the README; reset it with the Tekton demo's `reset.sh` if it fails).
 
 ## 6. Rehearsal
 
@@ -99,7 +99,7 @@ demos/02-remediation-techniques/jenkins/reset.sh "$GITHUB_OWNER"
 | Jenkins in Podman beside Nexus | Runs on a laptop with no cluster or public URL; builds read through the company repository, as most Jenkins shops do |
 | Configuration as Code and Job DSL, no setup wizard | `start.sh` gives the same Jenkins every time; the jobs are files you can show |
 | Lightwell scripts baked into the image | The same `scan_poms.py`, `apply_bumps.py`, and catalog as the GitHub plugin and Tekton demos, fixed at build time so nothing changes while you present; `pull_catalog.py` keeps the catalog current |
-| `payments-service` polls GitHub every minute | GitHub can't reach a laptop with a webhook. In production, add the webhook and keep polling as a fallback. **Scan Repository Now** skips the wait |
+| Notify CI starts the `payments-service` scan, and it also polls every minute | GitHub can't reach a laptop with a webhook. The last stage of `lightwell-remediate` does a webhook's job, so the check starts within seconds; polling is the fallback. In production, add the webhook |
 | A `Jenkinsfile` in the app repo | That's how Jenkins teams already build; Lightwell adds a platform job and changes nothing in the app's CI |
 | Status context `jenkins/mvn-verify` | Set by the GitHub Branch Source notification context trait, so the required check has a short, stable name |
 | Required check by a ruleset with no bypass | The Merge button stays blocked until `jenkins/mvn-verify` passes |
@@ -107,6 +107,18 @@ demos/02-remediation-techniques/jenkins/reset.sh "$GITHUB_OWNER"
 | Secrets as Podman secrets from the Keychain | Nothing in the repo, the image, or a command line; Configuration as Code reads them from `/run/secrets` |
 | Token in an HTTP header through environment config | It never lands in `.git/config` or on a command line |
 | Builds on the controller, no agents | Fine for a one-person demo; production runs builds on agents |
+| Short Scan log, full report in the pull request | The audience reads one line per update on screen; the diffs and CVE table are in the PR |
+| Header notices turned off (updates, security warnings, proxy, Java version) | No red badges on camera. The image pins Jenkins and its plugins, so check for updates yourself when you change the pins |
+
+## Verified
+
+2026-12-24, on a Podman machine with 8 GB:
+
+- `start.sh` (first build a few minutes, later runs about 10 seconds) and preflight all `OK`.
+- `main` built through Nexus: about 5 minutes cold, then seconds.
+- `lightwell-remediate`: dry run `Matches: 2`; a real run opened the PR, a rerun updated the same PR.
+- `jenkins/mvn-verify`: Merge blocked until it was green; merge, `reset.sh`, preflight again.
+- Failing check (`6.0.3.rhlw-99999`): red, "This commit cannot be built", Merge blocked.
 
 ## Teardown
 

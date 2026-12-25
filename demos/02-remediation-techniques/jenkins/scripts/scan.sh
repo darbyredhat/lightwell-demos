@@ -12,15 +12,18 @@ CATALOG="$OUT/catalog.json"
 cp "$PLUGIN/catalog.json" "$CATALOG"
 python3 "$PLUGIN/pull_catalog.py" --catalog "$CATALOG"
 cd "$WORKSPACE/app"
-python3 "$PLUGIN/scan_poms.py" --root . --catalog "$CATALOG" --out-dir "$OUT"
+# The full report (diffs and the CVE table) goes to out/report.md and the pull request body; the
+# console shows a short summary the audience can read at a glance.
+python3 "$PLUGIN/scan_poms.py" --root . --catalog "$CATALOG" --out-dir "$OUT" > "$OUT/scan.log"
 # The shared report ends with GitHub Actions next steps (badge); the pull request body has its own.
 python3 -c "import sys; p = sys.argv[1]; t = open(p).read(); open(p, 'w').write(t.split('\n## What happens next', 1)[0] + '\n')" "$OUT/report.md"
 MATCH_COUNT=$(python3 -c "import json, sys; print(sum(1 for m in json.load(open(sys.argv[1]))['matches'] if m.get('apply', True)))" "$OUT/matches.json")
 printf '%s' "$MATCH_COUNT" > "$OUT/match-count.txt"
-cat "$OUT/report.md"
-echo
 echo "Target: $TARGET_REPO"
-echo "Available library updates: $MATCH_COUNT"
+echo
+python3 "/opt/lightwell/scripts/summary.py" "$OUT/matches.json"
+echo
+echo "Available library updates: $MATCH_COUNT (full report in the pull request)"
 
 if [[ "$DRY_RUN" == "true" ]]; then
   echo "Dry run: skipping the push and the pull request."

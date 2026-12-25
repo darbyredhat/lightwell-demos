@@ -63,9 +63,11 @@ def apply_match(root: Path, match: dict[str, Any]) -> bool:
 
     prop = match.get("versionProperty")
     if prop:
+        # Every definition at the old version moves, including profile overrides
+        # (otherwise building with that profile would bring the old version back).
         pattern = property_pattern(prop, match["fromVersion"])
         new_text, count = pattern.subn(
-            rf"\g<1>{match['toVersion']}\g<2>", text, count=1
+            rf"\g<1>{match['toVersion']}\g<2>", text
         )
         where = f"property {prop}"
     else:
@@ -77,7 +79,7 @@ def apply_match(root: Path, match: dict[str, Any]) -> bool:
         )
         where = "dependency version"
 
-    if count != 1:
+    if count == 0 or (not prop and count != 1):
         print(
             f"Failed surgical replace ({where}) for "
             f"{match['groupId']}:{match['artifactId']} in {match['pom']}",

@@ -37,5 +37,13 @@ pipeline {
         }
       }
     }
+    // Tells the app's CI job to scan now, as a GitHub webhook would, so the check starts without
+    // waiting for the next poll. Only for the demo app, whose CI job is payments-service.
+    stage('Notify CI') {
+      when { expression { fileExists('out/pushed') && params.TARGET_REPO.endsWith('/lightwell-demo-payments-jenkins') } }
+      steps {
+        build job: 'payments-service', wait: false
+      }
+    }
   }
 }
