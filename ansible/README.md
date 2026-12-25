@@ -1,6 +1,6 @@
 # Ansible: Podman demos on OpenShift
 
-These playbooks set up the [Nexus + Trivy](../demos/01-artifact-repositories/nexus-trivy/openshift/openshift.md) and [SonarQube reporting](../demos/02-remediation-techniques/sonarqube-reporting/openshift/openshift.md) demos on an OpenShift cluster, instead of Podman on a laptop. On the cluster, the demo steps run as OpenShift Pipelines runs that you start from the console.
+These playbooks set up the [Nexus + Trivy](../demos/01-artifact-repositories/nexus-trivy/openshift/openshift.md) and [SonarQube reporting](../demos/03-scanning/sonarqube-reporting/openshift/openshift.md) demos on an OpenShift cluster, instead of Podman on a laptop. On the cluster, the demo steps run as OpenShift Pipelines runs that you start from the console.
 
 | Playbook | Creates |
 |---|---|

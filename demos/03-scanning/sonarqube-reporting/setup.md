@@ -15,7 +15,7 @@ The Podman machine needs about 2 GB free for SonarQube. If the Nexus demo's cont
 ## 2. Start SonarQube
 
 ```sh
-demos/02-remediation-techniques/sonarqube-reporting/run-demo.sh start
+demos/03-scanning/sonarqube-reporting/run-demo.sh start
 ```
 
 On the first start it:
@@ -33,9 +33,9 @@ The token isn't saved anywhere. If you lose it, sign in at http://localhost:9000
 ## 3. Dry run
 
 ```sh
-demos/02-remediation-techniques/sonarqube-reporting/run-demo.sh all
-demos/02-remediation-techniques/sonarqube-reporting/reset.sh
-demos/02-remediation-techniques/sonarqube-reporting/preflight.sh
+demos/03-scanning/sonarqube-reporting/run-demo.sh all
+demos/03-scanning/sonarqube-reporting/reset.sh
+demos/03-scanning/sonarqube-reporting/preflight.sh
 ```
 
 The first `all` takes about 2 minutes: Maven fills the demo's Maven repository and Trivy downloads its vulnerability database. Expect `Quality gate FAILED: 4 security issues` twice (baseline, then the rescan without VEX), then `Quality gate PASSED: 0 security issues` and `4 issues closed as Fixed`. Trivy totals were 83, 83, 79 on 2026-12-24; they drift as Trivy's database changes. After the reset, expect all `OK` from preflight.
@@ -58,7 +58,7 @@ The first `all` takes about 2 minutes: Maven fills the demo's Maven repository a
 To refresh the VEX file from Lightwell's OSV feed:
 
 ```sh
-python3 demos/01-artifact-repositories/nexus-trivy/vex/generate-vex.py --out demos/02-remediation-techniques/sonarqube-reporting/vex/lightwell.openvex.json
+python3 demos/01-artifact-repositories/nexus-trivy/vex/generate-vex.py --out demos/03-scanning/sonarqube-reporting/vex/lightwell.openvex.json
 ```
 
 ## Teardown (only when retiring the demo)

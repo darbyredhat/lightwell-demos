@@ -14,7 +14,7 @@
 # repository there, and Trivy reads it with --offline-scan, so the scans never call Maven Central
 # (which rate-limits repeated scans with HTTP 429).
 #
-# Usage: demos/02-remediation-techniques/sonarqube-reporting/run-demo.sh start|baseline|remediate|rescan|verify|all
+# Usage: demos/03-scanning/sonarqube-reporting/run-demo.sh start|baseline|remediate|rescan|verify|all
 # Requires: podman, mvn, python3, curl, and SONAR_TOKEN for the analysis steps. Prints no secrets
 # (start prints the new token once, for you to export).
 set -euo pipefail

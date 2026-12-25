@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Read-only checks before presenting the SonarQube reporting demo. Prints OK or FAIL per check; exits 1 if any check fails.
 #
-# Usage: demos/02-remediation-techniques/sonarqube-reporting/preflight.sh
+# Usage: demos/03-scanning/sonarqube-reporting/preflight.sh
 # Requires: SONAR_TOKEN. Prints no secrets.
 set -uo pipefail
 
