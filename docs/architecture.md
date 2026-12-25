@@ -277,6 +277,32 @@ flowchart LR
 2. OpenRewrite looks up each library on the repositories the pom declares (the public demo feeds) and updates the version properties.
 3. `peter-evans/create-pull-request` commits `pom.xml` to `openrewrite/lightwell` and opens one pull request, with the token so the app's CI builds and tests the Lightwell versions on it.
 
+## GitHub Copilot
+
+```mermaid
+flowchart LR
+    DEV["Developer<br/>(plain-language request)"]
+    subgraph LAPTOP["Laptop"]
+        COPILOT["GitHub Copilot<br/>(VS Code, agent mode)"]
+        SKILL["~/.copilot/skills/lightwell-transform<br/>(SKILL.md, pom-compare.py,<br/>git-workflow.py, catalog.json)"]
+        CLONE["~/lightwell-copilot-demo/<br/>lightwell-clones"]
+    end
+    subgraph APPREPO["OWNER/lightwell-demo-payments-copilot"]
+        PR["Pull request<br/>lightwell-remediation-updates"]
+        BUILD["Build (mvn verify)"]
+    end
+
+    DEV --> COPILOT
+    COPILOT -->|"follows"| SKILL
+    SKILL -->|"clones, audits, edits"| CLONE
+    CLONE -->|"push and gh pr create"| PR
+    PR --> BUILD
+```
+
+1. Copilot matches the request to the skill and follows `SKILL.md`: it clones the repo and runs `pom-compare.py` against `catalog.json` (generated from the shared catalog, in the Lightwell console's format).
+2. It asks which scope to change, edits the version properties, and reruns the audit.
+3. With approval, `git-workflow.py` commits to `lightwell-remediation-updates`, pushes with the presenter's `gh` login, and opens the pull request. The app's CI builds and tests the Lightwell version on it.
+
 ## On OpenShift (Nexus + Trivy, SonarQube reporting)
 
 The two Podman demos can also run on an OpenShift cluster. An Ansible playbook ([ansible/README.md](../ansible/README.md)) deploys Nexus or SonarQube, and the demo steps run as an OpenShift Pipeline the presenter starts twice (`lightwell=false`, then `true`).
