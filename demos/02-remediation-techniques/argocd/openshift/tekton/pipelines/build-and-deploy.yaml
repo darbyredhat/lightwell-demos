@@ -1,0 +1,87 @@
+# Started by the GitHub webhook (EventListener github-listener) for each push to the app's main, for
+# example a merged Lightwell pull request: builds and tests the commit, pushes its image to the internal
+# registry, and commits the new tag to the GitOps repo, which Argo CD deploys.
+# OWNER, NAMESPACE, and CONSOLE_URL are filled in by ansible/argocd.yml. The playbook also starts it once
+# with update-gitops=false to build the baseline image on a new cluster.
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: build-and-deploy
+spec:
+  description: Build the app's image from a commit on main and commit its tag to the GitOps repo.
+  params:
+    - name: repo
+      type: string
+      description: GitHub repo of the app (owner/name).
+    - name: revision
+      type: string
+      description: Commit SHA to build (the new head of main).
+    - name: message
+      type: string
+      description: The commit's message, quoted in the GitOps commit.
+      default: ""
+    - name: gitops-repo
+      type: string
+      description: GitHub repo with the deployment manifests (owner/name).
+      default: OWNER/lightwell-demo-payments-gitops
+    - name: image
+      type: string
+      default: image-registry.openshift-image-registry.svc:5000/NAMESPACE/payments-service
+    - name: update-gitops
+      type: string
+      description: '"false" to build and push the image only (the baseline image on a new cluster).'
+      default: "true"
+    - name: console-url
+      type: string
+      default: CONSOLE_URL
+  workspaces:
+    - name: shared
+  tasks:
+    - name: fetch-app
+      taskRef:
+        name: lightwell-git-clone
+      params:
+        - name: url
+          value: https://github.com/$(params.repo).git
+        - name: revision
+          value: $(params.revision)
+        - name: subdirectory
+          value: runs/$(context.pipelineRun.name)
+      workspaces:
+        - name: output
+          workspace: shared
+    - name: build-image
+      runAfter:
+        - fetch-app
+      taskRef:
+        name: lightwell-build-image
+      params:
+        - name: subdirectory
+          value: runs/$(context.pipelineRun.name)
+        - name: revision
+          value: $(tasks.fetch-app.results.commit)
+        - name: image
+          value: $(params.image)
+      workspaces:
+        - name: source
+          workspace: shared
+    - name: update-gitops
+      when:
+        - input: $(params.update-gitops)
+          operator: in
+          values: ["true"]
+      taskRef:
+        name: lightwell-update-gitops
+      params:
+        - name: gitops-repo
+          value: $(params.gitops-repo)
+        - name: tag
+          value: $(tasks.build-image.results.tag)
+        - name: app-repo
+          value: $(params.repo)
+        - name: revision
+          value: $(tasks.fetch-app.results.commit)
+        - name: message
+          value: $(params.message)
+        - name: run-url
+          value: $(params.console-url)/k8s/ns/$(context.pipelineRun.namespace)/tekton.dev~v1~PipelineRun/$(context.pipelineRun.name)

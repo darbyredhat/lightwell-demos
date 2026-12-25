@@ -9,6 +9,7 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Map;
 import java.util.concurrent.Executors;
 
 /**
@@ -22,6 +23,7 @@ public final class DemoHttpServer {
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/health", DemoHttpServer::health);
         server.createContext("/api/smoke", DemoHttpServer::smoke);
+        server.createContext("/api/libraries", DemoHttpServer::libraries);
         server.setExecutor(Executors.newCachedThreadPool());
         server.start();
         return server;
@@ -29,6 +31,17 @@ public final class DemoHttpServer {
 
     private static void health(HttpExchange ex) throws IOException {
         json(ex, 200, "{\"status\":\"ok\",\"service\":\"payments-service\"}");
+    }
+
+    private static void libraries(HttpExchange ex) throws IOException {
+        StringBuilder body = new StringBuilder("{\"service\":\"payments-service\",\"libraries\":{");
+        String separator = "";
+        for (Map.Entry<String, String> entry : LibraryVersions.reported().entrySet()) {
+            body.append(separator).append('"').append(entry.getKey()).append("\":\"")
+                    .append(entry.getValue()).append('"');
+            separator = ",";
+        }
+        json(ex, 200, body.append("}}").toString());
     }
 
     private static void smoke(HttpExchange ex) throws IOException {

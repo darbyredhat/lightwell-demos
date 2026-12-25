@@ -1,0 +1,124 @@
+# Puts the demo back to its starting state (before and after each run): closes open PRs on the app repo,
+# deletes lightwell/remediations, and moves main back to demo-start on both repos (undoing a merge and the
+# GitOps commit without revert commits). The required-check ruleset is turned off only while the app's
+# main moves. Argo CD then rolls the app back to the baseline image; the playbook asks it to refresh now
+# instead of waiting for its next poll. PipelineRuns stay: Part 2 reruns one, and they are the backup.
+- name: Reset the GitHub repos
+  module_defaults:
+    ansible.builtin.uri:
+      url_username: "{{ github_owner }}"
+      url_password: "{{ github_token }}"
+      force_basic_auth: true
+      headers:
+        Accept: application/vnd.github+json
+  block:
+    - name: List open pull requests on the app repo
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ argocd_app_repo }}/pulls?state=open&per_page=100"
+      register: open_prs
+
+    - name: Close them
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ argocd_app_repo }}/pulls/{{ item.number }}"
+        method: PATCH
+        body_format: json
+        body:
+          state: closed
+      loop: "{{ open_prs.json }}"
+      loop_control:
+        label: "#{{ item.number }} {{ item.title }}"
+      changed_when: true
+
+    - name: Delete the branch lightwell/remediations
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ argocd_app_repo }}/git/refs/heads/lightwell/remediations"
+        method: DELETE
+        status_code: [204, 404, 422]
+      register: branch_delete
+      changed_when: branch_delete.status == 204
+
+    - name: Read main on both repos
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ item }}/git/ref/heads/main"
+      register: main_refs
+      loop:
+        - "{{ argocd_app_repo }}"
+        - "{{ argocd_gitops_repo }}"
+
+    - name: Move the app's main back to demo-start
+      when: main_refs.results[0].json.object.sha != app_start_sha
+      block:
+        - name: List the app repo's rulesets
+          ansible.builtin.uri:
+            url: "https://api.github.com/repos/{{ argocd_app_repo }}/rulesets"
+          register: reset_rulesets
+
+        - name: Remember the required-check ruleset
+          ansible.builtin.set_fact:
+            reset_ruleset_id: "{{ reset_rulesets.json | selectattr('name', 'equalto', argocd_ruleset) | map(attribute='id') | first | default('') }}"
+
+        # demo-start has no tekton/mvn-verify status, so the required check would block the move.
+        - name: Turn the ruleset off
+          ansible.builtin.uri:
+            url: "https://api.github.com/repos/{{ argocd_app_repo }}/rulesets/{{ reset_ruleset_id }}"
+            method: PUT
+            body_format: json
+            body:
+              enforcement: disabled
+          when: reset_ruleset_id | length > 0
+
+        - name: Move main
+          ansible.builtin.uri:
+            url: "https://api.github.com/repos/{{ argocd_app_repo }}/git/refs/heads/main"
+            method: PATCH
+            body_format: json
+            body:
+              sha: "{{ app_start_sha }}"
+              force: true
+          changed_when: true
+      always:
+        - name: Turn the ruleset back on
+          ansible.builtin.uri:
+            url: "https://api.github.com/repos/{{ argocd_app_repo }}/rulesets/{{ reset_ruleset_id }}"
+            method: PUT
+            body_format: json
+            body:
+              enforcement: active
+          when: reset_ruleset_id | default('') | length > 0
+
+    - name: Move the GitOps repo's main back to demo-start (the baseline image)
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ argocd_gitops_repo }}/git/refs/heads/main"
+        method: PATCH
+        body_format: json
+        body:
+          sha: "{{ gitops_start_sha }}"
+          force: true
+      when: main_refs.results[1].json.object.sha != gitops_start_sha
+      changed_when: true
+
+- name: Ask Argo CD to refresh the Application now
+  kubernetes.core.k8s:
+    state: patched
+    definition:
+      apiVersion: argoproj.io/v1alpha1
+      kind: Application
+      metadata:
+        name: "{{ argocd_application }}"
+        namespace: openshift-gitops
+        annotations:
+          argocd.argoproj.io/refresh: normal
+
+- name: Wait for Argo CD to roll the app back to demo-start (Synced and Healthy)
+  kubernetes.core.k8s_info:
+    api_version: argoproj.io/v1alpha1
+    kind: Application
+    namespace: openshift-gitops
+    name: "{{ argocd_application }}"
+  register: reset_application
+  until: >-
+    (reset_application.resources[0].status.sync.revision | default('')) == gitops_start_sha and
+    (reset_application.resources[0].status.sync.status | default('')) == 'Synced' and
+    (reset_application.resources[0].status.health.status | default('')) == 'Healthy'
+  retries: 30
+  delay: 10

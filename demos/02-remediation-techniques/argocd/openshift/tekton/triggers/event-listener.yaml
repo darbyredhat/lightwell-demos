@@ -1,0 +1,56 @@
+# Receives the app repo's GitHub webhooks. The github interceptor checks the HMAC signature against
+# Secret github-webhook-secret. Two triggers:
+#   pull-request: opened, synchronize, reopened  > pr-verify (the required check, as in the Tekton demo)
+#   push-main:    a push to main, not a force push or a branch delete  > build-and-deploy
+# Force pushes are skipped so the playbook's reset (main moved back to demo-start) doesn't start a build.
+apiVersion: triggers.tekton.dev/v1beta1
+kind: EventListener
+metadata:
+  name: github-listener
+spec:
+  serviceAccountName: lightwell-triggers
+  triggers:
+    - name: pull-request
+      interceptors:
+        - ref:
+            name: github
+            kind: ClusterInterceptor
+          params:
+            - name: secretRef
+              value:
+                secretName: github-webhook-secret
+                secretKey: secretToken
+            - name: eventTypes
+              value: ["pull_request"]
+        - ref:
+            name: cel
+            kind: ClusterInterceptor
+          params:
+            - name: filter
+              value: body.action in ['opened', 'synchronize', 'reopened']
+      bindings:
+        - ref: github-pr
+      template:
+        ref: pr-verify
+    - name: push-main
+      interceptors:
+        - ref:
+            name: github
+            kind: ClusterInterceptor
+          params:
+            - name: secretRef
+              value:
+                secretName: github-webhook-secret
+                secretKey: secretToken
+            - name: eventTypes
+              value: ["push"]
+        - ref:
+            name: cel
+            kind: ClusterInterceptor
+          params:
+            - name: filter
+              value: body.ref == 'refs/heads/main' && !body.deleted && !body.forced
+      bindings:
+        - ref: github-push
+      template:
+        ref: build-and-deploy

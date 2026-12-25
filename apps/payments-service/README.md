@@ -16,6 +16,14 @@ mvn -B verify
 
 `pom.xml` uses community versions (for example `woodstox-core 6.0.3`) and declares the two public Lightwell demo feeds, so the Lightwell builds resolve when a demo switches to them.
 
+## Run
+
+```sh
+java -jar target/payments-service.jar
+```
+
+It serves `/health`, `/api/smoke`, and `/api/libraries` on port 8080 (set `PORT` to change it). `/api/libraries` reports the woodstox-core and org.json versions recorded in the running jar, for example `6.0.3` or the Lightwell build `6.0.3.rhlw-00001`.
+
 ## Used by
 
 | Demo | How |
@@ -32,6 +40,7 @@ mvn -B verify
 | [SonarQube reporting](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/03-scanning/sonarqube-reporting/) | Copied locally; Trivy scans it and SonarQube gates on the findings |
 | [Tekton](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/tekton/) | Copied into a GitHub repo; OpenShift Pipelines opens a pull request on it |
 | [Jenkins](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/jenkins/) | Copied into a GitHub repo with a Jenkinsfile; a Jenkins job opens a pull request on it and Jenkins builds it through Nexus |
+| [Argo CD](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/02-remediation-techniques/argocd/) | Copied into a GitHub repo with a Containerfile; OpenShift Pipelines opens a pull request, builds the image after the merge, and Argo CD deploys it. `/api/libraries` shows the running versions |
 | [Trivy scanning](https://github.com/darbyredhat/lightwell-demos/tree/main/demos/03-scanning/trivy/) | Copied locally three times (as it is, upstream fix, Lightwell builds) and built through Nexus; Trivy scans the copies |
 
 In the GitHub plugin demo repo, `.github/workflows/build.yml` runs `mvn verify` on every push and pull request, and `lightwell-badge-sync.yml` refreshes the badge above after `pom.xml` changes on `main`. `OWNER` in this file and the workflows is replaced by `create-demo-repos.sh`.

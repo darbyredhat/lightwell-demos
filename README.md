@@ -18,6 +18,7 @@ The demos tell one story in four parts: getting started, artifact repositories, 
 | **Remediation Techniques** | Bitbucket Plugin | CI/CD | [bitbucket-plugin](demos/02-remediation-techniques/bitbucket-plugin) |
 | **Remediation Techniques** | Tekton | CI/CD | [tekton](demos/02-remediation-techniques/tekton) |
 | **Remediation Techniques** | Jenkins | CI/CD | [jenkins](demos/02-remediation-techniques/jenkins) |
+| **Remediation Techniques** | Argo CD | GitOps | [argocd](demos/02-remediation-techniques/argocd) |
 | **Remediation Techniques** | Dependabot | Dependency Bot | [dependabot](demos/02-remediation-techniques/dependabot) |
 | **Remediation Techniques** | Renovate | Dependency Bot | [renovate](demos/02-remediation-techniques/renovate) |
 | **Remediation Techniques** | OpenRewrite | Refactoring Recipe | [openrewrite](demos/02-remediation-techniques/openrewrite) |
@@ -37,6 +38,7 @@ What each demo shows and needs:
 | Bitbucket plugin | The Bitbucket Cloud version of the GitHub plugin demo: a custom pipeline opens a pull request | Bitbucket Cloud account and workspace (Free) |
 | Tekton | The GitHub plugin remediation run by OpenShift Pipelines; a webhook-triggered pipeline reports `mvn verify` as a required check | GitHub account, OpenShift cluster (demo.redhat.com) |
 | Jenkins | The GitHub plugin remediation run by a Jenkins job; the app's own Jenkins build reports `mvn verify` through Nexus as a required check | GitHub account, Podman (Jenkins and Nexus run locally) |
+| Argo CD | From pull request to production: the Tekton remediation and required check, then a merge builds the image, commits its tag to a GitOps repo, and Argo CD (OpenShift GitOps) rolls it out; the running pod reports the Lightwell builds | GitHub account, OpenShift cluster with cluster-admin ([Ansible](ansible/README.md)) |
 | Dependabot | Dependabot alerts flag the CVEs; the GitHub plugin fixes them with Lightwell builds, and the alerts are dismissed with Red Hat's advisory | GitHub account, the GitHub plugin demo's plugin repo |
 | Renovate | Renovate, with Red Hat's Lightwell preset, opens a pull request that moves an app to Lightwell builds; no custom plugin | GitHub account |
 | OpenRewrite | An OpenRewrite recipe, run by a GitHub Actions workflow, rewrites the pom to Lightwell builds and opens a pull request; no custom code | GitHub account |

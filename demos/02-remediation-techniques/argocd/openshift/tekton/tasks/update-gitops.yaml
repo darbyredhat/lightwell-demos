@@ -1,0 +1,91 @@
+# Commits the new image tag to the GitOps repo's kustomization.yaml on main. Argo CD sees the commit
+# (GitHub webhook) and rolls the app out. The commit message links the app commit and this PipelineRun.
+# Uses the token in Secret lightwell-github-token; it goes in an HTTP header through environment config,
+# so it is never written to disk or argv.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: lightwell-update-gitops
+spec:
+  description: Commit a new image tag to the GitOps repo, for Argo CD to deploy.
+  params:
+    - name: gitops-repo
+      type: string
+      description: GitHub repo with the deployment manifests (owner/name).
+    - name: tag
+      type: string
+      description: The image tag to deploy.
+    - name: app-repo
+      type: string
+      description: GitHub repo of the app (owner/name), for the commit message.
+    - name: revision
+      type: string
+      description: The app commit the image was built from, for the commit message.
+    - name: message
+      type: string
+      description: The app commit's message, quoted in the commit message.
+      default: ""
+    - name: run-url
+      type: string
+      description: Link to this PipelineRun in the OpenShift console, for the commit message.
+  steps:
+    - name: commit-tag
+      image: registry.access.redhat.com/ubi9/python-312
+      env:
+        - name: HOME
+          value: /tmp
+        - name: GITOPS_REPO
+          value: $(params.gitops-repo)
+        - name: TAG
+          value: $(params.tag)
+        - name: APP_REPO
+          value: $(params.app-repo)
+        - name: REVISION
+          value: $(params.revision)
+        - name: MESSAGE
+          value: $(params.message)
+        - name: RUN_URL
+          value: $(params.run-url)
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: lightwell-github-token
+              key: token
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        if ! [[ "$GITOPS_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$TAG" =~ ^[0-9a-f]{7}$ ]]; then
+          echo "gitops-repo must be owner/name and tag 7 hex characters (got: $GITOPS_REPO, $TAG)" >&2
+          exit 1
+        fi
+        export GIT_CONFIG_COUNT=1
+        export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+        GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+        export GIT_CONFIG_VALUE_0
+
+        git clone -q --depth 1 "https://github.com/$GITOPS_REPO.git" /tmp/gitops
+        cd /tmp/gitops
+        before=$(sed -n 's/^ *newTag: *//p' kustomization.yaml)
+        sed -i -E "s/^( *newTag:).*/\1 $TAG/" kustomization.yaml
+        if git diff --quiet; then
+          echo "$GITOPS_REPO already deploys payments-service:$TAG; nothing to commit."
+          exit 0
+        fi
+        git diff -U0 kustomization.yaml | grep -E '^[-+] '
+
+        git config user.name "openshift-pipelines"
+        git config user.email "openshift-pipelines@users.noreply.github.com"
+        {
+          echo "Deploy payments-service $TAG"
+          echo
+          echo "Built from https://github.com/$APP_REPO/commit/$REVISION"
+          echo "Pipeline run: $RUN_URL"
+          if [[ -n "$MESSAGE" ]]; then
+            echo
+            echo "App commit message:"
+            printf '%s\n' "$MESSAGE" | sed 's/^/    /'
+          fi
+        } > /tmp/commit-message.txt
+        git commit -q -a -F /tmp/commit-message.txt
+        git push -q origin HEAD:main
+        echo "Pushed to $GITOPS_REPO main: payments-service $before to $TAG ($(git rev-parse --short HEAD))"

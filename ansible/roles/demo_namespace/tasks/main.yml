@@ -1,5 +1,6 @@
 # Common setup for an OpenShift demo: checks the login, installs OpenShift Pipelines, and creates the
 # project, the cache PVC, and the Tekton Tasks and Pipeline. With -e state=absent, deletes the project.
+# demo_shared_tekton: false skips the cache PVC and the shared Tasks (for demos with their own).
 - name: Check that oc is logged in with cluster-admin rights
   ansible.builtin.command:
     cmd: oc auth can-i '*' '*' --all-namespaces
@@ -58,12 +59,14 @@
         resources:
           requests:
             storage: 5Gi
+  when: demo_shared_tekton | bool
 
 - name: Apply the shared Tekton Tasks
   kubernetes.core.k8s:
     namespace: "{{ demo_namespace }}"
     src: "{{ item }}"
   loop: "{{ query('ansible.builtin.fileglob', role_path + '/files/tekton/*.yaml') | sort }}"
+  when: demo_shared_tekton | bool
 
 - name: Apply the demo's Tekton Tasks and Pipeline
   kubernetes.core.k8s:

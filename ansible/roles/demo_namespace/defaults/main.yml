@@ -3,3 +3,5 @@ demo_namespace: ""
 demo_tekton_dir: ""
 # present: provision (default). absent: delete the demo's project and everything in it.
 state: present
+# false: skip the lightwell-cache PVC and the shared Tasks in files/tekton (the demo brings its own).
+demo_shared_tekton: true
