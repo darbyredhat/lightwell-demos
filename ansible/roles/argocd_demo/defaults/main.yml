@@ -1,0 +1,14 @@
+# Set by the playbook: the GitHub user or org that owns the two demo repos.
+github_owner: ""
+argocd_app_repo: "{{ github_owner }}/lightwell-demo-payments-argocd"
+argocd_gitops_repo: "{{ github_owner }}/lightwell-demo-payments-gitops"
+argocd_application: lightwell-payments-service
+# The Lightwell scripts lightwell-remediate clones (the Tekton demo's tag; see its setup.md, step 0).
+argocd_plugin_repo: darbyredhat/lightwell-demos
+argocd_plugin_tag: demo-tekton-v1
+argocd_required_check: tekton/mvn-verify
+argocd_ruleset: lightwell-demo-required-check
+argocd_demo_dir: "{{ playbook_dir }}/../demos/02-remediation-techniques/argocd"
+argocd_tekton_demo_dir: "{{ playbook_dir }}/../demos/02-remediation-techniques/tekton/tekton"
+# true: ask for a new GitHub token even if the Secret lightwell-github-token exists.
+rotate_github_token: false

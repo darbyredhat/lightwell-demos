@@ -1,13 +1,14 @@
 # Ansible: Podman demos on OpenShift
 
-These playbooks set up the [Nexus + Trivy](../demos/01-artifact-repositories/nexus-trivy/openshift/openshift.md) and [SonarQube reporting](../demos/03-scanning/sonarqube-reporting/openshift/openshift.md) demos on an OpenShift cluster, instead of Podman on a laptop. On the cluster, the demo steps run as OpenShift Pipelines runs that you start from the console.
+These playbooks set up the [Nexus + Trivy](../demos/01-artifact-repositories/nexus-trivy/openshift/openshift.md) and [SonarQube reporting](../demos/03-scanning/sonarqube-reporting/openshift/openshift.md) demos on an OpenShift cluster, instead of Podman on a laptop. On the cluster, the demo steps run as OpenShift Pipelines runs that you start from the console. The [Argo CD demo](../demos/02-remediation-techniques/argocd/setup.md) runs only on OpenShift, set up by `argocd.yml`.
 
 | Playbook | Creates |
 |---|---|
 | [nexus-trivy.yml](nexus-trivy.yml) | Project `lightwell-nexus-trivy`: Nexus Repository CE with the Lightwell repositories, and the Pipeline `lightwell-nexus-trivy` |
 | [sonarqube-reporting.yml](sonarqube-reporting.yml) | Project `lightwell-sonarqube`: SonarQube Community Build with the Lightwell gate, and the Pipeline `lightwell-sonarqube` |
+| [argocd.yml](argocd.yml) | Project `lightwell-argocd` for the [Argo CD demo](../demos/02-remediation-techniques/argocd/setup.md): OpenShift GitOps, the Tekton Pipelines, the baseline image, the Argo CD Application, and the GitHub webhooks and required check on the demo's two repos |
 
-Both install the OpenShift Pipelines operator if the cluster doesn't have it. Each playbook is safe to rerun.
+Each installs the OpenShift Pipelines operator if the cluster doesn't have it (`argocd.yml` also installs OpenShift GitOps). Each playbook is safe to rerun.
 
 ## Requirements
 
@@ -48,9 +49,11 @@ The first run asks for a new admin password (hidden) for Nexus or SonarQube. Pas
 
 | Path | What |
 |---|---|
-| `roles/demo_namespace` | Login check, OpenShift Pipelines, the project, the `lightwell-cache` PVC, and the shared Tasks in `files/tekton` (clone, prepare the app, Maven, Trivy scan) |
+| `roles/demo_namespace` | Login check, OpenShift Pipelines, the project, the `lightwell-cache` PVC, and the shared Tasks in `files/tekton` (clone, prepare the app, Maven, Trivy scan); `demo_shared_tekton: false` skips the PVC and the shared Tasks |
 | `roles/openshift_pipelines` | The OpenShift Pipelines Subscription (same as the Tekton demo's `setup-cluster.sh`) |
 | `roles/nexus`, `roles/sonarqube` | Deployment, PVC, Service, Route, and the admin setup |
+| `roles/openshift_gitops` | The OpenShift GitOps Subscription, and a wait for its default Argo CD instance |
+| `roles/argocd_demo` | The Argo CD demo: token Secret, Tekton resources, baseline image, Application, GitHub webhooks and ruleset, and the reset (`--tags reset`) |
 | `demos/.../openshift/tekton/` | Each demo's Pipeline (and the SonarQube import Task) |
 
 The Pipelines clone [github.com/darbyredhat/lightwell-demos](https://github.com/darbyredhat/lightwell-demos) at `main` on every run and use the app, scripts, and VEX file from it, so changes take effect once pushed.

@@ -1,0 +1,12 @@
+# What Argo CD deploys to the project lightwell-argocd. The build-and-deploy pipeline changes only
+# newTag (the app commit the image was built from); Argo CD syncs every change to main.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+  - route.yaml
+images:
+  - name: payments-service
+    newName: image-registry.openshift-image-registry.svc:5000/lightwell-argocd/payments-service
+    newTag: BASELINE_TAG

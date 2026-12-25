@@ -1,0 +1,61 @@
+# Provisions the Argo CD demo on the OpenShift cluster you're logged in to with oc (cluster-admin), and
+# wires it to your two GitHub repos (create them first with create-demo-repos.sh): OpenShift Pipelines and
+# OpenShift GitOps, project lightwell-argocd, the Tekton Pipelines, the baseline image, the Argo CD
+# Application, the GitHub webhooks, and the required check. Safe to rerun.
+# See demos/02-remediation-techniques/argocd/setup.md.
+#
+#   ansible-playbook ansible/argocd.yml                    provision (asks for a GitHub token once)
+#   ansible-playbook ansible/argocd.yml --tags reset       before and after each run: repos and app back to demo-start
+#   ansible-playbook ansible/argocd.yml -e state=absent    delete the project and the Argo CD Application (teardown)
+#
+# GITHUB_OWNER (your GitHub user or org) comes from the environment, or -e github_owner=...
+# -e rotate_github_token=true replaces the token stored on the cluster.
+- name: Argo CD demo on OpenShift
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    demo_namespace: lightwell-argocd
+    demo_tekton_dir: "{{ playbook_dir }}/../demos/02-remediation-techniques/tekton/tekton/tasks"
+    demo_shared_tekton: false
+    github_owner: "{{ lookup('ansible.builtin.env', 'GITHUB_OWNER') }}"
+  pre_tasks:
+    - name: Stop if GITHUB_OWNER isn't set
+      ansible.builtin.assert:
+        that: github_owner | length > 0
+        fail_msg: "Set GITHUB_OWNER to your GitHub user or org (export GITHUB_OWNER=...), or pass -e github_owner=..."
+        quiet: true
+      tags: [always]
+
+    # The Application lives in openshift-gitops and the EventListener's binding is cluster-wide, so
+    # neither goes with the project.
+    - name: Delete the Argo CD Application and the EventListener's cluster role binding (teardown)
+      kubernetes.core.k8s:
+        api_version: "{{ item.api_version }}"
+        kind: "{{ item.kind }}"
+        namespace: "{{ item.namespace | default(omit) }}"
+        name: "{{ item.name }}"
+        state: absent
+        wait: true
+      loop:
+        - {api_version: argoproj.io/v1alpha1, kind: Application, namespace: openshift-gitops, name: lightwell-payments-service}
+        - {api_version: rbac.authorization.k8s.io/v1, kind: ClusterRoleBinding, name: "lightwell-triggers-eventlistener-{{ demo_namespace }}"}
+      loop_control:
+        label: "{{ item.kind }} {{ item.name }}"
+      when: state | default('present') == "absent"
+      tags: [always]
+  roles:
+    - demo_namespace
+    - openshift_gitops
+    - argocd_demo
+  tasks:
+    - name: Where to go next
+      ansible.builtin.debug:
+        msg:
+          - "App: {{ app_url }}/api/libraries"
+          - "Argo CD: {{ argocd_url }}/applications/openshift-gitops/lightwell-payments-service (Log in via OpenShift)"
+          - "PipelineRuns: {{ console_url }}/k8s/ns/{{ demo_namespace }}/tekton.dev~v1~PipelineRun"
+          - "App repo: https://github.com/{{ github_owner }}/lightwell-demo-payments-argocd"
+          - "GitOps repo: https://github.com/{{ github_owner }}/lightwell-demo-payments-gitops"
+          - "Next: demos/02-remediation-techniques/argocd/preflight.sh {{ github_owner }}"
+      tags: [always]

@@ -1,0 +1,486 @@
+# The Argo CD demo on the cluster and on GitHub. Runs after demo_namespace (project, OpenShift Pipelines,
+# the Tekton demo's Tasks) and openshift_gitops (Argo CD). Every GitHub call uses the token in the Secret
+# lightwell-github-token, sent as a basic auth password (url_password is never logged).
+
+# --- GitHub token -------------------------------------------------------------------------------------
+- name: Look for the Secret lightwell-github-token
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Secret
+    namespace: "{{ demo_namespace }}"
+    name: lightwell-github-token
+  register: token_secret
+  no_log: true
+  tags: [always]
+
+- name: Store a new GitHub token (first run, or -e rotate_github_token=true)
+  when: token_secret.resources | length == 0 or rotate_github_token | bool
+  block:
+    - name: Ask for a classic GitHub token with repo scope
+      ansible.builtin.pause:
+        prompt: "Paste a classic GitHub token with repo scope, named lightwell-demo-argocd (input hidden; see setup.md)"
+        echo: false
+      register: token_input
+      no_log: true
+
+    - name: Check the token's scopes
+      ansible.builtin.uri:
+        url: https://api.github.com/user
+        url_username: "{{ github_owner }}"
+        url_password: "{{ token_input.user_input | trim }}"
+        force_basic_auth: true
+      register: token_user
+
+    - name: Stop if the token lacks repo scope
+      ansible.builtin.assert:
+        that: "'repo' in (token_user.x_oauth_scopes | default('')).replace(' ', '').split(',')"
+        fail_msg: "The token needs repo scope (it has: {{ token_user.x_oauth_scopes | default('none') }}). Use a classic token; see setup.md."
+        quiet: true
+
+    - name: Store the token in the Secret lightwell-github-token
+      kubernetes.core.k8s:
+        definition:
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: lightwell-github-token
+            namespace: "{{ demo_namespace }}"
+          type: Opaque
+          stringData:
+            token: "{{ token_input.user_input | trim }}"
+      no_log: true
+
+- name: Read the Secret lightwell-github-token
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Secret
+    namespace: "{{ demo_namespace }}"
+    name: lightwell-github-token
+  register: token_secret
+  no_log: true
+  tags: [always]
+
+- name: Stop if there is no token
+  ansible.builtin.assert:
+    that: token_secret.resources | length > 0
+    fail_msg: "No Secret lightwell-github-token in {{ demo_namespace }}: run the playbook once without --tags."
+    quiet: true
+  tags: [always]
+
+- name: Remember the token
+  ansible.builtin.set_fact:
+    github_token: "{{ token_secret.resources[0].data.token | b64decode }}"
+  no_log: true
+  tags: [always]
+
+# --- GitHub repos -------------------------------------------------------------------------------------
+- name: Check the repos and read their demo-start tags
+  module_defaults:
+    ansible.builtin.uri:
+      url_username: "{{ github_owner }}"
+      url_password: "{{ github_token }}"
+      force_basic_auth: true
+      headers:
+        Accept: application/vnd.github+json
+  tags: [always]
+  block:
+    - name: Check that the repos exist
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ item }}"
+        status_code: [200, 404]
+      register: repo_lookup
+      loop:
+        - "{{ argocd_app_repo }}"
+        - "{{ argocd_gitops_repo }}"
+
+    - name: Stop if a repo is missing
+      ansible.builtin.assert:
+        that: repo_lookup.results | map(attribute='status') | unique == [200]
+        fail_msg: "Missing GitHub repos: run demos/02-remediation-techniques/argocd/create-demo-repos.sh {{ github_owner }} first."
+        quiet: true
+
+    - name: Read the demo-start tags
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ item }}/git/ref/tags/demo-start"
+      register: demo_start
+      loop:
+        - "{{ argocd_app_repo }}"
+        - "{{ argocd_gitops_repo }}"
+
+    - name: Remember the demo-start commits and the baseline image tag
+      ansible.builtin.set_fact:
+        app_start_sha: "{{ demo_start.results[0].json.object.sha }}"
+        gitops_start_sha: "{{ demo_start.results[1].json.object.sha }}"
+        baseline_tag: "{{ demo_start.results[0].json.object.sha[:7] }}"
+
+    - name: Check that the Lightwell scripts tag exists
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ argocd_plugin_repo }}/git/ref/tags/{{ argocd_plugin_tag }}"
+        status_code: [200, 404]
+      register: plugin_tag
+
+    - name: Stop if the Lightwell scripts tag is missing
+      ansible.builtin.assert:
+        that: plugin_tag.status == 200
+        fail_msg: "Tag {{ argocd_plugin_tag }} not found in {{ argocd_plugin_repo }}; see the Tekton demo's setup.md, step 0."
+        quiet: true
+
+# --- Project, Secrets, and Tekton -----------------------------------------------------------------------
+- name: Let the openshift-gitops Argo CD instance manage project {{ demo_namespace }}
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ demo_namespace }}"
+        labels:
+          argocd.argoproj.io/managed-by: openshift-gitops
+
+- name: Look for the Secret github-webhook-secret
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Secret
+    namespace: "{{ demo_namespace }}"
+    name: github-webhook-secret
+  register: webhook_secret
+  no_log: true
+
+- name: Generate the Secret github-webhook-secret (checks the app repo's webhook signatures)
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: github-webhook-secret
+        namespace: "{{ demo_namespace }}"
+      type: Opaque
+      stringData:
+        secretToken: "{{ lookup('ansible.builtin.password', '/dev/null', length=40, chars=['hexdigits']) }}"
+  when: webhook_secret.resources | length == 0
+  no_log: true
+
+- name: Wait for the pipeline service account (OpenShift Pipelines creates it in each project)
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: ServiceAccount
+    namespace: "{{ demo_namespace }}"
+    name: pipeline
+  register: pipeline_sa
+  until: pipeline_sa.resources | length > 0
+  retries: 30
+  delay: 10
+
+- name: Let the pipeline service account push images to the project's registry
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata:
+        name: lightwell-pipeline-image-builder
+        namespace: "{{ demo_namespace }}"
+      roleRef:
+        apiGroup: rbac.authorization.k8s.io
+        kind: ClusterRole
+        name: system:image-builder
+      subjects:
+        - kind: ServiceAccount
+          name: pipeline
+          namespace: "{{ demo_namespace }}"
+
+# The Tekton demo's Pipelines and Triggers are reused as they are, with its placeholders filled in and its
+# app repo swapped for this demo's. This demo's EventListener replaces the Tekton demo's (it adds push-main).
+- name: Apply the Tekton resources (maven-cache volume, Tasks, Pipelines, Triggers, Route)
+  kubernetes.core.k8s:
+    namespace: "{{ demo_namespace }}"
+    definition: >-
+      {{ lookup('ansible.builtin.file', item)
+         | replace('OWNER/lightwell-demo-payments-tekton', argocd_app_repo)
+         | replace('OWNER', github_owner)
+         | replace('CONSOLE_URL', console_url)
+         | replace('NAMESPACE', demo_namespace)
+         | from_yaml_all | list }}
+  loop: >-
+    {{ [argocd_tekton_demo_dir + '/maven-cache.yaml']
+       + query('ansible.builtin.fileglob', argocd_tekton_demo_dir + '/pipelines/*.yaml') | sort
+       + query('ansible.builtin.fileglob', argocd_tekton_demo_dir + '/triggers/*.yaml') | reject('search', 'event-listener') | sort
+       + query('ansible.builtin.fileglob', argocd_demo_dir + '/openshift/tekton/tasks/*.yaml') | sort
+       + query('ansible.builtin.fileglob', argocd_demo_dir + '/openshift/tekton/pipelines/*.yaml') | sort
+       + query('ansible.builtin.fileglob', argocd_demo_dir + '/openshift/tekton/triggers/*.yaml') | sort }}
+  loop_control:
+    label: "{{ item | relpath(playbook_dir + '/..') }}"
+
+- name: Wait for the EventListener
+  kubernetes.core.k8s_info:
+    api_version: apps/v1
+    kind: Deployment
+    namespace: "{{ demo_namespace }}"
+    name: el-github-listener
+  register: listener
+  until: >-
+    listener.resources | length > 0 and
+    (listener.resources[0].status.availableReplicas | default(0)) > 0
+  retries: 30
+  delay: 10
+
+# --- Baseline image -----------------------------------------------------------------------------------
+- name: Look for the baseline image payments-service:{{ baseline_tag }} (the app at demo-start)
+  kubernetes.core.k8s_info:
+    api_version: image.openshift.io/v1
+    kind: ImageStreamTag
+    namespace: "{{ demo_namespace }}"
+    name: "payments-service:{{ baseline_tag }}"
+  register: baseline_image
+
+- name: Build the baseline image (first run on a cluster; 3 to 5 minutes)
+  when: baseline_image.resources | length == 0
+  block:
+    - name: Start build-and-deploy for demo-start, without a GitOps commit
+      kubernetes.core.k8s:
+        generate_name: build-and-deploy-baseline-
+        definition:
+          apiVersion: tekton.dev/v1
+          kind: PipelineRun
+          metadata:
+            namespace: "{{ demo_namespace }}"
+          spec:
+            pipelineRef:
+              name: build-and-deploy
+            taskRunTemplate:
+              serviceAccountName: pipeline
+            params:
+              - name: repo
+                value: "{{ argocd_app_repo }}"
+              - name: revision
+                value: "{{ app_start_sha }}"
+              - name: update-gitops
+                value: "false"
+            workspaces:
+              - name: shared
+                persistentVolumeClaim:
+                  claimName: maven-cache
+      register: baseline_run
+
+    - name: Wait for the baseline build
+      kubernetes.core.k8s_info:
+        api_version: tekton.dev/v1
+        kind: PipelineRun
+        namespace: "{{ demo_namespace }}"
+        name: "{{ baseline_run.result.metadata.name }}"
+      register: baseline_status
+      until: >-
+        (baseline_status.resources[0].status.conditions | default([]) | selectattr('type', 'equalto', 'Succeeded')
+         | map(attribute='status') | first | default('Unknown')) != 'Unknown'
+      retries: 90
+      delay: 10
+
+    - name: Stop if the baseline build failed
+      ansible.builtin.assert:
+        that: >-
+          (baseline_status.resources[0].status.conditions | selectattr('type', 'equalto', 'Succeeded')
+           | map(attribute='status') | first) == 'True'
+        fail_msg: "The baseline build failed: tkn pipelinerun logs {{ baseline_run.result.metadata.name }} -n {{ demo_namespace }}"
+        quiet: true
+
+# --- Argo CD ------------------------------------------------------------------------------------------
+- name: Read Argo CD's argocd-secret
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Secret
+    namespace: openshift-gitops
+    name: argocd-secret
+  register: argocd_secret
+  no_log: true
+
+- name: Set the GitHub webhook secret in argocd-secret (checks the GitOps repo's webhook signatures)
+  kubernetes.core.k8s:
+    state: patched
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: argocd-secret
+        namespace: openshift-gitops
+      stringData:
+        webhook.github.secret: "{{ lookup('ansible.builtin.password', '/dev/null', length=40, chars=['hexdigits']) }}"
+  when: "'webhook.github.secret' not in (argocd_secret.resources[0].data | default({}))"
+  no_log: true
+
+- name: Find your OpenShift user
+  ansible.builtin.command:
+    cmd: oc whoami
+  register: openshift_user
+  changed_when: false
+
+- name: Look for the group cluster-admins (Argo CD's admins in OpenShift GitOps)
+  kubernetes.core.k8s_info:
+    api_version: user.openshift.io/v1
+    kind: Group
+    name: cluster-admins
+  register: admins_group
+  when: openshift_user.stdout != "kube:admin"
+
+- name: Add your user to the group cluster-admins, so Argo CD shows the Application and its Refresh and Sync buttons
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: user.openshift.io/v1
+      kind: Group
+      metadata:
+        name: cluster-admins
+      users: "{{ ((admins_group.resources[0].users | default([]) if admins_group.resources else []) + [openshift_user.stdout]) | unique }}"
+  when:
+    - openshift_user.stdout != "kube:admin"
+    - admins_group.resources | length == 0 or openshift_user.stdout not in (admins_group.resources[0].users | default([]))
+
+- name: Apply the Argo CD Application {{ argocd_application }}
+  kubernetes.core.k8s:
+    definition: >-
+      {{ lookup('ansible.builtin.file', argocd_demo_dir + '/argocd/application.yaml')
+         | replace('OWNER', github_owner)
+         | replace('NAMESPACE', demo_namespace)
+         | from_yaml }}
+
+- name: Wait for Argo CD to sync the app (Synced and Healthy)
+  kubernetes.core.k8s_info:
+    api_version: argoproj.io/v1alpha1
+    kind: Application
+    namespace: openshift-gitops
+    name: "{{ argocd_application }}"
+  register: application
+  until: >-
+    application.resources | length > 0 and
+    (application.resources[0].status.sync.status | default('')) == 'Synced' and
+    (application.resources[0].status.health.status | default('')) == 'Healthy'
+  retries: 60
+  delay: 10
+
+# --- GitHub webhooks and the required check --------------------------------------------------------------
+- name: Find the EventListener and app Routes
+  kubernetes.core.k8s_info:
+    api_version: route.openshift.io/v1
+    kind: Route
+    namespace: "{{ demo_namespace }}"
+    name: "{{ item }}"
+  register: demo_routes
+  loop:
+    - lightwell-listener
+    - payments-service
+  tags: [always]
+
+- name: Remember the Route URLs
+  ansible.builtin.set_fact:
+    listener_url: "https://{{ demo_routes.results[0].resources[0].spec.host }}"
+    app_url: "https://{{ demo_routes.results[1].resources[0].spec.host }}"
+  tags: [always]
+
+# Like the Tekton demo's setup-cluster.sh: when a Route's certificate isn't publicly trusted, the webhook
+# skips TLS verification. Any HTTP answer counts; status -1 means no TLS connection.
+- name: Check whether the Routes' certificates verify
+  ansible.builtin.uri:
+    url: "{{ item }}"
+    timeout: 20
+  register: route_tls
+  failed_when: false
+  loop:
+    - "{{ listener_url }}"
+    - "{{ argocd_url }}/api/webhook"
+
+- name: Check that the Routes answer without verification
+  ansible.builtin.uri:
+    url: "{{ item.item }}"
+    timeout: 20
+    validate_certs: false
+  register: route_insecure
+  failed_when: route_insecure.status == -1
+  when: item.status == -1
+  loop: "{{ route_tls.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Point the webhooks at the cluster and require the check on main
+  module_defaults:
+    ansible.builtin.uri:
+      url_username: "{{ github_owner }}"
+      url_password: "{{ github_token }}"
+      force_basic_auth: true
+      headers:
+        Accept: application/vnd.github+json
+  vars:
+    webhooks:
+      - repo: "{{ argocd_app_repo }}"
+        url: "{{ listener_url }}"
+        match: lightwell-listener
+        events: [pull_request, push]
+        secret: "{{ lookup('kubernetes.core.k8s', api_version='v1', kind='Secret', namespace=demo_namespace, resource_name='github-webhook-secret').data.secretToken | b64decode }}"
+        insecure: "{{ '1' if route_tls.results[0].status == -1 else '0' }}"
+      - repo: "{{ argocd_gitops_repo }}"
+        url: "{{ argocd_url }}/api/webhook"
+        match: /api/webhook
+        events: [push]
+        secret: "{{ lookup('kubernetes.core.k8s', api_version='v1', kind='Secret', namespace='openshift-gitops', resource_name='argocd-secret').data['webhook.github.secret'] | b64decode }}"
+        insecure: "{{ '1' if route_tls.results[1].status == -1 else '0' }}"
+  block:
+    - name: List the existing webhooks
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ item.repo }}/hooks"
+      register: existing_hooks
+      loop: "{{ webhooks }}"
+      loop_control:
+        label: "{{ item.repo }}"
+      no_log: true
+
+    - name: Create or update the webhooks (app repo to the EventListener, GitOps repo to Argo CD)
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ item.0.repo }}/hooks{{ ('/' ~ hook_id) if hook_id else '' }}"
+        method: "{{ 'PATCH' if hook_id else 'POST' }}"
+        body_format: json
+        body:
+          name: web
+          active: true
+          events: "{{ item.0.events }}"
+          config:
+            url: "{{ item.0.url }}"
+            content_type: json
+            secret: "{{ item.0.secret }}"
+            insecure_ssl: "{{ item.0.insecure }}"
+        status_code: [200, 201]
+      vars:
+        hook_id: "{{ item.1.json | selectattr('config.url', 'search', item.0.match) | map(attribute='id') | first | default('') }}"
+      loop: "{{ webhooks | zip(existing_hooks.results) | list }}"
+      loop_control:
+        label: "{{ item.0.repo }}: {{ item.0.url }}{{ ' (TLS not verified)' if item.0.insecure == '1' else '' }}"
+      no_log: true   # the body holds the webhook secret
+      changed_when: true
+
+    - name: List the app repo's rulesets
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ argocd_app_repo }}/rulesets"
+      register: rulesets
+
+    - name: Create or update the ruleset {{ argocd_ruleset }} ({{ argocd_required_check }} required on main, no bypass)
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ argocd_app_repo }}/rulesets{{ ('/' ~ ruleset_id) if ruleset_id else '' }}"
+        method: "{{ 'PUT' if ruleset_id else 'POST' }}"
+        body_format: json
+        body:
+          name: "{{ argocd_ruleset }}"
+          target: branch
+          enforcement: active
+          conditions:
+            ref_name:
+              include: ["~DEFAULT_BRANCH"]
+              exclude: []
+          rules:
+            - type: required_status_checks
+              parameters:
+                strict_required_status_checks_policy: false
+                required_status_checks:
+                  - context: "{{ argocd_required_check }}"
+        status_code: [200, 201]
+      vars:
+        ruleset_id: "{{ rulesets.json | selectattr('name', 'equalto', argocd_ruleset) | map(attribute='id') | first | default('') }}"
+      changed_when: true
+
+# --- Reset (--tags reset) -----------------------------------------------------------------------------
+- name: Reset the repos and the deployment
+  ansible.builtin.import_tasks: reset.yml
+  tags: [never, reset]

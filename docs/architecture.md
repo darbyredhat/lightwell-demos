@@ -1,6 +1,6 @@
 # Architecture
 
-How the pieces in the thirteen demos fit together. All thirteen use the public Lightwell demo feeds.
+How the pieces in the fourteen demos fit together. All fourteen use the public Lightwell demo feeds.
 
 ## Artifactory and Xray
 
@@ -410,6 +410,44 @@ flowchart LR
 2. GitHub's webhook posts the `pull_request` event to the EventListener's Route; the `github` interceptor checks its signature against `github-webhook-secret`.
 3. `pr-verify` marks the commit pending, runs `mvn verify` on the persistent `maven-cache` volume (dependencies stay between runs), and reports success or failure as the check `tekton/mvn-verify` on the pull request.
 4. A repository ruleset makes `tekton/mvn-verify` required on `main`, so the pull request can't merge until it passes.
+
+## Argo CD
+
+```mermaid
+flowchart LR
+    subgraph GH["GitHub"]
+        APPREPO["OWNER/lightwell-demo-payments-argocd<br/>(Containerfile, no workflows)"]
+        PR["Pull request<br/>lightwell/remediations"]
+        GITOPS["OWNER/lightwell-demo-payments-gitops<br/>(kustomization.yaml: newTag)"]
+    end
+    subgraph OCP["OpenShift project lightwell-argocd"]
+        REM["Pipeline lightwell-remediate<br/>(started by hand)"]
+        EL["Route + EventListener<br/>github-listener"]
+        VER["Pipeline pr-verify"]
+        BUILD["Pipeline build-and-deploy<br/>(mvn package, Buildah)"]
+        REG["Internal registry<br/>payments-service:commit"]
+        DEP["Deployment payments-service<br/>Route: /api/libraries"]
+    end
+    ARGO["Argo CD<br/>(openshift-gitops)"]
+
+    REM -->|"pushes, opens"| PR
+    PR -->|"webhook: pull_request"| EL
+    EL --> VER
+    VER -->|"commit status tekton/mvn-verify"| PR
+    PR -->|"merged: webhook push"| EL
+    EL --> BUILD
+    BUILD --> REG
+    BUILD -->|"commits newTag"| GITOPS
+    GITOPS -->|"webhook: push"| ARGO
+    ARGO -->|"syncs"| DEP
+    REG -.->|"image"| DEP
+```
+
+1. `lightwell-remediate` and `pr-verify` are the Tekton demo's Pipelines, applied as they are: the pull request with the Lightwell builds, and the required check `tekton/mvn-verify`.
+2. The merge's `push` event starts `build-and-deploy`: `mvn package` (tests included) on the persistent `maven-cache` volume, a Buildah image pushed to the internal registry and tagged with the commit's first 7 characters, and a commit of that tag to the GitOps repo.
+3. The GitOps repo's webhook tells Argo CD, which syncs the Application `lightwell-payments-service` (automated, prune, self-heal) and rolls out the new image.
+4. The app's `/api/libraries` reads the library versions from its own jar, so the running pod shows `woodstox-core 6.0.3`, then `6.0.3.rhlw-00001`.
+5. `ansible/argocd.yml` sets it all up (operators, project, Tekton, baseline image, Application, webhooks, ruleset); `--tags reset` moves both repos back to `demo-start`, and Argo CD rolls back.
 
 ## Jenkins
 

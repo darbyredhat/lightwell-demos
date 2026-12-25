@@ -1,0 +1,13 @@
+# Takes the repo, the new head of main, and its commit message from GitHub's push event.
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerBinding
+metadata:
+  name: github-push
+spec:
+  params:
+    - name: repo
+      value: $(body.repository.full_name)
+    - name: revision
+      value: $(body.after)
+    - name: message
+      value: $(body.head_commit.message)

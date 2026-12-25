@@ -9,7 +9,7 @@ public class PaymentsApplication {
         SpringApplication.run(PaymentsApplication.class, args);
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
         DemoHttpServer.start(port);
-        System.out.println("payments-service listening on :" + port + " (/health, /api/smoke)");
+        System.out.println("payments-service listening on :" + port + " (/health, /api/smoke, /api/libraries)");
         Thread.currentThread().join();
     }
 }

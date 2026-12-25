@@ -1,0 +1,33 @@
+# Starts build-and-deploy for the new head of main on the persistent maven-cache volume, as the pipeline
+# service account (its pipelines-scc lets the Buildah step run, and it may push to the internal registry).
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerTemplate
+metadata:
+  name: build-and-deploy
+spec:
+  params:
+    - name: repo
+    - name: revision
+    - name: message
+      default: ""
+  resourcetemplates:
+    - apiVersion: tekton.dev/v1
+      kind: PipelineRun
+      metadata:
+        generateName: build-and-deploy-
+      spec:
+        pipelineRef:
+          name: build-and-deploy
+        taskRunTemplate:
+          serviceAccountName: pipeline
+        params:
+          - name: repo
+            value: $(tt.params.repo)
+          - name: revision
+            value: $(tt.params.revision)
+          - name: message
+            value: $(tt.params.message)
+        workspaces:
+          - name: shared
+            persistentVolumeClaim:
+              claimName: maven-cache

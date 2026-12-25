@@ -1,0 +1,87 @@
+# Packages the app with Maven (tests included) and builds and pushes its image with Buildah to the
+# cluster's internal registry, tagged with the first 7 characters of the commit. The Maven repository in
+# .m2/repository on the maven-cache volume stays between runs, like pr-verify's.
+# The package step runs as the random UID OpenShift assigns. The Buildah step needs SETFCAP, which the
+# pipelines-scc gives the pipeline service account; it signs in to the registry with that account's token.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: lightwell-build-image
+spec:
+  description: Build and test the app with Maven, then build and push its image with Buildah.
+  params:
+    - name: subdirectory
+      type: string
+      description: The app's checkout, relative to the workspace (removed after a successful push).
+    - name: revision
+      type: string
+      description: The commit SHA that was checked out; its first 7 characters become the image tag.
+    - name: image
+      type: string
+      description: Image repository in the internal registry, without a tag.
+  workspaces:
+    - name: source
+      description: Holds the app checkout from the clone task and the Maven repository in .m2/repository.
+  results:
+    - name: tag
+      description: The image tag pushed (first 7 characters of the commit).
+  volumes:
+    - name: container-storage
+      emptyDir: {}
+  steps:
+    - name: package
+      image: registry.access.redhat.com/ubi9/openjdk-17
+      workingDir: $(workspaces.source.path)/$(params.subdirectory)
+      env:
+        - name: HOME
+          value: /tmp
+        - name: MAVEN_REPO
+          value: $(workspaces.source.path)/.m2/repository
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        mvn -B -ntp -Dmaven.repo.local="$MAVEN_REPO" package
+        JAR="$PWD/target/payments-service.jar"
+        mkdir -p /tmp/jar && cd /tmp/jar
+        echo "Libraries in target/payments-service.jar (what /api/libraries will report):"
+        for lib in com.fasterxml.woodstox/woodstox-core org.json/json; do
+          jar xf "$JAR" "META-INF/maven/$lib/pom.properties"
+          version=$(sed -n 's/^version=//p' "META-INF/maven/$lib/pom.properties" 2>/dev/null)
+          echo "  ${lib/\//:} ${version:-?}"
+        done
+    - name: build-and-push
+      image: quay.io/buildah/stable:v1.46.1
+      workingDir: $(workspaces.source.path)/$(params.subdirectory)
+      securityContext:
+        capabilities:
+          add: ["SETFCAP"]
+      env:
+        - name: IMAGE
+          value: $(params.image)
+        - name: REVISION
+          value: $(params.revision)
+        - name: APP_DIR
+          value: $(workspaces.source.path)/$(params.subdirectory)
+        - name: REGISTRY_AUTH_FILE
+          value: /tmp/auth.json
+        - name: BUILDAH_ISOLATION
+          value: chroot
+      volumeMounts:
+        - name: container-storage
+          mountPath: /var/lib/containers
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        TAG="${REVISION:0:7}"
+        REGISTRY="${IMAGE%%/*}"
+        # The internal registry's certificate is signed by the cluster's service CA, which every pod gets.
+        mkdir -p /tmp/certs
+        cp /var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt /tmp/certs/service-ca.crt
+        # The token goes through stdin, never the command line.
+        buildah login --cert-dir /tmp/certs -u serviceaccount --password-stdin "$REGISTRY" \
+          < /var/run/secrets/kubernetes.io/serviceaccount/token >/dev/null
+        buildah --storage-driver=vfs bud --format oci --layers=false -f Containerfile -t "$IMAGE:$TAG" .
+        buildah --storage-driver=vfs push --cert-dir /tmp/certs --digestfile /tmp/digest "$IMAGE:$TAG"
+        printf '%s' "$TAG" > "$(results.tag.path)"
+        echo "Pushed $IMAGE:$TAG ($(cat /tmp/digest))"
+        rm -rf "$APP_DIR"

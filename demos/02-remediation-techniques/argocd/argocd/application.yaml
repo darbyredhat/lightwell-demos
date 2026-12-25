@@ -1,0 +1,21 @@
+# The Argo CD Application in the cluster's default OpenShift GitOps instance: syncs the GitOps repo's main
+# to the project NAMESPACE, automatically, pruning removed resources and undoing drift (selfHeal).
+# OWNER and NAMESPACE are filled in by ansible/argocd.yml.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: lightwell-payments-service
+  namespace: openshift-gitops
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/OWNER/lightwell-demo-payments-gitops.git
+    targetRevision: main
+    path: .
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: NAMESPACE
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
