@@ -21,6 +21,7 @@ The demos tell one story in four parts: getting started, artifact repositories, 
 | **Remediation Techniques** | Dependabot | Dependency Bot | [dependabot](demos/02-remediation-techniques/dependabot) |
 | **Remediation Techniques** | Renovate | Dependency Bot | [renovate](demos/02-remediation-techniques/renovate) |
 | **Remediation Techniques** | OpenRewrite | Refactoring Recipe | [openrewrite](demos/02-remediation-techniques/openrewrite) |
+| **Remediation Techniques** | GitHub Copilot | AI Agent Skill | [github-copilot](demos/02-remediation-techniques/github-copilot) |
 | **Scanning** | Trivy | Scanner | [trivy](demos/03-scanning/trivy) |
 | **Scanning** | SonarQube Reporting | Quality Gate + Scanner | [sonarqube-reporting](demos/03-scanning/sonarqube-reporting) |
 
@@ -39,6 +40,7 @@ What each demo shows and needs:
 | Dependabot | Dependabot alerts flag the CVEs; the GitHub plugin fixes them with Lightwell builds, and the alerts are dismissed with Red Hat's advisory | GitHub account, the GitHub plugin demo's plugin repo |
 | Renovate | Renovate, with Red Hat's Lightwell preset, opens a pull request that moves an app to Lightwell builds; no custom plugin | GitHub account |
 | OpenRewrite | An OpenRewrite recipe, run by a GitHub Actions workflow, rewrites the pom to Lightwell builds and opens a pull request; no custom code | GitHub account |
+| GitHub Copilot | A plain-language request in VS Code; Copilot, with the Lightwell Transform agent skill, audits the pom, moves Woodstox to its Lightwell build, and opens a pull request | GitHub account with GitHub Copilot, VS Code |
 | Trivy | Trivy finds the CVEs and recommends upgrades (one breaks the build); Lightwell builds fix them in the versions the app runs; Lightwell's advisories as OpenVEX clear exactly those CVEs, with `--show-suppressed` evidence, and nothing on the upstream versions | Podman (Trivy runs locally), and Nexus from the Nexus + Trivy demo's setup |
 | SonarQube Reporting | Trivy findings imported into SonarQube fail the quality gate; Lightwell builds and Red Hat's OpenVEX make it pass, with no code changes | Podman (SonarQube Community Build and Trivy run locally), or an OpenShift cluster ([Ansible](ansible/README.md)) |
 

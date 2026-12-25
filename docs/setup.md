@@ -14,7 +14,9 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | Trivy | 0.74.0 (pinned image) | Nexus and Trivy, SonarQube reporting, Trivy scanning | none: runs in Podman from `docker.io/aquasec/trivy:0.74.0` |
 | SonarQube Community Build | 26.12 (pinned image) | SonarQube reporting | none: runs in Podman from `docker.io/library/sonarqube:26.12.0.136340-community` |
 | Jenkins | 2.580.3 LTS (pinned image) | Jenkins | none: runs in Podman, built from `docker.io/jenkins/jenkins:2.580.3-lts-jdk21` by `start.sh` |
-| GitHub CLI (`gh`) | 2.x | GitHub plugin, Dependabot, Renovate, OpenRewrite, Tekton, Jenkins | `brew install gh` |
+| GitHub CLI (`gh`) | 2.x | GitHub plugin, Dependabot, Renovate, OpenRewrite, GitHub Copilot, Tekton, Jenkins | `brew install gh` |
+| VS Code with GitHub Copilot | a current release | GitHub Copilot | `brew install --cask visual-studio-code` |
+| Python | 3.7 or later | GitHub Copilot (the Lightwell Transform skill) | preinstalled on macOS, or `brew install python` |
 | GitLab CLI (`glab`) | 1.x | GitLab plugin | `brew install glab` |
 | jq | 1.7 or later | Trivy scanning | `brew install jq` |
 | OpenShift CLI (`oc`) | 4.16 or later | Tekton; Nexus and Trivy, SonarQube reporting on OpenShift | `brew install openshift-cli` |
@@ -35,6 +37,7 @@ Tools each demo needs. Each demo's own `setup.md` covers its one-time steps.
 | Bitbucket plugin | A Bitbucket Cloud account and a workspace you administer (Free: 50 build minutes a month) |
 | Renovate | A GitHub account |
 | OpenRewrite | A GitHub account |
+| GitHub Copilot | A GitHub account with GitHub Copilot (any plan with agent mode) |
 | SonarQube reporting | None: SonarQube Community Build and Trivy run locally in Podman |
 | Tekton | A GitHub account, and an OpenShift cluster with cluster-admin (demo.redhat.com; it expires, so rerun the cluster setup on each new one) |
 | Jenkins | A GitHub account, and the Nexus and Trivy demo's local Nexus |
