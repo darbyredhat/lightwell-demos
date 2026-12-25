@@ -136,6 +136,53 @@ class MatchAndApplyTests(unittest.TestCase):
             updated = (root / "pom.xml").read_text(encoding="utf-8")
             self.assertIn("<jackson.version>2.13.4.rhlw-00001</jackson.version>", updated)
 
+    def test_apply_property_version_updates_profile_overrides(self) -> None:
+        text = """
+        <project>
+          <properties>
+            <woodstox.version>6.0.3</woodstox.version>
+          </properties>
+          <dependencies>
+            <dependency>
+              <groupId>com.fasterxml.woodstox</groupId>
+              <artifactId>woodstox-core</artifactId>
+              <version>${woodstox.version}</version>
+            </dependency>
+          </dependencies>
+          <profiles>
+            <profile>
+              <id>ci</id>
+              <properties>
+                <woodstox.version>6.0.3</woodstox.version>
+              </properties>
+            </profile>
+            <profile>
+              <id>pinned-elsewhere</id>
+              <properties>
+                <woodstox.version>5.4.0</woodstox.version>
+              </properties>
+            </profile>
+          </profiles>
+        </project>
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "pom.xml").write_text(text, encoding="utf-8")
+            catalog = [
+                {
+                    "groupId": "com.fasterxml.woodstox",
+                    "artifactId": "woodstox-core",
+                    "fromVersion": "6.0.3",
+                    "toVersion": "6.0.3.rhlw-00001",
+                }
+            ]
+            matches = scan_poms.match_remediations(root, catalog, set())
+            self.assertTrue(apply_bumps.apply_match(root, matches[0]))
+            updated = (root / "pom.xml").read_text(encoding="utf-8")
+            self.assertEqual(updated.count("<woodstox.version>6.0.3.rhlw-00001</woodstox.version>"), 2)
+            self.assertIn("<woodstox.version>5.4.0</woodstox.version>", updated)
+            self.assertNotIn("<woodstox.version>6.0.3</woodstox.version>", updated)
+
     def test_apply_fails_on_version_mismatch(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -13,9 +13,18 @@ jenkins:
   authorizationStrategy:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
-  # One container, no agents: builds run on the controller (fine for a laptop demo).
+  # No red badges in the header on camera. One container, no agents: builds run on the controller
+  # (fine for a laptop demo). Update and security notices are off because the image pins Jenkins and
+  # its plugins; check for updates when you change the pins (setup.md, "Why it's built this way").
   disabledAdministrativeMonitors:
     - "jenkins.diagnostics.ControllerExecutorsNoAgents"
+    - "hudson.diagnosis.ReverseProxySetupMonitor"
+    - "jenkins.diagnostics.URICheckEncodingMonitor"
+    - "jenkins.security.csp.impl.CspRecommendation"
+    - "jenkins.monitor.JavaVersionRecommendationAdminMonitor-21-2027-09-30-WARNING"
+    - "hudson.model.UpdateCenter$CoreUpdateMonitor"
+    - "hudson.PluginManager$PluginUpdateMonitor"
+    - "jenkins.security.UpdateSiteWarningsMonitor"
 
 unclassified:
   location:

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Read-only checks before presenting the Jenkins demo. Prints OK or FAIL per check; exits 1 if any check fails.
+# Checks before presenting the Jenkins demo. Prints OK or FAIL per check; exits 1 if any check fails.
+# Changes nothing, except one dry run of lightwell-remediate (no push, no pull request), which checks the
+# Lightwell catalog against the public feed (it changes without notice) and the "every repo" target.
 #
 # Usage: demos/02-remediation-techniques/jenkins/preflight.sh OWNER
 # Requires: podman, gh (logged in as OWNER), curl, python3.
-# Doesn't check the Lightwell catalog against the public feed: do the dry run in the README's checklist.
 set -uo pipefail
 
 OWNER="${1:?Usage: $0 OWNER (your GitHub user or org)}"
@@ -19,7 +20,26 @@ fail() { echo "FAIL  $1"; FAILED=1; }
 running() { [[ "$(podman inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" == "true" ]]; }
 # Jenkins API as admin; the password goes through a curl config on a pipe, never on the command line.
 jenkins_api() {
-  curl -s --max-time 20 -K <(printf 'user = "admin:%s"\n' "$(security find-generic-password -a "$USER" -s lightwell-jenkins-admin-password -w 2>/dev/null)") "$JENKINS$1"
+  curl -s --max-time 20 -K <(printf 'user = "admin:%s"\n' "$(security find-generic-password -a "$USER" -s lightwell-jenkins-admin-password -w 2>/dev/null)") \
+    -b "$COOKIES" -c "$COOKIES" "$JENKINS$1" "${@:2}"
+}
+COOKIES="$(mktemp /tmp/lw-jenkins-preflight.XXXXXX)"
+trap 'rm -f "$COOKIES"' EXIT
+last_build() { jenkins_api "/job/$1/api/json?tree=lastBuild%5Bnumber%5D" | python3 -c 'import json, sys; b = json.load(sys.stdin)["lastBuild"]; print(b["number"] if b else 0)' 2>/dev/null; }
+# dry_run_matches TARGET_REPO: runs lightwell-remediate with DRY_RUN and prints the Matches count it reports.
+dry_run_matches() {
+  local before crumb number log
+  before=$(last_build lightwell-remediate)
+  crumb=$(jenkins_api /crumbIssuer/api/json | python3 -c 'import json, sys; d = json.load(sys.stdin); print(d["crumbRequestField"] + ":" + d["crumb"])' 2>/dev/null)
+  jenkins_api /job/lightwell-remediate/buildWithParameters -X POST -H "$crumb" --data-urlencode "TARGET_REPO=$1" --data DRY_RUN=true -o /dev/null
+  for _ in $(seq 1 45); do
+    number=$(last_build lightwell-remediate)
+    if [[ -n "$number" ]] && (( number > before )); then
+      log=$(jenkins_api "/job/lightwell-remediate/$number/consoleText")
+      if [[ "$log" == *$'\nFinished: '* ]]; then sed -n 's/.*Matches: \([0-9]*\).*/\1/p' <<<"$log" | tail -1; return; fi
+    fi
+    sleep 2
+  done
 }
 
 if podman info >/dev/null 2>&1; then ok "podman running"; else fail "podman running (podman machine start)"; exit 1; fi
@@ -64,6 +84,13 @@ if [[ "$token" == HTTP/*" 200"* && ", $scopes," == *", repo,"* ]]; then
 else
   fail "GitHub token works, repo scope (replace it in the Keychain, then rerun start.sh; see setup.md)"
 fi
+
+matches=$(dry_run_matches "$APP_REPO")
+if [[ "$matches" == "2" ]]; then ok "dry run on $APP_REPO: Matches 2 (catalog matches the feed)"
+else fail "dry run on $APP_REPO: Matches 2 (got ${matches:-no result}; see the README's Troubleshooting)"; fi
+matches=$(dry_run_matches "$OWNER/lightwell-demo-payments-tekton")
+if [[ "$matches" == "2" ]]; then ok "dry run on $OWNER/lightwell-demo-payments-tekton: Matches 2 (Part 2's second repo)"
+else fail "dry run on $OWNER/lightwell-demo-payments-tekton: Matches 2 (got ${matches:-no result}; reset that repo with the Tekton demo's reset.sh)"; fi
 
 main_build=$(jenkins_api "/job/payments-service/job/main/lastBuild/api/json?tree=result" | python3 -c 'import json, sys; print(json.load(sys.stdin)["result"])' 2>/dev/null)
 if [[ "$main_build" == "SUCCESS" ]]; then
