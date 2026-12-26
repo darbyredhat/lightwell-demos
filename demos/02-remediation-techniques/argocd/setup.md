@@ -88,7 +88,7 @@ The rehearsal also:
 
 - Fills the `maven-cache` volume and pulls the images, so the live check and build run warm.
 - Leaves runs to **Rerun** live (Part 2) and as the backup (see the README's "If a run stalls").
-- Times the merge-to-running gap on this cluster (expected 2 to 4 minutes). Write it in the README's Part 4 if it differs.
+- Times the merge-to-running gap on this cluster (about 80 seconds on the 2026-12-26 cluster). Write it in the README's Part 4 if it differs.
 
 ## What is verified
 
@@ -100,7 +100,7 @@ The rehearsal also:
 | `update-gitops` commits the new tag with the commit message, and does nothing on a rerun with the same tag | Podman, against a local Git repo |
 | The playbook parses, and its templates fill every placeholder | `ansible-playbook --syntax-check`; the resource list rendered offline |
 
-Not yet run on a cluster: the OpenShift GitOps Subscription in `openshift-gitops-operator` (channel `latest`), the pipelines-scc for the Buildah step, `buildah login` with the service account token and the service CA, `system:image-builder` for the push, the Argo CD webhook secret in `argocd-secret` (the operator could reconcile it away), the `cluster-admins` group for Argo CD RBAC, `generate_name` for the baseline PipelineRun, the EventListener's `push-main` filter, and the reset's refresh annotation.
+Verified on a cluster on 2026-12-26 (OpenShift 4.21): the whole playbook, preflight, the dry run, and a full rehearsal (PR, required check, merge, image build and push, GitOps commit, Argo CD rollout, reset). The Buildah step needs an emptyDir at `/var/tmp`: `buildah bud` mounts an overlay over the build context with its scratch dirs there, and on the container's own overlay root that fails with `userxattr: invalid argument`.
 
 ## Why it's built this way
 
