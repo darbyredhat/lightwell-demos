@@ -28,6 +28,10 @@ spec:
   volumes:
     - name: container-storage
       emptyDir: {}
+    # buildah bud mounts an overlay over the build context with its scratch dirs in /var/tmp; on the
+    # container's own overlay root that mount fails (userxattr: invalid argument), on an emptyDir it works.
+    - name: var-tmp
+      emptyDir: {}
   steps:
     - name: package
       image: registry.access.redhat.com/ubi9/openjdk-17
@@ -69,6 +73,8 @@ spec:
       volumeMounts:
         - name: container-storage
           mountPath: /var/lib/containers
+        - name: var-tmp
+          mountPath: /var/tmp
       script: |
         #!/usr/bin/env bash
         set -euo pipefail

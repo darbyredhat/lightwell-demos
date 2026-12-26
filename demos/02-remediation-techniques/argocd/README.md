@@ -8,7 +8,7 @@
 - **Credentials:** a classic GitHub token with `repo` scope, stored on the cluster as the Secret `lightwell-github-token`. No Lightwell credentials (public demo feeds).
 - **Cluster:** an OpenShift cluster with cluster-admin (for example from demo.redhat.com; it expires, so rerun the playbook on each new one). Project `lightwell-argocd`, and the cluster's default Argo CD instance `openshift-gitops`.
 - **Repos:** `GITHUB_OWNER/lightwell-demo-payments-argocd` (the app, with a `Containerfile` and no `.github`) and `GITHUB_OWNER/lightwell-demo-payments-gitops` (what Argo CD deploys), created by `create-demo-repos.sh`.
-- **Last verified:** not yet run on a cluster. Verified locally on 2026-12-24: the `/api/libraries` endpoint (community and Lightwell builds), the image from `Containerfile` as a random UID, the Buildah and GitOps commit steps, and the playbook's templates (see [setup.md](setup.md#what-is-verified)).
+- **Last verified:** 2026-12-26 on OpenShift 4.21 (demo.redhat.com): playbook, preflight, dry run (`Matches: 2`), and a full rehearsal. Warm timings: `lightwell-remediate` 36 s, `tekton/mvn-verify` green about 40 s after the PR opens, merge to the new pod reporting `6.0.3.rhlw-00001` about 80 s (`build-and-deploy` 61 s, then Argo CD within seconds via the webhook).
 
 | Part | Time | What the audience sees |
 |---|---|---|
