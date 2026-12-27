@@ -26,6 +26,7 @@ The demos tell one story in four parts: getting started, artifact repositories, 
 | **Remediation Techniques** | GitHub Copilot | AI Agent Skill | [github-copilot](demos/02-remediation-techniques/github-copilot) |
 | **Scanning** | Trivy | Scanner | [trivy](demos/03-scanning/trivy) |
 | **Scanning** | SonarQube Reporting | Quality Gate + Scanner | [sonarqube-reporting](demos/03-scanning/sonarqube-reporting) |
+| **Scanning** | Snyk | Scanner + Pull Request Check | [snyk](demos/03-scanning/snyk) |
 
 What each demo shows and needs:
 
@@ -47,8 +48,9 @@ What each demo shows and needs:
 | GitHub Copilot | A plain-language request in VS Code; Copilot, with the Lightwell Transform agent skill, audits the pom, moves Woodstox to its Lightwell build, and opens a pull request | GitHub account with GitHub Copilot, VS Code |
 | Trivy | Trivy finds the CVEs and recommends upgrades (one breaks the build); Lightwell builds fix them in the versions the app runs; Lightwell's advisories as OpenVEX clear exactly those CVEs, with `--show-suppressed` evidence, and nothing on the upstream versions | Podman (Trivy runs locally), and Nexus from the Nexus + Trivy demo's setup |
 | SonarQube Reporting | Trivy findings imported into SonarQube fail the quality gate; Lightwell builds and Red Hat's OpenVEX make it pass, with no code changes | Podman (SonarQube Community Build and Trivy run locally), or an OpenShift cluster ([Ansible](ansible/README.md)) |
+| Snyk | Snyk flags the CVEs and its fix pull request for SnakeYAML breaks the build; the GitHub plugin fixes Woodstox and org.json with Lightwell builds, the build and Snyk's check pass, and the still-flagged issues are ignored with Red Hat's advisory | Snyk account (Free works), GitHub account, the GitHub plugin demo's plugin repo |
 
-Each demo is about 15 minutes, for a technical audience. They share one thread: the `payments-service` app and its **Woodstox 6.0.3** (CVE-2022-40152), fixed by the Lightwell build `6.0.3.rhlw-00001`. Present them in story order, or on their own. Set up the GitHub plugin demo before the Dependabot demo: Dependabot uses its plugin repo.
+Each demo is about 15 minutes, for a technical audience. They share one thread: the `payments-service` app and its **Woodstox 6.0.3** (CVE-2022-40152), fixed by the Lightwell build `6.0.3.rhlw-00001`. Present them in story order, or on their own. Set up the GitHub plugin demo before the Dependabot and Snyk demos: both use its plugin repo.
 
 Each demo folder has the same files:
 

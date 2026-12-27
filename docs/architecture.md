@@ -113,6 +113,34 @@ flowchart LR
 
 Dependabot version updates can't open the Lightwell PR themselves: Dependabot only proposes versions with the same suffix as the current one.
 
+## Snyk
+
+```mermaid
+flowchart LR
+    subgraph PLUGIN["OWNER/lightwell-demo-plugin"]
+        WF["Lightwell Remediate<br/>(workflow)"]
+    end
+    subgraph APPREPO["OWNER/lightwell-demo-payments-snyk"]
+        POM["pom.xml"]
+        PR["Pull request<br/>lightwell/remediations"]
+        BUILD["Build (mvn verify)"]
+    end
+    subgraph SNYK["Snyk (app.snyk.io)"]
+        PROJ["Project pom.xml<br/>(issues, ignores)"]
+        CHECK["security/snyk<br/>(pull request check)"]
+    end
+
+    WF -->|"opens"| PR
+    PR --> BUILD
+    PR -->|"webhook"| CHECK
+    PR -->|"merge"| POM
+    POM -->|"Retest now"| PROJ
+```
+
+1. Snyk imports the repo through its GitHub integration and reads `pom.xml` directly (it resolves the `${...}` version properties). Its issues recommend upgrades (woodstox `6.4.0`); its fix PR for SnakeYAML 2.0 fails the build.
+2. The GitHub plugin opens a pull request with the Lightwell builds of the same versions; the build and Snyk's check (no new issues) pass, and a person merges.
+3. After a retest, Snyk still flags the Lightwell versions: it compares version numbers. A person ignores each issue as "Not vulnerable", citing Red Hat's Lightwell advisory. Snyk's ignores are per issue, not per version.
+
 ## Provenance
 
 Every Lightwell build is published with a CycloneDX SBOM, a Sigstore bundle with signed SLSA provenance, and a GPG signature. `demos/00-getting-started/lightwell-walkthrough/verify-provenance.sh` downloads them and uses `cosign verify-blob-attestation` with Red Hat's provenance public key to check that the JAR's digest matches the signed statement.
