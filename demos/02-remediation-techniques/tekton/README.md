@@ -8,7 +8,7 @@
 - **Credentials:** a classic GitHub token with `repo` scope, stored on the cluster as the Secret `lightwell-github-token`. No Lightwell credentials (public demo feeds).
 - **Cluster:** an OpenShift cluster from demo.redhat.com (it expires; rerun `setup-cluster.sh` on each new one). Project `lightwell-demo`.
 - **Repo:** `GITHUB_OWNER/lightwell-demo-payments-tekton`, created from [apps/payments-service](../../../apps/payments-service/) by `create-demo-repo.sh`, with no `.github` directory.
-- **Last verified:** 2026-12-22 (Task scripts in the cluster's images as a non-root UID; see [setup.md](setup.md)). Not yet run since the 2026-12-24 changes (Maven cache, required check, pinned scripts, new flow).
+- **Last verified:** 2026-12-26 on an OpenShift cluster from demo.redhat.com: setup, preflight, and a full run of the demo, including the Maven cache, the required check, and the pinned scripts.
 
 | Part | Time | What the audience sees |
 |---|---|---|
