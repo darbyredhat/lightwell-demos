@@ -53,6 +53,7 @@ Credentials are only ever read from environment variables or prompted for withou
 | `ART_USER` | Artifactory and Xray | Your JFrog user |
 | `ART_TOKEN` | Artifactory and Xray | A JFrog access token, stored in the macOS Keychain and loaded with `artenv` (see [Artifactory and Xray setup.md](../demos/01-artifact-repositories/artifactory-xray/setup.md)) |
 | `NEXUS_URL`, `NEXUS_USER`, `NEXUS_PASSWORD` | Nexus | The local Nexus login; the password is stored in the macOS Keychain and loaded with `nexusenv` (see [Nexus setup.md](../demos/01-artifact-repositories/nexus-trivy/setup.md)) |
+| `CLOUDSMITH_WORKSPACE`, `CLOUDSMITH_USER`, `CLOUDSMITH_API_KEY` | Cloudsmith | Your Cloudsmith workspace and user slugs, and a personal API key stored in the macOS Keychain and loaded with `cloudsmithenv` (see [Cloudsmith setup.md](../demos/01-artifact-repositories/cloudsmith/setup.md)) |
 | `SONAR_TOKEN` | SonarQube reporting | A token for the local SonarQube, printed once by `run-demo.sh start` and exported in your shell (see [SonarQube reporting setup.md](../demos/03-scanning/sonarqube-reporting/setup.md)) |
 | `LW_USER`, `TOKEN` | Artifactory and Nexus demos with `MODE=prod` only | Lightwell registry service account, for the production feeds |
 

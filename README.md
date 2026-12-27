@@ -13,6 +13,7 @@ The demos tell one story in four parts: getting started, artifact repositories, 
 | **Getting Started** | Lightwell Walkthrough | End-to-End | [lightwell-walkthrough](demos/00-getting-started/lightwell-walkthrough) |
 | **Artifact Repositories** | Artifactory + Xray | Proxy / Upstream + Scanner | [artifactory-xray](demos/01-artifact-repositories/artifactory-xray) |
 | **Artifact Repositories** | Sonatype Nexus + Trivy | Proxy / Upstream + Scanner | [nexus-trivy](demos/01-artifact-repositories/nexus-trivy) |
+| **Artifact Repositories** | Cloudsmith | Upstream + Dependency Firewall | [cloudsmith](demos/01-artifact-repositories/cloudsmith) |
 | **Remediation Techniques** | GitHub Plugin | CI/CD | [github-plugin](demos/02-remediation-techniques/github-plugin) |
 | **Remediation Techniques** | GitLab Plugin | CI/CD | [gitlab-plugin](demos/02-remediation-techniques/gitlab-plugin) |
 | **Remediation Techniques** | Bitbucket Plugin | CI/CD | [bitbucket-plugin](demos/02-remediation-techniques/bitbucket-plugin) |
@@ -33,6 +34,7 @@ What each demo shows and needs:
 | Lightwell walkthrough | The catalog and its tiers, coverage of a real app, and verifying a binary with `cosign` | Red Hat login (console pages) |
 | Artifactory + Xray | Lightwell as a trusted upstream in JFrog Artifactory; Xray showing the Lightwell fix next to the upstream one. **Xray part paused until Q1 2027**; the Artifactory parts work | JFrog instance with Xray |
 | Nexus + Trivy | Lightwell as a trusted upstream in Sonatype Nexus Repository; Trivy scans before and after, and Lightwell's OSV advisories as OpenVEX clear the CVEs the Lightwell builds fix | Podman (Nexus Community Edition and Trivy run locally), or an OpenShift cluster ([Ansible](ansible/README.md)) |
+| Cloudsmith | A Cloudsmith vulnerability policy quarantines the app's vulnerable XML and JSON parsers and the build fails with a 403; the Lightwell builds are blocked too, until a check verifies Red Hat's signed provenance and that Red Hat's advisories cover every reported CVE (an older Lightwell build stays out), and the build passes | Cloudsmith workspace (trial works), cosign |
 | GitHub plugin | A GitHub Actions workflow opens a pull request that switches an app to Lightwell builds, with the CVEs fixed | GitHub account |
 | GitLab plugin | The GitLab version of the GitHub plugin demo: a pipeline opens a merge request | GitLab.com account (Free) |
 | Bitbucket plugin | The Bitbucket Cloud version of the GitHub plugin demo: a custom pipeline opens a pull request | Bitbucket Cloud account and workspace (Free) |

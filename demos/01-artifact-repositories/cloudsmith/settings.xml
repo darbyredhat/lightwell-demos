@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Maven settings for the Cloudsmith demo. The mirror sends every download (the pom's repositories, the
+  Lightwell feeds, and Maven Central) through the company repository acmebank-java-repo on
+  Cloudsmith, so the app's pom.xml stays unchanged.
+  Credentials and the workspace come from CLOUDSMITH_USER, CLOUDSMITH_API_KEY and CLOUDSMITH_WORKSPACE (cloudsmithenv).
+-->
+<settings>
+  <mirrors>
+    <mirror>
+      <id>acmebank-java-repo</id>
+      <name>Acme Bank Java (company repository on Cloudsmith)</name>
+      <mirrorOf>*</mirrorOf>
+      <url>https://dl.cloudsmith.io/basic/${env.CLOUDSMITH_WORKSPACE}/acmebank-java-repo/maven/</url>
+    </mirror>
+  </mirrors>
+  <servers>
+    <server>
+      <id>acmebank-java-repo</id>
+      <username>${env.CLOUDSMITH_USER}</username>
+      <password>${env.CLOUDSMITH_API_KEY}</password>
+    </server>
+  </servers>
+</settings>
